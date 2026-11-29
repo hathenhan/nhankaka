@@ -1,0 +1,81 @@
+<?php
+
+namespace App\Providers\Filament;
+
+use App\Support\Settings;
+use Filament\Http\Middleware\Authenticate;
+use Filament\Http\Middleware\AuthenticateSession;
+use Filament\Http\Middleware\DisableBladeIconComponents;
+use Filament\Http\Middleware\DispatchServingFilamentEvent;
+use Filament\Navigation\NavigationGroup;
+use Filament\Pages\Dashboard;
+use Filament\Panel;
+use Filament\PanelProvider;
+use Filament\Support\Colors\Color;
+use Filament\Widgets\AccountWidget;
+use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
+use Illuminate\Cookie\Middleware\EncryptCookies;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Routing\Middleware\SubstituteBindings;
+use Illuminate\Session\Middleware\StartSession;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
+
+/**
+ * Back-office panel at /backend (config site.admin.path) for the `web` guard
+ * (table `users`; App\Models\User::canAccessPanel() lets only active staff in).
+ *
+ * Resources, pages and widgets under app/Filament are discovered, so a new class
+ * needs no change here. Access is decided by model policies (app/Policies/README.md);
+ * strict authorization makes a resource without a policy fail loudly instead of
+ * being open to every role.
+ */
+class AdminPanelProvider extends PanelProvider
+{
+    public const GROUP_SALES = 'Bán hàng';
+
+    public const GROUP_CATALOG = 'Sản phẩm';
+
+    public const GROUP_CONTENT = 'Nội dung';
+
+    public const GROUP_SYSTEM = 'Cấu hình';
+
+    public const BRAND_COLOR = '#4C2A92';
+
+    public function panel(Panel $panel): Panel
+    {
+        return $panel
+            ->default()
+            ->id('admin')
+            ->path((string) config('site.admin.path', 'backend'))
+            ->authGuard('web')
+            ->login()
+            ->strictAuthorization()
+            ->spa(false)
+            ->brandName(static fn (): string => Settings::get('site.name', 'Toshiko').' Admin')
+            ->favicon(static fn (): string => asset('favicon.svg'))
+            ->colors(['primary' => Color::hex(self::BRAND_COLOR)])
+            ->navigationGroups([
+                NavigationGroup::make(self::GROUP_SALES),
+                NavigationGroup::make(self::GROUP_CATALOG),
+                NavigationGroup::make(self::GROUP_CONTENT),
+                NavigationGroup::make(self::GROUP_SYSTEM),
+            ])
+            ->discoverResources(in: app_path('Filament/Resources'), for: 'App\\Filament\\Resources')
+            ->discoverPages(in: app_path('Filament/Pages'), for: 'App\\Filament\\Pages')
+            ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\\Filament\\Widgets')
+            ->pages([Dashboard::class])
+            ->widgets([AccountWidget::class])
+            ->middleware([
+                EncryptCookies::class,
+                AddQueuedCookiesToResponse::class,
+                StartSession::class,
+                AuthenticateSession::class,
+                ShareErrorsFromSession::class,
+                PreventRequestForgery::class,
+                SubstituteBindings::class,
+                DisableBladeIconComponents::class,
+                DispatchServingFilamentEvent::class,
+            ])
+            ->authMiddleware([Authenticate::class]);
+    }
+}

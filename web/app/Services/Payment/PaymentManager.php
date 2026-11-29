@@ -530,11 +530,15 @@ class PaymentManager
             }
 
             if ($paidAmount !== null && $paidAmount !== $locked->amount) {
-                $this->close($locked, $order, PaymentTxnStatus::Failed, sprintf(
-                    'Số tiền cổng thanh toán báo về (%s) khác số tiền của giao dịch (%s).',
-                    Money::format($paidAmount),
-                    Money::format($locked->amount),
-                ), $payload, $column);
+                $reason = $paidAmount < 0
+                    ? 'Cổng thanh toán báo thành công nhưng không kèm số tiền hợp lệ bằng VND.'
+                    : sprintf(
+                        'Số tiền cổng thanh toán báo về (%s) khác số tiền của giao dịch (%s).',
+                        Money::format($paidAmount),
+                        Money::format($locked->amount),
+                    );
+
+                $this->close($locked, $order, PaymentTxnStatus::Failed, $reason, $payload, $column);
                 $this->syncModel($payment, $locked);
 
                 Log::warning('payment.amount_mismatch', ['gateway' => $locked->gateway, 'txn_ref' => $locked->txn_ref]);
