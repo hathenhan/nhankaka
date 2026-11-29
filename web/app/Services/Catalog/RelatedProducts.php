@@ -11,6 +11,7 @@ use App\Models\ProductImage;
 use App\Models\RentalPlan;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 
@@ -57,7 +58,6 @@ class RelatedProducts
             ->take(self::COMPATIBLE_LIMIT)
             ->values();
         $related = $cards->reject(static fn (Product $card): bool => in_array($card->getKey(), $compatibleIds, true))
-            ->filter(fn (Product $card): bool => $this->isRelated($card, $product, $root, $mode))
             ->take(self::RELATED_LIMIT)
             ->values();
 
@@ -170,15 +170,6 @@ class RelatedProducts
                 $query->rentable();
             });
         });
-    }
-
-    /**
-     * A product of the query that is not compatible was matched by the related
-     * condition (the SQL already filtered it); kept as a guard for clarity.
-     */
-    private function isRelated(Product $card, Product $current, ?Category $root, string $mode): bool
-    {
-        return ! $card->is($current);
     }
 
     /**
@@ -320,7 +311,7 @@ class RelatedProducts
      *
      * @param  list<string>  $keys
      */
-    private function forget(\Illuminate\Database\Eloquent\Model $model, array $keys): void
+    private function forget(Model $model, array $keys): void
     {
         $model->setRawAttributes(Arr::except($model->getAttributes(), $keys), true);
     }

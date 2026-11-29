@@ -177,21 +177,27 @@ class ProductPage
             return [new Collection, $histogram, 0];
         }
 
-        $counts = $product->reviews()
-            ->where('is_approved', true)
-            ->toBase()
-            ->selectRaw('rating, count(*) as aggregate')
-            ->groupBy('rating')
-            ->pluck('aggregate', 'rating');
+        $reviews = $this->reviewsPage($product, 1);
 
-        foreach ($counts as $rating => $count) {
-            $stars = max(1, min(5, (int) $rating));
-            $histogram[$stars] += (int) $count;
+        if ($reviews->count() < self::REVIEWS_PER_PAGE) {
+            // The first page holds every approved review: count them here.
+            foreach ($reviews as $review) {
+                $histogram[max(1, min(5, (int) $review->rating))]++;
+            }
+        } else {
+            $counts = $product->reviews()
+                ->where('is_approved', true)
+                ->toBase()
+                ->selectRaw('rating, count(*) as aggregate')
+                ->groupBy('rating')
+                ->pluck('aggregate', 'rating');
+
+            foreach ($counts as $rating => $count) {
+                $histogram[max(1, min(5, (int) $rating))] += (int) $count;
+            }
         }
 
         $total = array_sum($histogram);
-
-        $reviews = $total === 0 ? new Collection : $this->reviewsPage($product, 1);
 
         return [$reviews, $histogram, $total];
     }
@@ -288,7 +294,8 @@ class ProductPage
             return null;
         }
 
-        $plans = InstallmentPlan::query()->active()->forAmount($quote->price)->ordered()->get();
+        // The active plans change rarely: cached for a few minutes with the page-cache version.
+        $plans = $this->installmentPlans()->filter(static fn (InstallmentPlan $plan): bool => $plan->isEligibleFor($quote->price));
 
         if ($plans->isEmpty()) {
             return null;
@@ -312,6 +319,20 @@ class ProductPage
         }
 
         return $best;
+    }
+
+    /**
+     * @return Collection<int, InstallmentPlan>
+     */
+    private function installmentPlans(): Collection
+    {
+        $load = static fn (): Collection => InstallmentPlan::query()->active()->ordered()->get();
+
+        try {
+            return Cache::remember('catalog:installment-plans:'.PageCacheVersion::current(), now()->addMinutes(10), $load);
+        } catch (Throwable) {
+            return $load();
+        }
     }
 
     /**
