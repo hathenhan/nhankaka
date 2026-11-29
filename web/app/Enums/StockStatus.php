@@ -7,7 +7,7 @@ use Filament\Support\Contracts\HasColor;
 use Filament\Support\Contracts\HasLabel;
 
 /**
- * Tình trạng kho của sản phẩm.
+ * Stock availability of a product.
  */
 enum StockStatus: string implements HasColor, HasLabel
 {

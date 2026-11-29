@@ -1,0 +1,90 @@
+[
+    {
+        "name": "Góc sức khỏe",
+        "slug": "goc-suc-khoe",
+        "description": null,
+        "meta_title": "Góc sức khỏe",
+        "meta_description": "Bài viết chuyên mục Góc sức khỏe: kinh nghiệm, hướng dẫn và tư vấn từ Toshiko.",
+        "in_sitemap": true,
+        "sort_order": 1,
+        "lastmod": "2025-05-05T21:15:09+07:00",
+        "source_url": "https://toshiko.vn/tin-tuc/goc-suc-khoe"
+    },
+    {
+        "name": "Khuyến mãi",
+        "slug": "khuyen-mai",
+        "description": null,
+        "meta_title": "Khuyến mãi",
+        "meta_description": "Bài viết chuyên mục Khuyến mãi: kinh nghiệm, hướng dẫn và tư vấn từ Toshiko.",
+        "in_sitemap": true,
+        "sort_order": 2,
+        "lastmod": "2025-05-06T13:57:54+07:00",
+        "source_url": "https://toshiko.vn/tin-tuc/khuyen-mai"
+    },
+    {
+        "name": "Tin nổi bật",
+        "slug": "tin-noi-bat",
+        "description": null,
+        "meta_title": "Tin nổi bật",
+        "meta_description": "Bài viết chuyên mục Tin nổi bật: kinh nghiệm, hướng dẫn và tư vấn từ Toshiko.",
+        "in_sitemap": true,
+        "sort_order": 3,
+        "lastmod": "2025-05-06T13:56:43+07:00",
+        "source_url": "https://toshiko.vn/tin-tuc/tin-noi-bat"
+    },
+    {
+        "name": "Tư vấn ghế massage",
+        "slug": "tu-van-ghe-massage",
+        "description": null,
+        "meta_title": "Tư vấn ghế massage",
+        "meta_description": "Bài viết chuyên mục Tư vấn ghế massage: kinh nghiệm, hướng dẫn và tư vấn từ Toshiko.",
+        "in_sitemap": true,
+        "sort_order": 4,
+        "lastmod": "2025-05-06T13:57:07+07:00",
+        "source_url": "https://toshiko.vn/tin-tuc/tu-van-ghe-massage"
+    },
+    {
+        "name": "Tư vấn máy chạy bộ",
+        "slug": "tu-van-may-chay-bo",
+        "description": null,
+        "meta_title": "Tư vấn máy chạy bộ",
+        "meta_description": "Bài viết chuyên mục Tư vấn máy chạy bộ: kinh nghiệm, hướng dẫn và tư vấn từ Toshiko.",
+        "in_sitemap": true,
+        "sort_order": 5,
+        "lastmod": "2025-05-06T13:57:00+07:00",
+        "source_url": "https://toshiko.vn/tin-tuc/tu-van-may-chay-bo"
+    },
+    {
+        "name": "Tư vấn xe đạp tập",
+        "slug": "tu-van-xe-dap-tap",
+        "description": null,
+        "meta_title": "Tư vấn xe đạp tập",
+        "meta_description": "Bài viết chuyên mục Tư vấn xe đạp tập: kinh nghiệm, hướng dẫn và tư vấn từ Toshiko.",
+        "in_sitemap": true,
+        "sort_order": 6,
+        "lastmod": "2025-05-06T13:55:40+07:00",
+        "source_url": "https://toshiko.vn/tin-tuc/tu-van-xe-dap-tap"
+    },
+    {
+        "name": "Tin tức",
+        "slug": "tin-tuc",
+        "description": null,
+        "meta_title": "Tin tức mới nhất từ Toshiko",
+        "meta_description": "Cập nhật tin tức, thông tin sản phẩm ghế massage, xe đạp tập, máy chạy bộ từ các chuyên gia hàng đầu Việt Nam",
+        "in_sitemap": true,
+        "sort_order": 7,
+        "lastmod": "2024-07-18T13:05:55+07:00",
+        "source_url": "https://toshiko.vn/tin-tuc/tin-tuc"
+    },
+    {
+        "name": "Tuyển dụng",
+        "slug": "tuyen-dung",
+        "description": null,
+        "meta_title": "Tuyển Dụng Việc Làm Tại Toshiko Việt Nam",
+        "meta_description": "Khám phá các vị trí tuyển dụng mới nhất tại Toshiko trên toàn quốc. Môi trường chuyên nghiệp, đãi ngộ cạnh tranh, phúc lợi đầy đủ và cơ hội thăng tiến.",
+        "in_sitemap": true,
+        "sort_order": 8,
+        "lastmod": "2026-09-25T12:18:38+07:00",
+        "source_url": "https://toshiko.vn/tin-tuc/tuyen-dung"
+    }
+]

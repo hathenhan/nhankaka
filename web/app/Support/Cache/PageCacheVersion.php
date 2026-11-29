@@ -17,8 +17,8 @@ final class PageCacheVersion
     public const KEY = 'page-cache:version';
 
     /**
-     * The current version. Seeded from the clock (milliseconds) the first time it is
-     * read so that a flushed cache never hands out a version that was used before.
+     * The current version. Seeded from the clock (microseconds) the first time it is
+     * read, so that a flushed cache does not hand out a version that was used before.
      */
     public static function current(): int
     {
@@ -64,6 +64,6 @@ final class PageCacheVersion
 
     private static function seed(): int
     {
-        return (int) floor(microtime(true) * 1000);
+        return (int) now()->getPreciseTimestamp(6);
     }
 }

@@ -31,6 +31,9 @@ final class PoliteFetcher
     /** @var array{requests: int, cache_hits: int, retries: int, bytes: int} */
     private array $stats = ['requests' => 0, 'cache_hits' => 0, 'retries' => 0, 'bytes' => 0];
 
+    /** @var array<string, true> text documents read in this run (downloaded or served from the cache) */
+    private array $used = [];
+
     /**
      * @param  list<string>  $allowedHosts
      */
@@ -81,6 +84,7 @@ final class PoliteFetcher
 
         if (! $refresh && is_file($file)) {
             $this->stats['cache_hits']++;
+            $this->used[$url] = true;
 
             return (string) file_get_contents($file);
         }
@@ -94,8 +98,34 @@ final class PoliteFetcher
 
         $this->writeFile($file, $body);
         $this->remember($url, basename($file), strlen($body));
+        $this->used[$url] = true;
 
         return $body;
+    }
+
+    /**
+     * When the documents used in this run were really downloaded (a cached page keeps its original date).
+     *
+     * @return array{from: string, to: string}|null
+     */
+    public function downloadWindow(): ?array
+    {
+        $index = $this->index();
+        $times = [];
+
+        foreach (array_keys($this->used) as $url) {
+            if (is_string($index[$url]['fetched_at'] ?? null)) {
+                $times[] = $index[$url]['fetched_at'];
+            }
+        }
+
+        if ($times === []) {
+            return null;
+        }
+
+        usort($times, static fn (string $a, string $b): int => strtotime($a) <=> strtotime($b));
+
+        return ['from' => $times[0], 'to' => $times[count($times) - 1]];
     }
 
     public function isCached(string $url): bool
@@ -328,19 +358,27 @@ final class PoliteFetcher
         return false;
     }
 
-    private function remember(string $url, string $file, int $bytes): void
+    /**
+     * @return array<string, array<string, mixed>>
+     */
+    private function index(): array
     {
-        $indexFile = rtrim($this->cacheDir, '/').'/index.json';
-
         if ($this->index === null) {
+            $indexFile = rtrim($this->cacheDir, '/').'/index.json';
             $decoded = is_file($indexFile) ? json_decode((string) file_get_contents($indexFile), true) : null;
             $this->index = is_array($decoded) ? $decoded : [];
         }
 
+        return $this->index;
+    }
+
+    private function remember(string $url, string $file, int $bytes): void
+    {
+        $this->index();
         $this->index[$url] = ['file' => $file, 'bytes' => $bytes, 'fetched_at' => date(DATE_ATOM)];
 
         $this->writeFile(
-            $indexFile,
+            rtrim($this->cacheDir, '/').'/index.json',
             (string) json_encode($this->index, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
         );
     }

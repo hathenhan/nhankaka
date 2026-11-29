@@ -48,7 +48,7 @@ final class Text
     /** "Đã bán 11.450" → 11450, "Đã bán 11,5k" → 11500, "Đã bán 883" → 883 */
     public static function soldCount(?string $value): ?int
     {
-        if ($value === null || ! preg_match('/([\d.,]+)\s*(k|tr)?/iu', $value, $match)) {
+        if ($value === null || ! preg_match('/(\d[\d.,]*)\s*(k|tr)?/iu', $value, $match)) {
             return null;
         }
 

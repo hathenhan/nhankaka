@@ -21,11 +21,17 @@ final class HtmlSanitizer
 
     private const INLINE_TAGS = ['strong', 'b', 'em', 'i', 'a'];
 
-    /** Removed together with everything inside them. */
+    /**
+     * Removed together with everything inside them.
+     *
+     * <source> and <track> are deliberately absent: libxml's HTML4 parser does not know they are void, so in
+     * <picture><source><img></picture> the <img> becomes a child of <source>. They are unwrapped instead
+     * (they have no text and no whitelisted attribute, so nothing of them survives).
+     */
     private const DROPPED_TAGS = [
         'script', 'style', 'iframe', 'form', 'noscript', 'svg', 'math', 'object', 'embed', 'applet', 'video', 'audio',
         'canvas', 'button', 'input', 'select', 'textarea', 'option', 'template', 'link', 'meta', 'head', 'title',
-        'base', 'source', 'track', 'map', 'area', 'dialog', 'caption', 'colgroup', 'col', 'frame', 'frameset',
+        'base', 'map', 'area', 'dialog', 'caption', 'colgroup', 'col', 'frame', 'frameset',
     ];
 
     /** Unknown containers that behave like blocks: loose inline content inside them becomes a paragraph. */

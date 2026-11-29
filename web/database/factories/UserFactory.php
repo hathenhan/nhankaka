@@ -2,12 +2,15 @@
 
 namespace Database\Factories;
 
+use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 /**
+ * Back-office user. Default: an active administrator whose password is "password".
+ *
  * @extends Factory<User>
  */
 class UserFactory extends Factory
@@ -30,6 +33,8 @@ class UserFactory extends Factory
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
+            'role' => UserRole::Admin,
+            'is_active' => true,
         ];
     }
 
@@ -41,5 +46,33 @@ class UserFactory extends Factory
         return $this->state(fn (array $attributes) => [
             'email_verified_at' => null,
         ]);
+    }
+
+    public function role(UserRole $role): static
+    {
+        return $this->state(['role' => $role]);
+    }
+
+    public function manager(): static
+    {
+        return $this->role(UserRole::Manager);
+    }
+
+    public function sales(): static
+    {
+        return $this->role(UserRole::Sales);
+    }
+
+    public function content(): static
+    {
+        return $this->role(UserRole::Content);
+    }
+
+    /**
+     * Deactivated staff: cannot open the admin panel.
+     */
+    public function inactive(): static
+    {
+        return $this->state(['is_active' => false]);
     }
 }

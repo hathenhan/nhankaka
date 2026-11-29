@@ -245,7 +245,7 @@ north|central|south), `province_code?`, `address`, `phone?`, `opening_hours?`, `
 `starts_at?`, `ends_at?`, `is_active`, `sort_order`
 **redirects**: `from_path` (unique, leading slash, no query), `to_url`, `status_code` (301), `hits` (0),
 `is_active`
-**settings**: `key` (unique, dotted), `value` (json), `is_encrypted` (false)
+**settings**: `key` (unique, dotted), `value?` (json), `is_encrypted` (false)
 
 **users** (admin, default Laravel table) + `role` (enum `UserRole`: admin|manager|sales|content),
 `is_active` (true). Framework tables: `cache`, `jobs`, `failed_jobs`, `sessions`,
@@ -274,6 +274,34 @@ colour helps).
 - Models whose change affects public pages use trait `App\Models\Concerns\BustsPageCache`.
 - Factories exist for every model (`database/factories`), with states such as
   `Product::factory()->rentable()`, `->onRequest()`, `Order::factory()->paid()`.
+
+Behaviour the models guarantee (details in the class docblocks):
+
+- **Filled by `save()` itself, not by model events** (trait `PreparesForSave`): `slug` when empty
+  (unique, from name/title), `products.search_text`, `orders.code` / `access_token` / `placed_at`,
+  `rental_contracts.code`, `quote_requests.code`, and the clamp of over-long attribution values. They
+  therefore also work under `Event::fake()` and `saveQuietly()`. Bulk query-builder writes bypass them.
+- **Driven by model events** (skipped while *all* events are faked, so prefer
+  `Event::fake([OrderPlaced::class, …])`): the page-cache bump and the product rating refresh that
+  follows a review being approved, edited, un-approved or deleted.
+- `BustsPageCache` bumps on create, on delete, and on an update that changes a visible column. Counters
+  (`products.view_count` / `sold_count`, `posts.view_count`, `redirects.hits`) and timestamps never bump;
+  reviews and product questions bump only while approved. The two product pivots are models
+  (`App\Models\Pivots\FilterOptionProduct`, `ProductCompatibility`) so `attach` / `detach` / `sync` bump too.
+- `Product::search($term)`: every word must match `search_text`; a term without words adds no constraint.
+  `activeFlashSaleItem` ignores items whose `quantity_limit` is used up. `primary_image_url` uses
+  `ImageUrl::for($path, 600)`; `imageUrl($width)` gives other sizes.
+- `Order::transitionTo()` re-reads the status under a row lock, throws `DomainException` on a move
+  `OrderStatus::canTransitionTo()` forbids (and on cancelled → refunded when nothing was paid), sets
+  `payment_status = refunded` on a refund, and dispatches `OrderStatusChanged` after commit. It does not
+  write a history row for the initial `pending` state. `Order::payableTotal()` is the §6 "paid" threshold
+  (`amount_due_now` for `payment_option = full`, else `grand_total + deposit_total`);
+  `amountOutstanding()` = `payableTotal() − paid_total`, `paymentStatusFromTotals()` applies the §6 rule.
+- `Setting.value` is nullable JSON; with `is_encrypted` it is stored as `{"__enc": "<ciphertext>"}` and
+  decrypts transparently (also through `pluck('value', 'key')`).
+- `users.role` defaults to `admin` (the table only holds back-office staff); `canAccessPanel()` is
+  `is_active`. Decimal columns that are not money (`rating_avg`, `weight_kg`, coordinates, instalment
+  rates) are cast to `float`.
 
 ## 5. Shared kernel (`app/Support`, `app/Services/{Catalog,Rental}`, `app/Contracts`, `app/Events`)
 
