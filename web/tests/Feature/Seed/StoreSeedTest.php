@@ -17,6 +17,7 @@ use App\Support\Routing\SlugResolver;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 /**
@@ -193,6 +194,19 @@ class StoreSeedTest extends TestCase
             $this->assertDoesNotMatchRegularExpression('#href="https?://(www\.)?toshiko\.vn/(ghe-massage|may-chay-bo|xe-dap-tap|thiet-bi-ho-tro|phong-xong-hoi)(/[a-z0-9-]+)?"#', (string) $value);
         }
 
+        // Local copies of imported images are referenced without the host of the seeding machine.
+        $appUrl = preg_quote(rtrim((string) config('app.url'), '/'), '#');
+        $local = 0;
+
+        foreach (Product::query()->pluck('description') as $value) {
+            $this->assertDoesNotMatchRegularExpression('#src="'.$appUrl.'/#', (string) $value, 'description image carries the APP_URL host');
+            $local += preg_match_all('#src="/storage/import/toshiko/#', (string) $value);
+        }
+
+        if (is_dir(storage_path('app/public/import/toshiko'))) {
+            $this->assertGreaterThan(0, $local, 'downloaded images are used in descriptions');
+        }
+
         $p = Product::query()->where('slug', 'xe-dap-tap-toshiko-x11')->firstOrFail();
         $this->assertStringContainsString('href="/xe-dap-tap/xe-dap-tap-toshiko-x11"', (string) $p->description);
         $this->assertStringNotContainsString(', xe đạp tập thể dục tại nhà, xe đạp trong nhà', (string) $p->short_description);
@@ -364,8 +378,12 @@ class StoreSeedTest extends TestCase
     {
         $counts = [];
 
-        foreach (DB::select("select name from sqlite_master where type = 'table' and name not in ('migrations', 'sqlite_sequence', 'cache', 'cache_locks') order by name") as $table) {
-            $counts[$table->name] = DB::table($table->name)->count();
+        // Portable table list (the suite also runs on MariaDB).
+        $tables = array_diff(array_column(Schema::getTables(), 'name'), ['migrations', 'sqlite_sequence', 'cache', 'cache_locks']);
+        sort($tables);
+
+        foreach ($tables as $table) {
+            $counts[$table] = DB::table($table)->count();
         }
 
         return $counts;

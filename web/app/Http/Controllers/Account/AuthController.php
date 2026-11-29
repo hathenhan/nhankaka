@@ -9,6 +9,7 @@ use App\Models\Customer;
 use App\Services\Account\CustomerSession;
 use App\Services\Account\SafeRedirect;
 use App\Support\Seo\SeoData;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -26,6 +27,18 @@ class AuthController extends Controller
     public const LOGIN_ERROR = 'Thông tin đăng nhập không chính xác. Vui lòng kiểm tra lại.';
 
     private static ?string $decoy = null;
+
+    /**
+     * `GET /tai-khoan/trang-thai`: lets a cached page show who is logged in (never cached itself).
+     */
+    public function status(Request $request): JsonResponse
+    {
+        $customer = $request->user('customer');
+
+        return response()
+            ->json(['authenticated' => $customer !== null, 'name' => $customer?->name])
+            ->header('Cache-Control', 'no-store, private');
+    }
 
     public function showLogin(Request $request): Response
     {

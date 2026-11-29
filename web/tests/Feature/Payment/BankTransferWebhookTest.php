@@ -10,13 +10,14 @@ use App\Enums\PaymentTxnStatus;
 use App\Events\OrderPaid;
 use App\Events\OrderStatusChanged;
 use App\Models\Order;
+use App\Models\OrderStatusHistory;
 use App\Models\Payment;
 use App\Services\Payment\BankTransfer\OrderCodeMatcher;
 use App\Support\Settings;
 use Illuminate\Support\Facades\Event;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
+use RuntimeException;
 
 class BankTransferWebhookTest extends PaymentTestCase
 {
@@ -360,7 +361,12 @@ class BankTransferWebhookTest extends PaymentTestCase
     {
         $order = $this->order();
 
-        Schema::drop('order_status_histories');
+        // The history row cannot be written, after the payment and the order were already updated.
+        // (Not a dropped table: DDL commits implicitly on MySQL, which would end the test transaction
+        // and hide whether the booking itself is atomic.)
+        OrderStatusHistory::creating(static function (): never {
+            throw new RuntimeException('history cannot be written');
+        });
 
         $this->deliver($this->transaction())
             ->assertStatus(500)

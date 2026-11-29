@@ -162,6 +162,20 @@ class AuthTest extends TestCase
         $this->assertGuest('customer');
     }
 
+    public function test_status_endpoint_reports_the_login_state_and_is_never_cached(): void
+    {
+        $this->getJson('/tai-khoan/trang-thai')
+            ->assertOk()
+            ->assertExactJson(['authenticated' => false, 'name' => null])
+            ->assertHeader('Cache-Control', 'no-store, private');
+
+        $this->actingAsCustomer(Customer::factory()->create(['name' => 'Nguyễn Văn An']));
+
+        $this->getJson('/tai-khoan/trang-thai')
+            ->assertOk()
+            ->assertExactJson(['authenticated' => true, 'name' => 'Nguyễn Văn An']);
+    }
+
     public function test_logout_requires_post(): void
     {
         $this->actingAsCustomer();

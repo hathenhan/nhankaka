@@ -30,6 +30,9 @@ Route::prefix('tai-khoan')->middleware(EnsureCustomerIsActive::class)->group(fun
         Route::post('dat-lai-mat-khau', [PasswordController::class, 'reset'])->middleware('throttle:login')->name('account.password.update');
     });
 
+    // Login state for cached pages (docs/ARCHITECTURE.md §12).
+    Route::get('trang-thai', [AuthController::class, 'status'])->name('account.status');
+
     Route::post('dang-xuat', [AuthController::class, 'logout'])->name('account.logout');
 
     // Logged-in customers.

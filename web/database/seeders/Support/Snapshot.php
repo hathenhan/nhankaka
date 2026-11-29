@@ -171,9 +171,15 @@ final class Snapshot
             static function (array $m): string {
                 $image = self::image(html_entity_decode($m[1]));
 
-                return $image !== null && $image !== html_entity_decode($m[1])
-                    ? 'src="'.e(Storage::disk('public')->url($image)).'"'
-                    : $m[0];
+                if ($image === null || $image === html_entity_decode($m[1])) {
+                    return $m[0];
+                }
+
+                // Site-root relative ("/storage/import/…"): the stored HTML must not carry the APP_URL of
+                // the machine that ran the seeder.
+                $path = parse_url(Storage::disk('public')->url($image), PHP_URL_PATH);
+
+                return 'src="'.e(is_string($path) && $path !== '' ? $path : '/storage/'.ltrim($image, '/')).'"';
             },
             $html
         ) ?? $html;

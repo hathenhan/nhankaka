@@ -31,10 +31,21 @@ class PerformanceIndexesTest extends TestCase
 
     public function test_most_viewed_query_uses_the_index_without_a_temp_sort(): void
     {
-        $plan = collect(DB::select('EXPLAIN QUERY PLAN SELECT id FROM products WHERE is_active = 1 ORDER BY view_count DESC LIMIT 50'))
-            ->pluck('detail')->implode(' | ');
+        $sql = 'SELECT id FROM products WHERE is_active = 1 ORDER BY view_count DESC LIMIT 50';
 
-        $this->assertStringContainsString('products_active_views_index', $plan);
-        $this->assertStringNotContainsString('TEMP B-TREE', $plan);
+        if (DB::connection()->getDriverName() === 'sqlite') {
+            $plan = collect(DB::select('EXPLAIN QUERY PLAN '.$sql))->pluck('detail')->implode(' | ');
+
+            $this->assertStringContainsString('products_active_views_index', $plan);
+            $this->assertStringNotContainsString('TEMP B-TREE', $plan);
+
+            return;
+        }
+
+        // MySQL / MariaDB: the index is the chosen key and no filesort is needed.
+        $row = (array) DB::select('EXPLAIN '.$sql)[0];
+
+        $this->assertSame('products_active_views_index', $row['key'] ?? null);
+        $this->assertStringNotContainsStringIgnoringCase('filesort', (string) ($row['Extra'] ?? ''));
     }
 }

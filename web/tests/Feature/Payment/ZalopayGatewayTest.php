@@ -7,6 +7,7 @@ use App\Enums\PaymentStatus;
 use App\Enums\PaymentTxnStatus;
 use App\Events\OrderPaid;
 use App\Events\OrderStatusChanged;
+use App\Models\OrderStatusHistory;
 use App\Models\Payment;
 use App\Services\Payment\Gateways\ZalopayGateway;
 use App\Services\Payment\Signing\ZalopaySignature;
@@ -15,8 +16,8 @@ use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\Request as ClientRequest;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Testing\TestResponse;
+use RuntimeException;
 
 class ZalopayGatewayTest extends PaymentTestCase
 {
@@ -284,8 +285,12 @@ class ZalopayGatewayTest extends PaymentTestCase
         $order = $this->order();
         $this->payment($order, 'zalopay');
 
-        // The order disappears between the notification and the booking.
-        Schema::drop('order_status_histories');
+        // The history row cannot be written, after the payment and the order were already updated.
+        // (Not a dropped table: DDL commits implicitly on MySQL, which would end the test transaction
+        // and hide whether the booking itself is atomic.)
+        OrderStatusHistory::creating(static function (): never {
+            throw new RuntimeException('history cannot be written');
+        });
 
         $this->sendCallback($this->callbackBody())->assertOk()->assertExactJson(['return_code' => 0, 'return_message' => 'internal error']);
 

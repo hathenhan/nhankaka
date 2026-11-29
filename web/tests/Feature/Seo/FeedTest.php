@@ -165,7 +165,7 @@ class FeedTest extends SeoTestCase
     {
         $this->product([
             'sku' => 'LONG',
-            'name' => 'Ghế <massage> & "máy" '.str_repeat('rất dài ', 40),
+            'name' => 'Ghế <massage> & "máy" '.str_repeat('rất dài ', 28),
             'description' => str_repeat('Mô tả sản phẩm rất chi tiết. ', 400),
         ]);
 

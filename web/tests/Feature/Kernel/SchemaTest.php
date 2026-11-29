@@ -427,7 +427,7 @@ class SchemaTest extends TestCase
         $this->assertSame(['@type' => 'Person', 'name' => 'Minh Anh'], $node['author']);
         $this->assertSame(['@type' => 'Organization', '@id' => 'https://shop.test/#organization', 'name' => 'Toshiko', 'url' => 'https://shop.test/'], $node['publisher']);
 
-        $anonymous = Post::factory()->create(['author_name' => null, 'image_path' => null, 'title' => str_repeat('Tiêu đề rất dài ', 20)]);
+        $anonymous = Post::factory()->create(['author_name' => null, 'image_path' => null, 'title' => str_repeat('Tiêu đề rất dài ', 15)]);
         $node = Schema::article($anonymous);
         $this->assertSame(['@type' => 'Organization', 'name' => 'Toshiko', 'url' => 'https://shop.test/'], $node['author']);
         $this->assertArrayNotHasKey('image', $node);
