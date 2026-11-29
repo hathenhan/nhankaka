@@ -1,0 +1,245 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Enums\BannerPlacement;
+use App\Enums\CouponScope;
+use App\Enums\CouponType;
+use App\Enums\InstallmentType;
+use App\Models\Banner;
+use App\Models\Coupon;
+use App\Models\FlashSale;
+use App\Models\InstallmentPlan;
+use App\Models\Page;
+use App\Models\Post;
+use App\Models\PostCategory;
+use App\Models\Product;
+use App\Models\Store;
+use App\Support\Provinces;
+use App\Support\Vn;
+use Database\Seeders\Support\Snapshot;
+use Illuminate\Database\Seeder;
+
+/**
+ * Stores, CMS pages, blog, banners, a running flash sale, sample coupons and the instalment
+ * conversion table. Stores, pages and posts come from the toshiko.vn snapshot.
+ */
+class ContentSeeder extends Seeder
+{
+    public function run(): void
+    {
+        $unmapped = $this->stores();
+        $this->pages();
+        $this->blog();
+        $this->banners();
+        $this->flashSale();
+        $this->coupons();
+        $this->installments();
+
+        $this->command?->info('Đã nạp nội dung: cửa hàng, trang, bài viết, banner, flash sale, mã giảm giá, trả góp.');
+
+        if ($unmapped > 0) {
+            $this->command?->warn("{$unmapped} cửa hàng chưa xác định được tỉnh/thành (province_code để trống).");
+        }
+    }
+
+    /**
+     * @return int number of stores whose province could not be mapped
+     */
+    private function stores(): int
+    {
+        $unmapped = 0;
+
+        foreach (Snapshot::read('stores') as $index => $row) {
+            $province = Provinces::fromLegacyName($row['province'] ?? null);
+            $unmapped += $province === null ? 1 : 0;
+
+            Store::query()->updateOrCreate(['slug' => $row['slug']], [
+                'name' => $row['name'],
+                'type' => $row['type'] === 'showroom' ? 'showroom' : 'dealer',
+                'region' => $row['region'],
+                'province_code' => $province,
+                'address' => $row['address'],
+                'phone' => Vn::normalizePhone($row['phone'] ?? null) ?? ($row['phone'] ?: null),
+                'opening_hours' => $row['opening_hours'] ?: null,
+                'latitude' => $row['latitude'],
+                'longitude' => $row['longitude'],
+                'map_url' => $row['map_url'] ?: null,
+                'image_path' => Snapshot::image($row['image'] ?? null),
+                'description' => $row['description'] ?: null,
+                'is_active' => true,
+                'sort_order' => $row['sort_order'] ?? $index,
+            ]);
+        }
+
+        return $unmapped;
+    }
+
+    private function pages(): void
+    {
+        $slugs = [];
+
+        foreach (Snapshot::read('pages') as $index => $row) {
+            $slugs[] = $row['slug'];
+
+            Page::query()->updateOrCreate(['slug' => $row['slug']], [
+                'title' => $row['title'],
+                'content' => Snapshot::html($row['content_html']),
+                'footer_group' => $row['footer_group'] ?: null,
+                'meta_title' => $row['meta_title'] ?: null,
+                'meta_description' => $row['meta_description'] ?: null,
+                'is_active' => true,
+                'sort_order' => $row['sort_order'] ?? ($index + 1) * 10,
+            ]);
+        }
+
+        $hasAbout = in_array('gioi-thieu', $slugs, true) || in_array('gioi-thieu-toshiko-viet-nam', $slugs, true);
+
+        foreach (require database_path('seeders/data/content/pages.php') as $page) {
+            if ($page['slug'] === 'gioi-thieu' && $hasAbout) {
+                continue;
+            }
+
+            Page::query()->updateOrCreate(['slug' => $page['slug']], [
+                'title' => $page['title'],
+                'content' => $page['content'],
+                'footer_group' => $page['footer_group'],
+                'meta_title' => $page['meta_title'],
+                'meta_description' => $page['meta_description'],
+                'is_active' => true,
+                'sort_order' => $page['sort_order'],
+            ]);
+        }
+    }
+
+    private function blog(): void
+    {
+        $categories = [];
+
+        foreach (Snapshot::read('post_categories') as $index => $row) {
+            $categories[$row['slug']] = PostCategory::query()->updateOrCreate(['slug' => $row['slug']], [
+                'name' => $row['name'],
+                'description' => $row['description'] ?: null,
+                'meta_title' => $row['meta_title'] ?: null,
+                'meta_description' => $row['meta_description'] ?: null,
+                'sort_order' => $row['sort_order'] ?? ($index + 1) * 10,
+                'is_active' => true,
+            ]);
+        }
+
+        foreach (Snapshot::read('posts') as $row) {
+            Post::query()->updateOrCreate(['slug' => $row['slug']], [
+                'post_category_id' => ($categories[$row['category_slug']] ?? null)?->id,
+                'title' => $row['title'],
+                'excerpt' => $row['excerpt'] ?: null,
+                'content' => Snapshot::html($row['content_html']),
+                'image_path' => Snapshot::image($row['cover_image'] ?? null),
+                'author_name' => 'Toshiko',
+                'is_published' => true,
+                'published_at' => $row['published_at'],
+                'meta_title' => $row['meta_title'] ?: null,
+                'meta_description' => $row['meta_description'] ?: null,
+                'source_url' => $row['source_url'] ?? null,
+            ]);
+        }
+    }
+
+    private function banners(): void
+    {
+        $banners = [
+            [BannerPlacement::HomeHero, 'Ghế massage Toshiko', 'Trả góp 0% – Giao lắp miễn phí toàn quốc', 'hero-ghe-massage', '/ghe-massage'],
+            [BannerPlacement::HomeHero, 'Thuê thiết bị kho xưởng', 'Xe nâng điện, máy làm đá, pin xe nâng theo tháng', 'hero-cho-thue-thiet-bi', '/thue-xe-nang-dien'],
+            [BannerPlacement::HomeHero, 'Máy chạy bộ tại nhà', 'Chạy êm, bền, bảo hành dài hạn', 'hero-may-chay-bo', '/may-chay-bo'],
+            [BannerPlacement::HomeMid, 'Ưu đãi máy massage', 'Dụng cụ tập, đai massage từ 299.000đ', 'mid-uu-dai', '/may-massage'],
+        ];
+
+        foreach ($banners as $index => [$placement, $title, $subtitle, $file, $link]) {
+            Banner::query()->updateOrCreate(['placement' => $placement->value, 'title' => $title], [
+                'subtitle' => $subtitle,
+                'image_path' => "/images/demo/banners/{$file}.svg",
+                'mobile_image_path' => "/images/demo/banners/{$file}-mobile.svg",
+                'link_url' => $link,
+                'is_active' => true,
+                'sort_order' => ($index + 1) * 10,
+            ]);
+        }
+    }
+
+    /**
+     * An active flash sale on six imported products, ending a week after seeding.
+     */
+    private function flashSale(): void
+    {
+        $sale = FlashSale::query()->updateOrCreate(['name' => 'Flash Sale tuần này'], [
+            'starts_at' => now()->subHour(),
+            'ends_at' => now()->addDays(7),
+            'is_active' => true,
+        ]);
+
+        $products = Product::query()
+            ->where('is_demo', false)
+            ->where('price_on_request', false)
+            ->where('price', '>=', 3_000_000)
+            ->orderByDesc('is_hot_sale')
+            ->orderBy('id')
+            ->limit(6)
+            ->get();
+
+        foreach ($products as $product) {
+            $salePrice = (int) (floor($product->price * 0.92 / 10_000) * 10_000);
+
+            $sale->items()->updateOrCreate(['product_id' => $product->id], [
+                'sale_price' => $salePrice,
+                'quantity_limit' => 30,
+            ]);
+        }
+    }
+
+    private function coupons(): void
+    {
+        Coupon::query()->updateOrCreate(['code' => 'CHAOMUNG'], [
+            'description' => 'Giảm 5% (tối đa 500.000đ) cho đơn hàng từ 5.000.000đ',
+            'type' => CouponType::Percent->value,
+            'value' => 5,
+            'max_discount' => 500_000,
+            'min_order_amount' => 5_000_000,
+            'scope' => CouponScope::All->value,
+            'is_active' => true,
+        ]);
+
+        Coupon::query()->updateOrCreate(['code' => 'FREESHIP200'], [
+            'description' => 'Giảm 200.000đ phí vận chuyển cho đơn hàng từ 2.000.000đ',
+            'type' => CouponType::Fixed->value,
+            'value' => 200_000,
+            'min_order_amount' => 2_000_000,
+            'scope' => CouponScope::All->value,
+            'is_active' => true,
+        ]);
+    }
+
+    private function installments(): void
+    {
+        $plans = [
+            ['Thẻ tín dụng', InstallmentType::CreditCard, 3, 0, 0.0, 0],
+            ['Thẻ tín dụng', InstallmentType::CreditCard, 6, 0, 1.5, 0],
+            ['Thẻ tín dụng', InstallmentType::CreditCard, 9, 0, 3.0, 0],
+            ['Thẻ tín dụng', InstallmentType::CreditCard, 12, 0, 4.5, 0],
+            ['HD SAISON', InstallmentType::FinanceCompany, 6, 1.1, 0.0, 20],
+            ['HD SAISON', InstallmentType::FinanceCompany, 12, 1.3, 0.0, 20],
+            ['Home Credit', InstallmentType::FinanceCompany, 6, 1.2, 0.0, 20],
+        ];
+
+        foreach ($plans as $index => [$provider, $type, $tenor, $interest, $fee, $down]) {
+            InstallmentPlan::query()->updateOrCreate(['provider' => $provider, 'tenor_months' => $tenor], [
+                'type' => $type->value,
+                'interest_rate_percent' => $interest,
+                'fee_percent' => $fee,
+                'min_amount' => 3_000_000,
+                'max_amount' => null,
+                'min_down_payment_percent' => $down,
+                'is_active' => true,
+                'sort_order' => ($index + 1) * 10,
+            ]);
+        }
+    }
+}
