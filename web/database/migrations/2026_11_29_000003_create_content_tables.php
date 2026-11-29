@@ -65,7 +65,7 @@ return new class extends Migration
             $table->string('slug')->unique();
             $table->string('type', 30)->default('showroom');
             $table->string('region', 30);
-            $table->string('province_code', 10)->nullable();
+            $table->string('province_code', 32)->nullable();
             $table->string('address', 500);
             $table->string('phone', 50)->nullable();
             $table->string('opening_hours')->nullable();

@@ -36,7 +36,7 @@ return new class extends Migration
             $table->foreignId('customer_id')->constrained()->cascadeOnDelete();
             $table->string('recipient_name');
             $table->string('phone', 20);
-            $table->string('province_code', 10);
+            $table->string('province_code', 32);
             $table->string('ward')->nullable();
             $table->string('address_line');
             $table->boolean('is_default')->default(false);
@@ -68,7 +68,7 @@ return new class extends Migration
             $table->string('customer_name');
             $table->string('customer_phone', 20);
             $table->string('customer_email')->nullable();
-            $table->string('province_code', 10)->nullable();
+            $table->string('province_code', 32)->nullable();
             $table->string('province_name', 100)->nullable();
             $table->string('ward')->nullable();
             $table->string('address_line')->nullable();
@@ -220,7 +220,7 @@ return new class extends Migration
             $table->string('email')->nullable();
             $table->string('company_name')->nullable();
             $table->string('tax_code', 20)->nullable();
-            $table->string('province_code', 10)->nullable();
+            $table->string('province_code', 32)->nullable();
             $table->string('need', 30);
             $table->foreignId('product_id')->nullable()->index()->constrained()->nullOnDelete();
             $table->unsignedInteger('quantity')->default(1);
