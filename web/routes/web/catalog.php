@@ -25,9 +25,11 @@ Route::get('/search', [SearchController::class, 'index'])->middleware('page-cach
 Route::get('/search/goi-y', [SearchController::class, 'suggest'])->middleware('throttle:60,1')->name('catalog.suggest');
 
 Route::get('/so-sanh', [CompareController::class, 'show'])->name('compare.show');
-Route::post('/so-sanh/them', [CompareController::class, 'add'])->name('compare.add');
-Route::post('/so-sanh/xoa', [CompareController::class, 'remove'])->name('compare.remove');
-Route::post('/so-sanh/xoa-tat-ca', [CompareController::class, 'clear'])->name('compare.clear');
+Route::middleware('throttle:60,1')->group(function (): void {
+    Route::post('/so-sanh/them', [CompareController::class, 'add'])->name('compare.add');
+    Route::post('/so-sanh/xoa', [CompareController::class, 'remove'])->name('compare.remove');
+    Route::post('/so-sanh/xoa-tat-ca', [CompareController::class, 'clear'])->name('compare.clear');
+});
 Route::get('/so-sanh/trang-thai', [CompareController::class, 'status'])->name('compare.status');
 
 Route::post('/san-pham/{product:slug}/danh-gia', [ReviewController::class, 'store'])
