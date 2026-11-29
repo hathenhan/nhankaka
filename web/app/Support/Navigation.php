@@ -64,8 +64,12 @@ final class Navigation
         ['name' => 'Ghế massage', 'url' => '/ghe-massage', 'icon' => 'heroicon-o-sparkles'],
         ['name' => 'Máy chạy bộ', 'url' => '/may-chay-bo', 'icon' => 'heroicon-o-bolt'],
         ['name' => 'Xe đạp tập', 'url' => '/xe-dap-tap', 'icon' => 'heroicon-o-arrow-path'],
+        ['name' => 'Máy massage', 'url' => '/may-massage', 'icon' => 'heroicon-o-hand-raised'],
         ['name' => 'Phòng xông hơi', 'url' => '/phong-xong-hoi', 'icon' => 'heroicon-o-fire'],
         ['name' => 'Thiết bị hỗ trợ', 'url' => '/thiet-bi-ho-tro', 'icon' => 'heroicon-o-lifebuoy'],
+        ['name' => 'Máy làm đá', 'url' => '/may-lam-da', 'icon' => 'heroicon-o-cube'],
+        ['name' => 'Xe nâng điện', 'url' => '/xe-nang-dien', 'icon' => 'heroicon-o-truck'],
+        ['name' => 'Pin xe nâng', 'url' => '/pin-xe-nang', 'icon' => 'heroicon-o-battery-100'],
     ];
 
     /**
