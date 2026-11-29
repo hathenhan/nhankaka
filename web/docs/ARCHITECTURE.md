@@ -42,16 +42,18 @@ A product can be sold (`allows_sale`), rented (`allows_rental` + `rental_plans`)
 
 ## 3. URL map
 
-Slugs mirror toshiko.vn. Root-level slugs are shared by categories, rental landings and pages.
+Slugs mirror toshiko.vn. Root-level slugs are shared by root categories, rental landings and pages.
+The category tree has exactly **two levels** (root + child); below a root, child-category slugs and
+product slugs share one namespace.
 
 | URL | Module | Notes |
 | --- | --- | --- |
 | `/` | catalog | Home |
 | `/search?q=` , `/search/goi-y?q=` | catalog | Results (noindex) + JSON suggestions |
 | `/so-sanh`, `POST /so-sanh/them`, `POST /so-sanh/xoa`, `POST /so-sanh/xoa-tat-ca` | catalog | Compare ≤ 3 products of one root category (session) |
-| `/{category}` | catalog | Sale listing. Filters in query string |
-| `/{category}/{child}` | catalog | Sub-category listing **or** product detail (sub-category wins) |
-| `/{rental_slug}` | catalog | Rental landing/listing of a category, e.g. `/thue-xe-nang-dien` |
+| `/{category}` | catalog | Sale listing of a **root** category. Filters in query string |
+| `/{category}/{child}` | catalog | Child-category listing **or** product detail (child category wins) |
+| `/{rental_slug}` | catalog | Rental landing/listing of a root category, e.g. `/thue-xe-nang-dien` |
 | `/{rental_slug}/{product}` | catalog | Rental product page (self-canonical, rental-first buy box) |
 | `POST /san-pham/{product}/danh-gia`, `POST /san-pham/{product}/hoi-dap` | catalog | Review / question submit |
 | `/gio-hang` + `POST /gio-hang/them`, `PATCH /gio-hang/{line}`, `DELETE /gio-hang/{line}`, `POST|DELETE /gio-hang/ma-giam-gia`, `GET /gio-hang/tom-tat` | sales | Cart (session) |
@@ -72,9 +74,19 @@ Slugs mirror toshiko.vn. Root-level slugs are shared by categories, rental landi
 | `/img/{width}/{path}` | perf | Resized WebP derivatives of files on the `public` disk |
 | `/backend` | admin | Filament panel |
 
-Canonical product URL: `/{root-or-own-category-slug}/{product-slug}` using the product's **own**
-category (`$product->url`). Rental URL: `/{category.rental_slug}/{product-slug}` (`$product->rental_url`,
-null when the category has no rental slug or the product is not rentable).
+URL scheme (model accessors, absolute paths):
+
+| Entity | URL | Accessor |
+| --- | --- | --- |
+| Root category | `/{slug}` | `$category->url` |
+| Child category | `/{root.slug}/{slug}` | `$category->url` |
+| Rental landing (roots only) | `/{rental_slug}` | `$category->rental_url` (null for a child or without a rental slug) |
+| Product | `/{root.slug}/{product.slug}` | `$product->url` |
+| Product, rental page | `/{root.rental_slug}/{product.slug}` | `$product->rental_url` (null when the product is not rentable or its root has no rental slug) |
+
+`root` is the root of the product's **own** category (`products.category_id`), so a product filed under
+a child category still has a two-segment URL. Extra listing categories (`category_product`, §4) never
+change a URL. A product that is requested under another root is redirected (301) to its canonical URL.
 
 ### Route files
 
@@ -107,11 +119,13 @@ unique. Booleans default as stated. JSON columns hold plain arrays.
 
 **brands**: `name`, `slug`, `logo_path?`, `description?` (text), `is_active` (true), `sort_order` (0)
 
-**categories**: `parent_id?` (self FK, null on delete), `name`, `slug` (unique; root-level URL),
+**categories**: `parent_id?` (self FK, null on delete; two levels only: the parent must be a root),
+`name`, `slug` (unique; `/{slug}` for a root, `/{root.slug}/{slug}` for a child),
 `nav_group` (enum `NavGroup`: health|industrial), `short_description?` (text, intro under H1),
 `content?` (longText HTML, SEO copy below the grid), `image_path?`, `icon?` (heroicon name),
 `banner_path?`, `faqs?` (json `[{q,a}]`), `meta_title?`, `meta_description?`,
-`rental_slug?` (unique), `rental_name?` (e.g. "Thuê xe nâng điện"), `rental_short_description?`,
+`rental_slug?` (unique; **root categories only**), `rental_name?` (e.g. "Thuê xe nâng điện"),
+`rental_short_description?`,
 `rental_content?` (longText), `rental_faqs?` (json), `rental_meta_title?`, `rental_meta_description?`,
 `free_shipping` (true), `show_in_menu` (true), `is_featured` (false; shown as a home rail),
 `is_active` (true), `sort_order` (0)
@@ -120,8 +134,13 @@ unique. Booleans default as stated. JSON columns hold plain arrays.
 (query-string key, e.g. `con-lan`; unique per category), `sort_order`, `is_active`
 **filter_options**: `filter_group_id` (cascade), `name`, `slug` (unique per group), `sort_order`
 **filter_option_product** (pivot): `filter_option_id`, `product_id` (both cascade, composite PK)
+**category_product** (pivot, extra listing categories): `category_id`, `product_id` (both cascade,
+composite PK, index on `product_id`). Relations `Product::extraCategories()` / `Category::extraProducts()`.
+A product is listed in its own category, in the root of that category, and in every extra category
+attached here: `Product::inCategory($category)`.
 
-**products**: `category_id` (FK restrict), `brand_id?` (null on delete), `name`, `slug` (unique),
+**products**: `category_id` (FK restrict; own category, root or child, its root gives the URL),
+`brand_id?` (null on delete), `name`, `slug` (unique),
 `sku?` (unique), `model?`, `short_description?` (text), `description?` (longText HTML),
 `highlights?` (json `[string]`, chips), `promotions?` (json `[string]`), `price` (uint, selling price),
 `list_price?` (uint, struck-through), `price_on_request` (false), `allows_sale` (true),
@@ -264,13 +283,18 @@ colour helps).
 
 - `$guarded = ['id']` is **not** allowed; every model lists `$fillable` (or uses `#[Fillable]`).
 - Casts for every enum/json/bool/date column. Relationships typed.
-- Scopes: `Product::active()`, `forSale()`, `rentable()`, `Category::active()`, `roots()`,
+- Scopes: `Product::active()`, `forSale()`, `rentable()`, `inCategory(Category)` (storefront listing
+  rule, one query: filed under the category or one of its children, or attached through
+  `category_product`), `Category::active()`, `roots()`, `rentable()` (roots with a rental slug),
   `Post::published()`, `Store::active()`, `Review::approved()`.
 - Accessors: `url`, `rental_url`, `primary_image_url`, `display_name`. URL accessors return absolute
   paths (`/ghe-massage/abc`), not full URLs; use `url($model->url)` when a full URL is needed.
-- Listing queries eager-load: `Product::withCardData()` (primary image, category, active flash-sale
-  item, min rental plan). Never trigger lazy loads in a loop; tests run with
-  `Model::preventLazyLoading()` enabled.
+- Category tree helpers: `isRoot()`, `root()` (itself or its parent), `ancestorIds()` (no query),
+  `descendantIds()` (itself + children; one query for a root, none for a child). `Product::rootCategory()`.
+- Listing queries eager-load: `Product::withCardData()` (primary image, category **with its parent**,
+  active flash-sale item, min rental plan). URL accessors use the loaded relations and fall back to
+  `loadMissing()` (never to lazy loading) when they are not loaded; for category listings eager-load
+  `parent`. Never trigger lazy loads in a loop; tests run with `Model::preventLazyLoading()` enabled.
 - Models whose change affects public pages use trait `App\Models\Concerns\BustsPageCache`.
 - Factories exist for every model (`database/factories`), with states such as
   `Product::factory()->rentable()`, `->onRequest()`, `Order::factory()->paid()`.
@@ -286,8 +310,12 @@ Behaviour the models guarantee (details in the class docblocks):
   follows a review being approved, edited, un-approved or deleted.
 - `BustsPageCache` bumps on create, on delete, and on an update that changes a visible column. Counters
   (`products.view_count` / `sold_count`, `posts.view_count`, `redirects.hits`) and timestamps never bump;
-  reviews and product questions bump only while approved. The two product pivots are models
-  (`App\Models\Pivots\FilterOptionProduct`, `ProductCompatibility`) so `attach` / `detach` / `sync` bump too.
+  reviews and product questions bump only while approved. The three product pivots are models
+  (`App\Models\Pivots\FilterOptionProduct`, `ProductCompatibility`, `CategoryProduct`) so `attach` /
+  `detach` / `sync` bump too.
+- **Two-level category tree**, guarded inside `Category::save()` with a `DomainException`: a child cannot
+  have children, a category that has children cannot become a child, a category cannot be its own
+  parent, and only a root may carry a `rental_slug`. Bulk query-builder writes bypass the guard.
 - `Product::search($term)`: every word must match `search_text`; a term without words adds no constraint.
   `activeFlashSaleItem` ignores items whose `quantity_limit` is used up. `primary_image_url` uses
   `ImageUrl::for($path, 600)`; `imageUrl($width)` gives other sizes.

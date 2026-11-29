@@ -138,6 +138,14 @@ return new class extends Migration
             $table->primary(['filter_option_id', 'product_id']);
         });
 
+        // Extra listing categories of a product, on top of products.category_id.
+        Schema::create('category_product', function (Blueprint $table) {
+            $table->foreignId('category_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('product_id')->index()->constrained()->cascadeOnDelete();
+
+            $table->primary(['category_id', 'product_id']);
+        });
+
         Schema::create('product_images', function (Blueprint $table) {
             $table->id();
             $table->foreignId('product_id')->constrained()->cascadeOnDelete();
@@ -306,6 +314,7 @@ return new class extends Migration
         Schema::dropIfExists('product_specs');
         Schema::dropIfExists('product_variants');
         Schema::dropIfExists('product_images');
+        Schema::dropIfExists('category_product');
         Schema::dropIfExists('filter_option_product');
         Schema::dropIfExists('products');
         Schema::dropIfExists('filter_options');

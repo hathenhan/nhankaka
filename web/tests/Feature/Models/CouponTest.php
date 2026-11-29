@@ -104,29 +104,28 @@ class CouponTest extends ModelTestCase
     {
         $root = Category::factory()->create();
         $child = Category::factory()->childOf($root)->create();
-        $grandchild = Category::factory()->childOf($child)->create();
         $otherCategory = Category::factory()->create();
 
         $inRoot = Product::factory()->for($root)->create();
-        $inGrandchild = Product::factory()->for($grandchild)->create();
+        $inChild = Product::factory()->for($child)->create();
         $elsewhere = Product::factory()->for($otherCategory)->create();
 
         $all = Coupon::factory()->create();
         $byProduct = Coupon::factory()->forProducts([$inRoot->id])->create();
         $byCategory = Coupon::factory()->forCategories([$root->id])->create();
-        $byLeaf = Coupon::factory()->forCategories([$grandchild->id])->create();
+        $byLeaf = Coupon::factory()->forCategories([$child->id])->create();
         $stringIds = Coupon::factory()->create(['scope' => CouponScope::Products, 'scope_ids' => [(string) $elsewhere->id]]);
 
         $this->assertTrue($all->appliesTo($elsewhere));
 
         $this->assertTrue($byProduct->appliesTo($inRoot));
-        $this->assertFalse($byProduct->appliesTo($inGrandchild));
+        $this->assertFalse($byProduct->appliesTo($inChild));
 
         $this->assertTrue($byCategory->appliesTo($inRoot));
-        $this->assertTrue($byCategory->appliesTo($inGrandchild), 'A category coupon covers the whole sub-tree.');
+        $this->assertTrue($byCategory->appliesTo($inChild), 'A coupon on a root category covers its child categories.');
         $this->assertFalse($byCategory->appliesTo($elsewhere));
 
-        $this->assertTrue($byLeaf->appliesTo($inGrandchild));
+        $this->assertTrue($byLeaf->appliesTo($inChild));
         $this->assertFalse($byLeaf->appliesTo($inRoot));
 
         $this->assertTrue($stringIds->appliesTo($elsewhere), 'Ids saved as strings by a form still match.');

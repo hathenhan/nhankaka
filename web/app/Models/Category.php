@@ -6,17 +6,25 @@ use App\Enums\NavGroup;
 use App\Models\Concerns\BustsPageCache;
 use App\Models\Concerns\HasSlug;
 use App\Models\Concerns\PreparesForSave;
+use App\Models\Pivots\CategoryProduct;
 use Database\Factories\CategoryFactory;
+use DomainException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * Product category, at most three levels deep. Its slug is a root-level URL; a
- * category with a `rental_slug` also has a rental landing at `/{rental_slug}`.
+ * Product category. The tree has exactly two levels: a root ("/ghe-massage") and
+ * its children ("/ghe-massage/ghe-massage-cao-cap"). Saving a category under a
+ * child, or moving a category that has children under another one, throws a
+ * DomainException.
+ *
+ * Only a root can have a rental landing: `rental_slug` gives "/{rental_slug}"
+ * (e.g. "/thue-xe-nang-dien") and is refused on a child.
  *
  * @property-read string $url
  * @property-read string|null $rental_url
@@ -28,9 +36,9 @@ class Category extends Model
     use BustsPageCache, HasFactory, HasSlug, PreparesForSave;
 
     /**
-     * Depth limit of the tree (root, child, grandchild).
+     * Depth limit of the tree (root, child).
      */
-    public const MAX_DEPTH = 3;
+    public const MAX_DEPTH = 2;
 
     protected $fillable = [
         'parent_id',
@@ -88,6 +96,47 @@ class Category extends Model
     protected function prepareForSave(): void
     {
         $this->fillSlugWhenEmpty();
+        $this->guardTwoLevelTree();
+    }
+
+    /**
+     * Keep the tree two levels deep and rental landings on roots only.
+     *
+     * Runs inside save() (see PreparesForSave), so it also holds while model events
+     * are faked. Bulk query-builder writes bypass it.
+     *
+     * @throws DomainException
+     */
+    protected function guardTwoLevelTree(): void
+    {
+        $attributes = $this->getAttributes();
+        $parentId = $attributes['parent_id'] ?? null;
+
+        if ($parentId === null) {
+            return;
+        }
+
+        if (filled($attributes['rental_slug'] ?? null)) {
+            throw new DomainException('Only a root category can have a rental landing (rental_slug).');
+        }
+
+        if ($this->exists && ! $this->isDirty('parent_id')) {
+            return;
+        }
+
+        if ($this->exists && (int) $parentId === (int) $this->getKey()) {
+            throw new DomainException('A category cannot be its own parent.');
+        }
+
+        $parentIsChild = static::query()->whereKey($parentId)->whereNotNull('parent_id')->exists();
+
+        if ($parentIsChild) {
+            throw new DomainException('The category tree has two levels: a child category cannot have children.');
+        }
+
+        if ($this->exists && static::query()->where('parent_id', $this->getKey())->exists()) {
+            throw new DomainException('The category tree has two levels: a category that has children cannot become a child.');
+        }
     }
 
     // -----------------------------------------------------------------
@@ -111,13 +160,25 @@ class Category extends Model
     }
 
     /**
-     * Products filed directly under this category (not under its descendants).
+     * Products filed directly under this category (not under its children).
      *
      * @return HasMany<Product, $this>
      */
     public function products(): HasMany
     {
         return $this->hasMany(Product::class);
+    }
+
+    /**
+     * Products of another category that are additionally listed here
+     * (pivot `category_product`). See Product::scopeInCategory() for the full listing rule.
+     *
+     * @return BelongsToMany<Product, $this>
+     */
+    public function extraProducts(): BelongsToMany
+    {
+        return $this->belongsToMany(Product::class, 'category_product')
+            ->using(CategoryProduct::class);
     }
 
     /**
@@ -141,31 +202,42 @@ class Category extends Model
     // -----------------------------------------------------------------
 
     /**
-     * Absolute path of the sale listing: "/ghe-massage".
+     * Absolute path of the sale listing: "/ghe-massage" for a root,
+     * "/ghe-massage/ghe-massage-cao-cap" for a child. Uses the loaded `parent`
+     * relation and only queries for it when it is not loaded.
      *
      * @return Attribute<string, never>
      */
     protected function url(): Attribute
     {
-        return Attribute::get(fn (): string => '/'.$this->slug);
+        return Attribute::get(function (): string {
+            $root = $this->root();
+
+            return $root === $this
+                ? '/'.$this->slug
+                : '/'.$root->slug.'/'.$this->slug;
+        });
     }
 
     /**
-     * Absolute path of the rental landing ("/thue-xe-nang-dien"), null without a rental slug.
+     * Absolute path of the rental landing ("/thue-xe-nang-dien"); null for a child
+     * and for a root without a rental slug.
      *
      * @return Attribute<string|null, never>
      */
     protected function rentalUrl(): Attribute
     {
-        return Attribute::get(fn (): ?string => filled($this->rental_slug) ? '/'.$this->rental_slug : null);
+        return Attribute::get(fn (): ?string => $this->has_rental ? '/'.$this->rental_slug : null);
     }
 
     /**
+     * A root category with a rental landing.
+     *
      * @return Attribute<bool, never>
      */
     protected function hasRental(): Attribute
     {
-        return Attribute::get(fn (): bool => filled($this->rental_slug));
+        return Attribute::get(fn (): bool => $this->isRoot() && filled($this->rental_slug));
     }
 
     // -----------------------------------------------------------------
@@ -178,57 +250,45 @@ class Category extends Model
     }
 
     /**
-     * The top-level ancestor (the category itself when it is a root). Uses already
-     * loaded `parent` relations and only queries for the missing ones.
+     * The root of this category: the category itself, or its parent for a child.
+     * Uses the loaded `parent` relation and only queries for it when it is not loaded.
      */
     public function root(): self
     {
-        $node = $this;
-
-        for ($depth = 1; $depth < self::MAX_DEPTH && $node->parent_id !== null; $depth++) {
-            $node->loadMissing('parent');
-
-            if ($node->parent === null) {
-                break;
-            }
-
-            $node = $node->parent;
+        if ($this->parent_id === null) {
+            return $this;
         }
 
-        return $node;
+        $this->loadMissing('parent');
+
+        return $this->parent ?? $this;
     }
 
     /**
-     * Ids of this category and its ancestors, nearest first.
+     * Ids of this category and its parent, nearest first. Never queries.
      *
      * @return list<int>
      */
     public function ancestorIds(): array
     {
         $ids = [];
-        $node = $this;
 
-        for ($depth = 1; $depth <= self::MAX_DEPTH && $node !== null; $depth++) {
-            if ($node->getKey() !== null) {
-                $ids[] = (int) $node->getKey();
-            }
+        if ($this->getKey() !== null) {
+            $ids[] = (int) $this->getKey();
+        }
 
-            if ($node->parent_id === null) {
-                break;
-            }
-
-            $node->loadMissing('parent');
-            $node = $node->parent;
+        if ($this->parent_id !== null) {
+            $ids[] = (int) $this->parent_id;
         }
 
         return $ids;
     }
 
     /**
-     * Ids of this category plus all its descendants (children and grandchildren),
-     * resolved with a single query. Use it for listings: whereIn('category_id', …).
+     * Ids of this category plus its children: one query for a root, none for a
+     * child (which cannot have children). Use it for listings: whereIn('category_id', …).
      *
-     * @param  bool  $activeOnly  skip inactive descendants (and everything below them)
+     * @param  bool  $activeOnly  skip inactive children
      * @return list<int>
      */
     public function descendantIds(bool $activeOnly = false): array
@@ -239,22 +299,19 @@ class Category extends Model
             return [];
         }
 
-        $children = static::query()
-            ->select('id')
-            ->where('parent_id', $id)
-            ->when($activeOnly, static fn (Builder $query) => $query->where('is_active', true));
+        if ($this->parent_id !== null) {
+            return [(int) $id];
+        }
 
-        $descendants = static::query()
-            ->where(static function (Builder $query) use ($id, $children): void {
-                $query->where('parent_id', $id)->orWhereIn('parent_id', $children);
-            })
+        $children = static::query()
+            ->where('parent_id', $id)
             ->when($activeOnly, static fn (Builder $query) => $query->where('is_active', true))
             ->orderBy('id')
             ->pluck('id')
             ->map(static fn ($value): int => (int) $value)
             ->all();
 
-        return [(int) $id, ...$descendants];
+        return [(int) $id, ...$children];
     }
 
     // -----------------------------------------------------------------
@@ -282,11 +339,12 @@ class Category extends Model
     }
 
     /**
-     * Categories that have a rental landing.
+     * Root categories that have a rental landing.
      */
     public function scopeRentable(Builder $query): void
     {
-        $query->whereNotNull($query->qualifyColumn('rental_slug'));
+        $query->whereNull($query->qualifyColumn('parent_id'))
+            ->whereNotNull($query->qualifyColumn('rental_slug'));
     }
 
     public function scopeInGroup(Builder $query, NavGroup $group): void

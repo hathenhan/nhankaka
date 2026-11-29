@@ -11,7 +11,7 @@ class SchemaTest extends ModelTestCase
     private const DOMAIN_TABLES = [
         // catalog
         'brands', 'categories', 'filter_groups', 'filter_options', 'filter_option_product', 'products',
-        'product_images', 'product_variants', 'product_specs', 'product_faqs', 'product_compatibilities',
+        'category_product', 'product_images', 'product_variants', 'product_specs', 'product_faqs', 'product_compatibilities',
         'rental_plans', 'reviews', 'product_questions', 'flash_sales', 'flash_sale_items', 'coupons',
         // customers & sales
         'customers', 'customer_addresses', 'customer_password_reset_tokens', 'orders', 'order_items',
@@ -70,6 +70,7 @@ class SchemaTest extends ModelTestCase
             'filter_groups' => ['filter_groups', ['category_id', 'name', 'code', 'sort_order', 'is_active']],
             'filter_options' => ['filter_options', ['filter_group_id', 'name', 'slug', 'sort_order']],
             'filter_option_product' => ['filter_option_product', ['filter_option_id', 'product_id']],
+            'category_product' => ['category_product', ['category_id', 'product_id']],
             'products' => ['products', [
                 'category_id', 'brand_id', 'name', 'slug', 'sku', 'model', 'short_description', 'description', 'highlights',
                 'promotions', 'price', 'list_price', 'price_on_request', 'allows_sale', 'allows_rental',
@@ -140,7 +141,7 @@ class SchemaTest extends ModelTestCase
     public function test_tables_have_timestamps_except_the_documented_ones(): void
     {
         $createdAtOnly = ['order_status_histories', 'crm_sync_logs', 'customer_password_reset_tokens'];
-        $pivots = ['filter_option_product', 'product_compatibilities'];
+        $pivots = ['filter_option_product', 'product_compatibilities', 'category_product'];
         $framework = ['users', 'password_reset_tokens', 'sessions', 'cache', 'jobs', 'failed_jobs'];
 
         foreach (array_diff(self::DOMAIN_TABLES, $createdAtOnly, $pivots, $framework) as $table) {
@@ -170,7 +171,7 @@ class SchemaTest extends ModelTestCase
             }
         }
 
-        $this->assertGreaterThanOrEqual(39, $foreignKeys);
+        $this->assertGreaterThanOrEqual(41, $foreignKeys);
     }
 
     public function test_identifier_names_fit_mysql_limit_of_64_characters(): void
@@ -224,6 +225,8 @@ class SchemaTest extends ModelTestCase
             'settings key unique' => ['settings', ['key'], true],
             'filter_option_product composite primary key' => ['filter_option_product', ['filter_option_id', 'product_id'], true],
             'product_compatibilities composite primary key' => ['product_compatibilities', ['product_id', 'compatible_product_id'], true],
+            'category_product composite primary key' => ['category_product', ['category_id', 'product_id'], true],
+            'category_product product_id' => ['category_product', ['product_id']],
         ];
     }
 
@@ -252,6 +255,8 @@ class SchemaTest extends ModelTestCase
         $this->assertSame('set null', $rule('products', 'brand_id'));
         $this->assertSame('set null', $rule('categories', 'parent_id'));
         $this->assertSame('cascade', $rule('filter_groups', 'category_id'));
+        $this->assertSame('cascade', $rule('category_product', 'category_id'));
+        $this->assertSame('cascade', $rule('category_product', 'product_id'));
         $this->assertSame('cascade', $rule('product_images', 'product_id'));
         $this->assertSame('cascade', $rule('rental_plans', 'product_id'));
         $this->assertSame('set null', $rule('reviews', 'customer_id'));

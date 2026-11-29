@@ -19,6 +19,7 @@ use App\Models\ProductVariant;
 use App\Models\QuoteRequest;
 use App\Models\RentalPlan;
 use App\Models\Review;
+use App\Support\Cache\PageCacheVersion;
 use Illuminate\Database\Eloquent\MassAssignmentException;
 use Illuminate\Database\LazyLoadingViolationException;
 
@@ -235,24 +236,34 @@ class ProductTest extends ModelTestCase
     // Accessors
     // -----------------------------------------------------------------
 
-    public function test_url_uses_the_products_own_category(): void
+    public function test_url_uses_the_root_of_the_products_own_category(): void
     {
         $root = Category::factory()->create(['slug' => 'ghe-massage']);
         $child = Category::factory()->childOf($root)->create(['slug' => 'ghe-massage-cao-cap']);
+        $otherRoot = Category::factory()->create(['slug' => 'may-chay-bo']);
 
         $inRoot = Product::factory()->for($root)->create(['slug' => 'ghe-massage-toshiko-t90']);
         $inChild = Product::factory()->for($child)->create(['slug' => 'ghe-massage-toshiko-t98']);
 
         $this->assertSame('/ghe-massage/ghe-massage-toshiko-t90', $inRoot->url);
-        $this->assertSame('/ghe-massage-cao-cap/ghe-massage-toshiko-t98', $inChild->url);
+        $this->assertSame('/ghe-massage/ghe-massage-toshiko-t98', $inChild->url, 'A product of a child category keeps a two-segment URL.');
+        $this->assertSame('/ghe-massage/ghe-massage-toshiko-t98', $inChild->fresh()->url);
+        $this->assertTrue($inChild->rootCategory()->is($root));
+        $this->assertTrue($inRoot->rootCategory()->is($root));
+
+        // Extra listing categories never change the canonical URL.
+        $inChild->extraCategories()->attach($otherRoot);
+        $this->assertSame('/ghe-massage/ghe-massage-toshiko-t98', $inChild->fresh()->url);
     }
 
     public function test_rental_url_needs_a_rental_slug_and_a_rentable_product(): void
     {
         $rentalCategory = Category::factory()->create(['slug' => 'xe-nang-dien', 'rental_slug' => 'thue-xe-nang-dien']);
+        $rentalChild = Category::factory()->childOf($rentalCategory)->create(['slug' => 'xe-nang-dien-dung-lai']);
         $plainCategory = Category::factory()->create(['slug' => 'ghe-massage']);
 
         $rentable = Product::factory()->for($rentalCategory)->rentable()->create(['slug' => 'xe-nang-dien-2-tan']);
+        $rentableInChild = Product::factory()->for($rentalChild)->rentable()->create(['slug' => 'xe-nang-dung-lai-1-5-tan']);
         $saleOnly = Product::factory()->for($rentalCategory)->create(['slug' => 'xe-nang-tay']);
         $noLanding = Product::factory()->for($plainCategory)->rentable()->create(['slug' => 'ghe-cho-thue']);
         $noActivePlan = Product::factory()->for($rentalCategory)->create(['slug' => 'xe-nang-cu', 'allows_rental' => true]);
@@ -261,6 +272,10 @@ class ProductTest extends ModelTestCase
         $this->assertSame('/thue-xe-nang-dien/xe-nang-dien-2-tan', $rentable->rental_url);
         $this->assertSame('/xe-nang-dien/xe-nang-dien-2-tan', $rentable->url);
         $this->assertTrue($rentable->is_rentable);
+
+        // The rental landing belongs to the root, also for a product of a child category.
+        $this->assertSame('/thue-xe-nang-dien/xe-nang-dung-lai-1-5-tan', $rentableInChild->rental_url);
+        $this->assertSame('/xe-nang-dien/xe-nang-dung-lai-1-5-tan', $rentableInChild->url);
 
         $this->assertNull($saleOnly->rental_url);
         $this->assertFalse($saleOnly->is_rentable);
@@ -316,9 +331,11 @@ class ProductTest extends ModelTestCase
 
     public function test_with_card_data_makes_cards_render_without_any_further_query(): void
     {
-        $category = Category::factory()->create(['rental_slug' => 'thue-may-lam-da']);
-        Product::factory()->count(3)->for($category)->withImages(2)->rentable()->create();
-        $onSale = Product::factory()->for($category)->withImages(1)->create();
+        $category = Category::factory()->create(['slug' => 'may-lam-da', 'rental_slug' => 'thue-may-lam-da']);
+        $child = Category::factory()->childOf($category)->create(['slug' => 'may-lam-da-vien']);
+        Product::factory()->count(2)->for($category)->withImages(2)->rentable()->create();
+        Product::factory()->for($child)->withImages(2)->rentable()->create();
+        $onSale = Product::factory()->for($child)->withImages(1)->create();
         FlashSaleItem::factory()->for($onSale)->create();
         Product::factory()->count(2)->create();
 
@@ -328,12 +345,14 @@ class ProductTest extends ModelTestCase
         });
 
         $this->assertCount(6, $products);
-        $this->assertLessThanOrEqual(6, $loadQueries, 'Products + 4 relations + the flash sale of the items: constant, not per product.');
+        $this->assertLessThanOrEqual(7, $loadQueries, 'Products + 4 relations + the category parents + the flash sale of the items: constant, not per product.');
 
         $renderQueries = $this->countQueries(function () use ($products): void {
             foreach ($products as $product) {
                 $this->assertStringStartsWith('/', $product->url);
                 $this->assertNotSame('', $product->category->name);
+                $this->assertStringStartsWith('/', $product->category->url);
+                $product->rootCategory()->name;
                 $product->rental_url;
                 $product->is_rentable;
                 $product->primary_image_url;
@@ -345,11 +364,18 @@ class ProductTest extends ModelTestCase
         $this->assertSame(0, $renderQueries, 'Accessors must not query when the card relations are loaded.');
         $this->assertSame(3, $products->filter->rental_url->count());
         $this->assertSame(1, $products->filter->activeFlashSaleItem->count());
+        $this->assertSame(4, $products->filter(fn (Product $product): bool => str_starts_with($product->url, '/may-lam-da/'))->count(), 'Products of the child category are addressed through the root.');
+        $this->assertSame(
+            1,
+            $products->where('category_id', $child->id)->filter(fn (Product $product): bool => str_starts_with((string) $product->rental_url, '/thue-may-lam-da/'))->count(),
+            'The rental URL of a product in a child category uses the rental slug of the root.',
+        );
     }
 
     public function test_url_loads_a_missing_category_explicitly_instead_of_lazy_loading(): void
     {
-        Product::factory()->count(2)->create();
+        $child = Category::factory()->childOf(Category::factory()->create(['slug' => 'xe-dap-tap']))->create();
+        Product::factory()->count(2)->for($child)->create();
 
         $products = Product::query()->get();
 
@@ -361,9 +387,10 @@ class ProductTest extends ModelTestCase
             // expected
         }
 
-        // …but the URL accessor loads what it needs on purpose.
-        $this->assertStringStartsWith('/', $products->first()->url);
+        // …but the URL accessor loads what it needs on purpose: the category and its parent.
+        $this->assertStringStartsWith('/xe-dap-tap/', $products->first()->url);
         $this->assertTrue($products->first()->relationLoaded('category'));
+        $this->assertTrue($products->first()->category->relationLoaded('parent'));
     }
 
     // -----------------------------------------------------------------
@@ -405,6 +432,111 @@ class ProductTest extends ModelTestCase
         $this->assertSame([$sale->id], Product::query()->featured()->pluck('id')->all());
         $this->assertSame([$rentOnly->id], Product::query()->hotSale()->pluck('id')->all());
         $this->assertSame([$both->id], Product::query()->active()->forSale()->rentable()->pluck('id')->all());
+    }
+
+    public function test_in_category_scope_lists_own_category_root_and_extra_categories(): void
+    {
+        $root = Category::factory()->create();
+        $child = Category::factory()->childOf($root)->create();
+        $sibling = Category::factory()->childOf($root)->create();
+        $otherRoot = Category::factory()->create();
+        $otherChild = Category::factory()->childOf($otherRoot)->create();
+
+        $inRoot = Product::factory()->for($root)->create();
+        $inChild = Product::factory()->for($child)->create();
+        $inSibling = Product::factory()->for($sibling)->create();
+        $inOtherRoot = Product::factory()->for($otherRoot)->create();
+        $inOtherChild = Product::factory()->for($otherChild)->create();
+        $unrelated = Product::factory()->create();
+
+        $ids = fn (Category $category): array => Product::query()->inCategory($category)->orderBy('id')->pluck('id')->all();
+
+        // Own category and, for a root, the products of its children.
+        $this->assertSame([$inRoot->id, $inChild->id, $inSibling->id], $ids($root));
+        $this->assertSame([$inChild->id], $ids($child), 'A child lists only what is filed under it.');
+        $this->assertSame([$inOtherRoot->id, $inOtherChild->id], $ids($otherRoot));
+
+        // Extra categories: listed there too, and only there.
+        $inOtherRoot->extraCategories()->attach($child);
+        $inOtherChild->extraCategories()->attach($root);
+        $unrelated->extraCategories()->attach([$root->id, $otherChild->id]);
+
+        $this->assertSame([$inRoot->id, $inChild->id, $inSibling->id, $inOtherChild->id, $unrelated->id], $ids($root));
+        $this->assertSame([$inChild->id, $inOtherRoot->id], $ids($child));
+        $this->assertSame([$inSibling->id], $ids($sibling));
+        $this->assertSame([$inOtherRoot->id, $inOtherChild->id], $ids($otherRoot), 'An extra link to a child does not list the product in the root of that child.');
+        $this->assertSame([$inOtherChild->id, $unrelated->id], $ids($otherChild));
+
+        // A product that is both filed under and attached to a category appears once.
+        $inRoot->extraCategories()->attach($root);
+        $this->assertSame([$inRoot->id, $inChild->id, $inSibling->id, $inOtherChild->id, $unrelated->id], $ids($root));
+
+        $inOtherChild->extraCategories()->detach($root);
+        $this->assertSame([$inRoot->id, $inChild->id, $inSibling->id, $unrelated->id], $ids($root));
+    }
+
+    public function test_in_category_scope_runs_one_query_and_composes_with_other_scopes(): void
+    {
+        $root = Category::factory()->create();
+        $child = Category::factory()->childOf($root)->create();
+        $visible = Product::factory()->for($child)->create(['name' => 'Ghế massage Toshiko T90']);
+        $hidden = Product::factory()->for($child)->inactive()->create(['name' => 'Ghế massage Toshiko T80']);
+        $extra = Product::factory()->create(['name' => 'Gối massage hồng ngoại']);
+        $extra->extraCategories()->attach($root);
+        Product::factory()->create(['name' => 'Ghế massage khác danh mục']);
+
+        $ids = [];
+        $queries = $this->countQueries(function () use ($root, &$ids): void {
+            $ids = Product::query()->active()->inCategory($root)->orderBy('id')->pluck('id')->all();
+        });
+
+        $this->assertSame(1, $queries, 'Children and extra categories are resolved by sub-selects.');
+        $this->assertSame([$visible->id, $extra->id], $ids);
+        $this->assertNotContains($hidden->id, $ids);
+
+        // The or-conditions are grouped, so further constraints still apply to all branches.
+        $this->assertSame([$visible->id], Product::query()->active()->inCategory($root)->search('ghe massage')->pluck('id')->all());
+        $this->assertSame(2, Product::query()->inCategory($root)->where('is_active', true)->count());
+        $this->assertSame(1, Product::query()->inCategory($root)->where('is_active', false)->count());
+
+        // Usable through a relation and inside whereHas as well.
+        $this->assertSame([$visible->id, $hidden->id], $child->products()->inCategory($root)->orderBy('id')->pluck('id')->all());
+    }
+
+    public function test_attaching_and_detaching_extra_categories_bumps_the_page_cache(): void
+    {
+        $extra = Category::factory()->create();
+        $other = Category::factory()->create();
+        $product = Product::factory()->create();
+
+        $bumps = function (callable $callback): bool {
+            $before = PageCacheVersion::current();
+            $callback();
+
+            return PageCacheVersion::current() !== $before;
+        };
+
+        $this->assertTrue($bumps(fn () => $product->extraCategories()->attach($extra)));
+        $this->assertFalse($bumps(fn () => $product->extraCategories()->sync([$extra->id])), 'Nothing changed.');
+        $this->assertTrue($bumps(fn () => $product->extraCategories()->sync([$other->id])));
+        $this->assertSame([$other->id], $product->extraCategories()->pluck('categories.id')->all());
+        $this->assertTrue($bumps(fn () => $other->extraProducts()->detach($product)));
+        $this->assertSame(0, $product->extraCategories()->count());
+    }
+
+    public function test_extra_categories_pivot_follows_deletes(): void
+    {
+        $category = Category::factory()->create();
+        $extra = Category::factory()->create();
+        $product = Product::factory()->for($category)->create();
+        $product->extraCategories()->attach($extra);
+
+        $this->assertDatabaseHas('category_product', ['category_id' => $extra->id, 'product_id' => $product->id]);
+
+        $product->delete();
+
+        $this->assertDatabaseMissing('category_product', ['product_id' => $product->id]);
+        $this->assertNotNull($extra->fresh());
     }
 
     public function test_in_category_tree_scope(): void

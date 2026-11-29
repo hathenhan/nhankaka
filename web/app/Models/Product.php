@@ -7,6 +7,7 @@ use App\Models\Concerns\BustsPageCache;
 use App\Models\Concerns\HasSlug;
 use App\Models\Concerns\PreparesForSave;
 use App\Models\Concerns\ResolvesImageUrls;
+use App\Models\Pivots\CategoryProduct;
 use App\Models\Pivots\FilterOptionProduct;
 use App\Models\Pivots\ProductCompatibility;
 use App\Support\Vn;
@@ -23,6 +24,11 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * A sellable and/or rentable product.
+ *
+ * A product is filed under exactly one category (`category_id`, root or child),
+ * which decides its URL: "/{root category slug}/{slug}". It is listed in that
+ * category, in the root of that category and in every extra category attached
+ * through {@see self::extraCategories()}; {@see self::scopeInCategory()} is that rule.
  *
  * Listings must go through {@see self::scopeWithCardData()} so that the accessors
  * below never query inside a loop.
@@ -150,11 +156,25 @@ class Product extends Model
     // -----------------------------------------------------------------
 
     /**
+     * The product's own category (root or child); its root gives the URL.
+     *
      * @return BelongsTo<Category, $this>
      */
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
+    }
+
+    /**
+     * Categories the product is listed in on top of its own one (pivot
+     * `category_product`). They do not change the product's URL.
+     *
+     * @return BelongsToMany<Category, $this>
+     */
+    public function extraCategories(): BelongsToMany
+    {
+        return $this->belongsToMany(Category::class, 'category_product')
+            ->using(CategoryProduct::class);
     }
 
     /**
@@ -385,31 +405,33 @@ class Product extends Model
     // -----------------------------------------------------------------
 
     /**
-     * Canonical absolute path "/{own category slug}/{slug}".
+     * Canonical absolute path "/{root category slug}/{slug}", where the root is the
+     * root of the product's own category: a product filed under a child category
+     * still has a two-segment URL.
      *
      * @return Attribute<string, never>
      */
     protected function url(): Attribute
     {
         return Attribute::get(function (): string {
-            $category = $this->resolveCategory();
+            $root = $this->rootCategory();
 
-            return $category === null
+            return $root === null
                 ? '/'.$this->slug
-                : '/'.$category->slug.'/'.$this->slug;
+                : '/'.$root->slug.'/'.$this->slug;
         });
     }
 
     /**
-     * Rental page "/{category rental slug}/{slug}"; null when the category has no
-     * rental landing or the product cannot be rented.
+     * Rental page "/{root category rental slug}/{slug}"; null when the root
+     * category has no rental landing or the product cannot be rented.
      *
      * @return Attribute<string|null, never>
      */
     protected function rentalUrl(): Attribute
     {
         return Attribute::get(function (): ?string {
-            $rentalSlug = $this->resolveCategory()?->rental_slug;
+            $rentalSlug = $this->rootCategory()?->rental_slug;
 
             if (blank($rentalSlug) || ! $this->is_rentable) {
                 return null;
@@ -486,11 +508,15 @@ class Product extends Model
         return $this->primaryImage?->path;
     }
 
-    private function resolveCategory(): ?Category
+    /**
+     * Root of the product's own category. Uses the loaded `category` (and its
+     * `parent`) and only queries for what is not loaded, never through lazy loading.
+     */
+    public function rootCategory(): ?Category
     {
         $this->loadMissing('category');
 
-        return $this->category;
+        return $this->category?->root();
     }
 
     // -----------------------------------------------------------------
@@ -534,7 +560,38 @@ class Product extends Model
     }
 
     /**
-     * Products of a category and all its sub-categories.
+     * Products listed in a category: filed under it, filed under one of its
+     * children (when it is a root), or attached to it as an extra category.
+     * Everything is resolved inside the one listing query (sub-selects, no lookups).
+     */
+    public function scopeInCategory(Builder $query, Category $category): void
+    {
+        $categoryId = $category->getKey();
+        $categoryColumn = $query->qualifyColumn('category_id');
+        $productKey = $query->qualifyColumn($this->getKeyName());
+
+        $query->where(static function (Builder $query) use ($category, $categoryId, $categoryColumn, $productKey): void {
+            $query->where($categoryColumn, $categoryId);
+
+            if ($category->isRoot()) {
+                $query->orWhereIn(
+                    $categoryColumn,
+                    Category::query()->select('id')->where('parent_id', $categoryId)->toBase(),
+                );
+            }
+
+            $query->orWhereExists(static function ($pivot) use ($categoryId, $productKey): void {
+                $pivot->selectRaw('1')
+                    ->from('category_product')
+                    ->whereColumn('category_product.product_id', $productKey)
+                    ->where('category_product.category_id', $categoryId);
+            });
+        });
+    }
+
+    /**
+     * Products filed under a category or one of its children (extra categories
+     * are ignored; use scopeInCategory() for storefront listings).
      */
     public function scopeInCategoryTree(Builder $query, Category $category, bool $activeCategoriesOnly = false): void
     {
@@ -557,13 +614,14 @@ class Product extends Model
     }
 
     /**
-     * Everything a product card needs, in a constant number of queries.
+     * Everything a product card needs, in a constant number of queries. The
+     * category comes with its parent because the URLs are built from the root.
      */
     public function scopeWithCardData(Builder $query): void
     {
         $query->with([
             'primaryImage',
-            'category',
+            'category.parent',
             'activeFlashSaleItem.flashSale',
             'minRentalPlan',
         ]);
