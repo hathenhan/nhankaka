@@ -14,6 +14,7 @@ use App\Models\Payment;
 use App\Services\Payment\BankTransfer\OrderCodeMatcher;
 use App\Support\Settings;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -359,7 +360,7 @@ class BankTransferWebhookTest extends PaymentTestCase
     {
         $order = $this->order();
 
-        \Illuminate\Support\Facades\Schema::drop('order_status_histories');
+        Schema::drop('order_status_histories');
 
         $this->deliver($this->transaction())
             ->assertStatus(500)

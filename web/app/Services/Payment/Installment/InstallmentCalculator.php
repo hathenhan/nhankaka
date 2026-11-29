@@ -91,16 +91,22 @@ final class InstallmentCalculator
         // Rounded up to the đồng, like InstallmentPlan::minDownPayment().
         $downPayment = intdiv($price * $downPaymentPercent + 99, 100);
 
+        $financed = $plan->financedAmount($price, $downPayment);
+        $fee = $plan->conversionFee($price, $downPayment);
+        $interest = $plan->totalInterest($price, $downPayment);
+
         return new InstallmentSchedule(
             plan: $plan,
             price: $price,
             downPaymentPercent: $downPaymentPercent,
             downPayment: $downPayment,
-            financedAmount: $plan->financedAmount($price, $downPayment),
-            conversionFee: $plan->conversionFee($price, $downPayment),
-            totalInterest: $plan->totalInterest($price, $downPayment),
+            financedAmount: $financed,
+            conversionFee: $fee,
+            totalInterest: $interest,
             monthlyPayment: $plan->monthlyPayment($price, $downPayment),
-            totalPayable: $plan->totalPayable($price, $downPayment),
+            // The exact cost. The monthly instalment is rounded up to the đồng, so
+            // instalment × tenor can exceed this by a few đồng (the last instalment is smaller).
+            totalPayable: $downPayment + $financed + $fee + $interest,
         );
     }
 

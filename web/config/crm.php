@@ -30,4 +30,18 @@ return [
     // Seconds the bearer token is cached before logging in again.
     'token_ttl' => (int) env('TOSHIKO_CRM_TOKEN_TTL', 3600),
 
+    // Short CRM codes for the marketing source of a record. The first matching
+    // rule wins: utm_source (lower case, exact or "contains"), then click ids.
+    'sources' => [
+        'utm' => [
+            'facebook' => 'FB', 'fb' => 'FB', 'meta' => 'FB', 'instagram' => 'FB',
+            'google' => 'GG', 'gg' => 'GG', 'adwords' => 'GG', 'youtube' => 'YT',
+            'zalo' => 'ZALO', 'tiktok' => 'TIKTOK', 'email' => 'EMAIL', 'newsletter' => 'EMAIL',
+        ],
+        'click_ids' => [
+            'fbclid' => 'FB',
+            'gclid' => 'GG',
+        ],
+    ],
+
 ];

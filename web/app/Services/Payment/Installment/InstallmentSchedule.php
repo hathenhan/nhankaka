@@ -6,7 +6,8 @@ use App\Models\InstallmentPlan;
 
 /**
  * The numbers of one instalment offer for a price and a down payment. All
- * amounts are int VND and come from InstallmentPlan's own formulas.
+ * amounts are int VND and come from InstallmentPlan's own formulas;
+ * `totalPayable` is down payment + financed amount + fee + interest.
  */
 final readonly class InstallmentSchedule
 {
@@ -23,7 +24,8 @@ final readonly class InstallmentSchedule
     ) {}
 
     /**
-     * What the customer pays on top of the cash price.
+     * What the customer pays on top of the cash price: conversion fee plus interest
+     * (0 for a "trả góp 0%" plan without fee).
      */
     public function difference(): int
     {

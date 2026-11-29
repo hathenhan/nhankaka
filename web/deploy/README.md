@@ -1,0 +1,167 @@
+# Triển khai máy chủ – cửa hàng Toshiko
+
+Thư mục `deploy/` chứa cấu hình mẫu cho một máy chủ Linux (Ubuntu 24.04 / Debian 12) chạy
+nginx + PHP-FPM + MySQL. Ứng dụng Laravel nằm trong thư mục `web/` của kho mã.
+
+| Tệp | Cài vào | Vai trò |
+| --- | --- | --- |
+| `nginx.conf` | `/etc/nginx/sites-available/toshiko.conf` | HTTPS, HTTP/2 + HTTP/3, gzip + brotli, cache dài cho `/build`, `/img`, `/storage`, ảnh đã resize phục vụ thẳng từ đĩa, giới hạn tần suất gửi form, chặn tệp ẩn, chuyển hướng 301 về `https://toshiko.vn` |
+| `php-fpm.conf` | `/etc/php/8.3/fpm/pool.d/toshiko.conf` | Pool PHP-FPM riêng (socket, số worker, timeout, slowlog) |
+| `opcache.ini` | `/etc/php/8.3/fpm/conf.d/99-toshiko-opcache.ini` | OPcache cho production (JIT tắt, preload tuỳ chọn) |
+| `supervisor.conf` | `/etc/supervisor/conf.d/toshiko.conf` | 2 tiến trình `queue:work` (đồng bộ CRM, gửi mail) |
+| `crontab` | `crontab -u www-data deploy/crontab` | Bộ lập lịch Laravel (`schedule:run` mỗi phút) |
+| `deploy.sh` | chạy trên máy chủ | Triển khai không gián đoạn theo từng bản phát hành, có `--rollback` |
+
+## 1. Yêu cầu máy chủ
+
+- **PHP 8.3** (CLI + FPM) với các extension: `ctype`, `curl`, `dom`,
+  `fileinfo`, `filter`, `gd` (có hỗ trợ **WebP**, JPEG, PNG – dùng để tạo ảnh WebP), `intl`
+  (Filament), `mbstring`, `openssl`, `pdo_mysql`, `tokenizer`, `xml`, `zip`, `opcache`; thêm `redis`
+  (hoặc dùng thư viện `predis`) nếu dùng Redis. Kiểm tra: `php -m` và `php -r 'var_dump(gd_info()["WebP Support"]);'`.
+- **MySQL 8.0+** (hoặc MariaDB 10.6+), bảng mã `utf8mb4` / collation `utf8mb4_unicode_ci`.
+- **nginx ≥ 1.25.1** (cần cho `http2 on;` và HTTP/3 `quic`). Brotli cần module `ngx_brotli`
+  (`apt install libnginx-mod-http-brotli-filter libnginx-mod-http-brotli-static`); không có thì xoá
+  hai khối `brotli*` trong `nginx.conf`, gzip vẫn hoạt động. HTTP/3 cần mở cổng **UDP 443** trên tường lửa.
+- **Composer 2**, **Node.js 20+** và npm (chỉ để build CSS/JS khi triển khai).
+- **Supervisor** (chạy hàng đợi) và **cron**.
+- **Redis 6+** – *tuỳ chọn*, khuyến nghị khi có nhiều truy cập (xem mục 5).
+- Tối thiểu 2 vCPU / 4 GB RAM cho web + MySQL trên cùng máy.
+
+## 2. Cài đặt lần đầu
+
+```bash
+# 1. Người dùng và thư mục
+sudo mkdir -p /var/www/toshiko/{releases,shared/storage}
+sudo chown -R deploy:www-data /var/www/toshiko
+sudo chmod -R g+rwX /var/www/toshiko/shared
+
+# 2. Cơ sở dữ liệu
+sudo mysql -e "CREATE DATABASE toshiko CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+  CREATE USER 'toshiko'@'localhost' IDENTIFIED BY 'MẬT_KHẨU_MẠNH';
+  GRANT ALL PRIVILEGES ON toshiko.* TO 'toshiko'@'localhost';"
+
+# 3. Tệp .env dùng chung (lấy mẫu từ web/.env.example rồi sửa)
+cp web/.env.example /var/www/toshiko/shared/.env
+nano /var/www/toshiko/shared/.env
+```
+
+Các giá trị bắt buộc trong `.env`:
+
+```dotenv
+APP_ENV=production
+APP_DEBUG=false
+APP_URL=https://toshiko.vn          # đúng scheme + host công khai (khoá page cache và URL tuyệt đối dựa vào đây)
+APP_KEY=                            # tạo bằng: php artisan key:generate --show
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_DATABASE=toshiko
+DB_USERNAME=toshiko
+DB_PASSWORD=...
+SESSION_SECURE_COOKIE=true
+PAGE_CACHE_ENABLED=true
+PAGE_CACHE_TTL=900
+# CSP_ENABLED=true + CSP_REPORT_ONLY=true để thử chính sách bảo mật nội dung (xem config/perf.php)
+```
+
+Thông tin cổng thanh toán (VNPay, MoMo, ZaloPay, PayOS…), CRM, mail: xem `config/payment.php`,
+`config/crm.php` – có thể nhập trong trang quản trị (lưu mã hoá).
+
+```bash
+# 4. Cấu hình hệ thống
+sudo cp web/deploy/php-fpm.conf   /etc/php/8.3/fpm/pool.d/toshiko.conf
+sudo cp web/deploy/opcache.ini    /etc/php/8.3/fpm/conf.d/99-toshiko-opcache.ini
+sudo cp web/deploy/nginx.conf     /etc/nginx/sites-available/toshiko.conf
+sudo ln -s /etc/nginx/sites-available/toshiko.conf /etc/nginx/sites-enabled/
+sudo cp web/deploy/supervisor.conf /etc/supervisor/conf.d/toshiko.conf
+sudo crontab -u www-data web/deploy/crontab
+
+# 5. Chứng chỉ HTTPS (Let's Encrypt)
+sudo mkdir -p /var/www/letsencrypt
+sudo certbot certonly --webroot -w /var/www/letsencrypt -d toshiko.vn -d www.toshiko.vn
+
+# 6. Triển khai bản đầu tiên
+REPO=git@github.com:CHU_SO_HUU/KHO_MA.git web/deploy/deploy.sh
+
+# 7. Dữ liệu ban đầu và tài khoản quản trị (chỉ lần đầu)
+cd /var/www/toshiko/current/web
+ADMIN_EMAIL=quantri@toshiko.vn php artisan db:seed --force   # tạo tài khoản admin; mật khẩu ngẫu nhiên được in ra một lần
+                                                            # (hoặc đặt ADMIN_PASSWORD=... khi chạy lệnh)
+
+sudo nginx -t && sudo systemctl reload nginx php8.3-fpm
+sudo supervisorctl reread && sudo supervisorctl update
+```
+
+Người dùng `deploy` cần quyền `sudo systemctl reload php8.3-fpm` không hỏi mật khẩu
+(`/etc/sudoers.d/toshiko`: `deploy ALL=NOPASSWD: /bin/systemctl reload php8.3-fpm`).
+
+## 3. Cập nhật phiên bản
+
+```bash
+REPO=git@github.com:CHU_SO_HUU/KHO_MA.git BRANCH=main /var/www/toshiko/current/web/deploy/deploy.sh
+```
+
+`deploy.sh` lần lượt: clone mã vào `releases/<thời-điểm>` → nối `.env` và `storage` dùng chung →
+`composer install --no-dev` → `npm ci && npm run build` → `php artisan migrate --force` →
+`storage:link` → `optimize` (cache config, route, view, event) → đổi symlink `current` (nguyên tử) →
+reload PHP-FPM (xoá OPcache) → `queue:restart` → `page-cache:clear` → `page-cache:warm` → giữ lại 5
+bản phát hành gần nhất.
+
+- Lỗi bất kỳ bước nào trước khi đổi `current` thì trang đang chạy không bị ảnh hưởng.
+- Quay lại bản trước: `deploy/deploy.sh --rollback` (không hoàn tác migration – vì vậy migration
+  luôn nên **bổ sung**: thêm cột / bảng / index, không đổi tên hay xoá trong cùng bản phát hành).
+- Sau khi sửa nội dung hàng loạt bằng SQL trực tiếp: `php artisan page-cache:clear`.
+
+## 4. Sao lưu
+
+Cần sao lưu **cơ sở dữ liệu** và **`shared/storage/app/public`** (ảnh tải lên). Thư mục
+`_derived/` (ảnh WebP đã resize) có thể bỏ qua – nó được tạo lại khi cần. Giữ riêng một bản `.env`
+(chứa `APP_KEY`: mất khoá này thì không đọc được các cấu hình thanh toán đã mã hoá).
+
+```bash
+# /etc/cron.d/toshiko-backup – 2:30 hằng đêm, giữ 14 ngày
+30 2 * * * deploy mysqldump --single-transaction --quick --routines toshiko | gzip > /backup/db/toshiko-$(date +\%F).sql.gz && find /backup/db -name '*.sql.gz' -mtime +14 -delete
+45 2 * * * deploy rsync -a --delete --exclude '_derived/' /var/www/toshiko/shared/storage/app/public/ /backup/uploads/
+```
+
+Đưa bản sao lưu ra ngoài máy chủ (rclone lên S3 / Google Drive…) và **thử khôi phục** định kỳ:
+`gunzip < toshiko-NGAY.sql.gz | mysql toshiko`.
+
+## 5. Chuyển cache / session / queue sang Redis
+
+Mặc định ứng dụng dùng driver `database` (không cần cài thêm gì). Khi lượng truy cập tăng, Redis
+giảm tải cho MySQL rõ rệt: page cache, session và hàng đợi đều đọc/ghi mỗi request.
+
+```bash
+sudo apt install redis-server php8.3-redis
+sudo systemctl enable --now redis-server
+```
+
+Sửa `shared/.env`:
+
+```dotenv
+REDIS_CLIENT=phpredis
+REDIS_HOST=127.0.0.1
+REDIS_PORT=6379
+CACHE_STORE=redis
+SESSION_DRIVER=redis
+QUEUE_CONNECTION=redis
+```
+
+Sau đó: `php artisan optimize && sudo systemctl reload php8.3-fpm && php artisan queue:restart`.
+Trong `supervisor.conf`, worker `queue:work` dùng kết nối mặc định nên không cần sửa. Cấu hình Redis
+nên đặt `maxmemory 512mb` và `maxmemory-policy allkeys-lru` (page cache tự hết hạn theo
+`PAGE_CACHE_TTL`). Có thể để riêng page cache trên một store khác bằng `PAGE_CACHE_STORE=<tên store>`.
+Job đang chờ trong bảng `jobs` cũ cần chạy hết trước khi đổi (`php artisan queue:work --stop-when-empty`).
+
+## 6. Hiệu năng & kiểm tra nhanh
+
+- Trang công khai cho khách chưa đăng nhập được cache toàn trang: header `X-Page-Cache: HIT|MISS|BYPASS`.
+  `curl -sI https://toshiko.vn/ | grep -i x-page-cache` (lần 2 phải là `HIT`).
+- Ảnh: `/img/{rộng}/{đường-dẫn}` tạo WebP một lần rồi nginx phục vụ thẳng từ
+  `storage/app/public/_derived/`. Xoá toàn bộ ảnh đã tạo: `rm -rf shared/storage/app/public/_derived`.
+- Header `Link: <…>; rel=preload` cho CSS và 2 font chính – nếu đặt sau Cloudflare, bật
+  **Early Hints** để trình duyệt tải trước từ phản hồi 103.
+- Header bảo mật (HSTS, nosniff, Referrer-Policy, X-Frame-Options, Permissions-Policy, COOP) do
+  Laravel gửi; kiểm tra: `curl -sI https://toshiko.vn/ | grep -iE 'strict|x-frame|permissions'`.
+- Theo dõi: `/var/log/php8.3-fpm-toshiko.slow.log` (request > 3 s), `storage/logs/laravel.log`,
+  `supervisorctl status`.

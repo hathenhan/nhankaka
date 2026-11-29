@@ -3,9 +3,9 @@
 namespace App\Filament\Support;
 
 use App\Support\Html\Sanitizer;
+use App\Support\Media\ImageUrl;
 use App\Support\Vn;
 use Closure;
-use App\Support\Media\ImageUrl;
 use Filament\Forms\Components\BaseFileUpload;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\RichEditor;
@@ -103,6 +103,8 @@ final class Fields
             ->fileAttachmentsAcceptedFileTypes(self::IMAGE_TYPES)
             ->fileAttachmentsMaxSize(self::IMAGE_MAX_KB)
             ->dehydrateStateUsing(static fn (mixed $state): ?string => is_string($state) ? Sanitizer::clean($state) : null)
+            // Long imported descriptions scroll inside the editor instead of stretching the page.
+            ->extraInputAttributes(['style' => 'max-height: 40rem; overflow-y: auto;'])
             ->columnSpanFull();
     }
 

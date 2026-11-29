@@ -76,12 +76,10 @@ class InstallmentController extends Controller
                 'seo' => $seo,
                 'product' => $product,
                 'quote' => $quote,
-                'plans' => $plans,
                 'offers' => $offers,
                 'types' => $this->types($plans),
-                'selectedPlan' => $selectedPlan,
+                'selectedPlanId' => $selectedPlan === null ? null : (int) $selectedPlan->getKey(),
                 'selectedPercent' => $selectedPercent,
-                'selectedSchedule' => $selectedPlan === null ? null : $this->calculator->schedule($selectedPlan, $quote->price, $selectedPercent),
                 'documents' => $this->calculator->documentsFor($quote->price),
                 'provinces' => Provinces::groupedOptions(),
                 'submitted' => $request->session()->get(self::FLASH_KEY),
@@ -190,10 +188,10 @@ class InstallmentController extends Controller
 
     /**
      * Every plan with the schedules of its down-payment choices, as plain data
-     * for the page script (the same numbers the server uses on submit).
+     * for the page and its script (the same numbers the server uses on submit).
      *
      * @param  Collection<int, InstallmentPlan>  $plans
-     * @return list<array<string, mixed>>
+     * @return list<array{id: int, provider: string, type: string, tenor: int, zero_interest: bool, interest_label: string, fee_label: string, min_percent: int, schedules: list<array<string, int>>}>
      */
     private function offers(Collection $plans, int $price): array
     {
@@ -203,11 +201,12 @@ class InstallmentController extends Controller
             'type' => $plan->type->value,
             'tenor' => $plan->tenor_months,
             'zero_interest' => $plan->isZeroInterest(),
-            'interest_rate' => $plan->interest_rate_percent,
-            'fee_rate' => $plan->fee_percent,
+            'interest_label' => $plan->isZeroInterest() ? '0%' : self::percent($plan->interest_rate_percent).'/tháng',
+            'fee_label' => $plan->fee_percent > 0 ? self::percent($plan->fee_percent) : 'Miễn phí',
             'min_percent' => $plan->min_down_payment_percent,
-            'schedules' => array_map(
+            'schedules' => array_values(array_map(
                 static fn (InstallmentSchedule $schedule): array => [
+                    'percent' => $schedule->downPaymentPercent,
                     'down' => $schedule->downPayment,
                     'financed' => $schedule->financedAmount,
                     'fee' => $schedule->conversionFee,
@@ -217,8 +216,16 @@ class InstallmentController extends Controller
                     'difference' => $schedule->difference(),
                 ],
                 $this->calculator->schedules($plan, $price),
-            ),
+            )),
         ])->values()->all();
+    }
+
+    /**
+     * "1,5%" / "2%": a rate with at most two decimals, Vietnamese decimal comma.
+     */
+    private static function percent(float $rate): string
+    {
+        return rtrim(rtrim(number_format($rate, 2, ',', '.'), '0'), ',').'%';
     }
 
     /**

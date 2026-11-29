@@ -11,6 +11,7 @@ use App\Models\Order;
 use App\Models\Payment;
 use App\Services\Payment\Signing\PayosSignature;
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\Request as ClientRequest;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
@@ -168,7 +169,7 @@ class PayosGatewayTest extends PaymentTestCase
             fn () => throw new ConnectionException('timeout'),
             fn () => Http::response(['code' => '00', 'data' => ['checkoutUrl' => 'ftp://x']]),
         ] as $fake) {
-            Http::swap(new \Illuminate\Http\Client\Factory);
+            Http::swap(new Factory);
             Http::fake(['*' => $fake]);
 
             $result = $this->payments()->start($order, 'payos');
@@ -350,7 +351,7 @@ class PayosGatewayTest extends PaymentTestCase
             fn () => throw new ConnectionException('timeout'),
             fn () => Http::response(['code' => '101', 'desc' => 'not found'], 404),
         ] as $fake) {
-            Http::swap(new \Illuminate\Http\Client\Factory);
+            Http::swap(new Factory);
             Http::fake(['*' => $fake]);
 
             $this->get('/payment/payos/return?'.$this->returnQuery())

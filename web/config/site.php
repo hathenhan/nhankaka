@@ -89,6 +89,22 @@ return [
             'free_shipping' => true,
         ],
 
+        // Values of the structured data (JSON-LD) of a sale offer: shipping and return policy
+        // ("Lỗi 1 đổi 1 trong vòng 15 ngày": policy.return_days days, exchange). Must match the policy pages.
+        'schema' => [
+            // by_mail | in_store | at_kiosk
+            'return_method' => 'by_mail',
+            // free | customer_pays | original_shipping
+            'return_fees' => 'free',
+            // exchange | full | store_credit
+            'refund_type' => 'exchange',
+            // Working days from order to dispatch, and from dispatch to delivery.
+            'handling_days_min' => 0,
+            'handling_days_max' => 2,
+            'transit_days_min' => 1,
+            'transit_days_max' => 5,
+        ],
+
     ],
 
     /*

@@ -193,6 +193,8 @@ final class Schema
                 'availability' => self::availability($product->stock_status),
                 'itemCondition' => 'https://schema.org/NewCondition',
                 'seller' => ['@id' => self::organizationId()],
+                'shippingDetails' => self::shippingDetails($product),
+                'hasMerchantReturnPolicy' => self::returnPolicy(),
             ]);
         }
 
@@ -374,13 +376,13 @@ final class Schema
             '@id' => $url.'#article',
             'headline' => SeoData::excerpt($post->title, 110),
             'description' => SeoData::excerpt($post->excerpt ?: ($post->meta_description ?: $post->content), 300),
-            'image' => self::image($post->image_path),
+            'image' => self::image($post->image_path) ?? self::image(self::text(Settings::get('site.og_image_path'))),
             'datePublished' => ($post->published_at ?? $post->created_at)?->toIso8601String(),
             'dateModified' => ($post->updated_at ?? $post->published_at)?->toIso8601String(),
             'author' => $author === null
-                ? ['@id' => self::organizationId()]
+                ? ['@type' => 'Organization', 'name' => self::siteName(), 'url' => self::url('/')]
                 : ['@type' => 'Person', 'name' => $author],
-            'publisher' => ['@id' => self::organizationId()],
+            'publisher' => self::publisher(),
             'mainEntityOfPage' => $url,
             'inLanguage' => 'vi-VN',
         ]);
@@ -399,12 +401,13 @@ final class Schema
             '@id' => $url.'#store',
             'name' => $store->name,
             'url' => $url,
-            'image' => self::image($store->image_path),
+            'image' => self::image($store->image_path) ?? self::image(self::text(Settings::get('site.og_image_path'))),
             'description' => SeoData::excerpt($store->description, 300),
             'telephone' => self::phone($store->phone) ?? self::phone(Settings::get('site.hotline_sales')),
             'address' => self::compact([
                 '@type' => 'PostalAddress',
                 'streetAddress' => $store->address,
+                'addressLocality' => Provinces::name($store->province_code),
                 'addressRegion' => Provinces::name($store->province_code),
                 'addressCountry' => 'VN',
             ]),
@@ -480,6 +483,107 @@ final class Schema
             'brand' => $product->brand === null ? null : ['@type' => 'Brand', 'name' => $product->brand->name],
             'category' => $categoryPath,
         ];
+    }
+
+    /**
+     * Publisher of an article: the organization with its logo (Google asks for name + logo).
+     *
+     * @return array<string, mixed>
+     */
+    private static function publisher(): array
+    {
+        $logo = self::text(Settings::get('site.logo_path'));
+
+        return self::compact([
+            '@type' => 'Organization',
+            '@id' => self::organizationId(),
+            'name' => self::siteName(),
+            'url' => self::url('/'),
+            'logo' => $logo === null ? null : [
+                '@type' => 'ImageObject',
+                'url' => self::url(ImageUrl::original($logo)),
+            ],
+        ]);
+    }
+
+    /**
+     * Free (or flat-fee) delivery of a sale offer. Empty when the cost depends on the order
+     * (a threshold rule, or a category that does not ship free without a flat fee).
+     *
+     * @return array<string, mixed>
+     */
+    private static function shippingDetails(Product $product): array
+    {
+        $free = Settings::bool('policy.free_shipping', true) && (bool) $product->category?->free_shipping;
+        $fee = $free ? 0 : max(0, (int) Settings::get('shipping.flat_fee', 0));
+
+        if (! $free && ($fee <= 0 || (int) Settings::get('shipping.free_threshold', 0) > 0)) {
+            return [];
+        }
+
+        return [
+            '@type' => 'OfferShippingDetails',
+            'shippingRate' => ['@type' => 'MonetaryAmount', 'value' => $fee, 'currency' => 'VND'],
+            'shippingDestination' => ['@type' => 'DefinedRegion', 'addressCountry' => 'VN'],
+            'deliveryTime' => [
+                '@type' => 'ShippingDeliveryTime',
+                'handlingTime' => self::dayRange('handling_days', 0, 2),
+                'transitTime' => self::dayRange('transit_days', 1, 5),
+            ],
+        ];
+    }
+
+    /**
+     * Return policy of a sale offer from `policy.return_days` and the `schema.*` settings
+     * ("Lỗi 1 đổi 1 trong vòng 15 ngày": a 15-day exchange window, free return).
+     *
+     * @return array<string, mixed>
+     */
+    private static function returnPolicy(): array
+    {
+        $days = max(0, (int) Settings::get('policy.return_days', 15));
+        $policy = ['@type' => 'MerchantReturnPolicy', 'applicableCountry' => 'VN'];
+
+        if ($days === 0) {
+            return $policy + ['returnPolicyCategory' => 'https://schema.org/MerchantReturnNotPermitted'];
+        }
+
+        return $policy + [
+            'returnPolicyCategory' => 'https://schema.org/MerchantReturnFiniteReturnWindow',
+            'merchantReturnDays' => $days,
+            'returnMethod' => 'https://schema.org/'.self::choice('schema.return_method', [
+                'by_mail' => 'ReturnByMail', 'in_store' => 'ReturnInStore', 'at_kiosk' => 'ReturnAtKiosk',
+            ]),
+            'returnFees' => 'https://schema.org/'.self::choice('schema.return_fees', [
+                'free' => 'FreeReturn', 'customer_pays' => 'ReturnShippingFees', 'original_shipping' => 'OriginalShippingFees',
+            ]),
+            'refundType' => 'https://schema.org/'.self::choice('schema.refund_type', [
+                'exchange' => 'ExchangeRefund', 'full' => 'FullRefund', 'store_credit' => 'StoreCreditRefund',
+            ]),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private static function dayRange(string $key, int $defaultMin, int $defaultMax): array
+    {
+        $min = max(0, (int) Settings::get("schema.{$key}_min", $defaultMin));
+        $max = max($min, (int) Settings::get("schema.{$key}_max", $defaultMax));
+
+        return ['@type' => 'QuantitativeValue', 'minValue' => $min, 'maxValue' => $max, 'unitCode' => 'DAY'];
+    }
+
+    /**
+     * The schema.org term for a setting, falling back to the first one when the stored value is unknown.
+     *
+     * @param  array<string, string>  $terms
+     */
+    private static function choice(string $key, array $terms): string
+    {
+        $value = Settings::get($key);
+
+        return is_string($value) && isset($terms[$value]) ? $terms[$value] : reset($terms);
     }
 
     /**

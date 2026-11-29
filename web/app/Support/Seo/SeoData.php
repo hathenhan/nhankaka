@@ -206,6 +206,14 @@ final class SeoData implements Arrayable
         return $this->title.' | '.$suffix;
     }
 
+    /**
+     * The title as set, without the site suffix (null when none was set).
+     */
+    public function getBaseTitle(): ?string
+    {
+        return $this->title;
+    }
+
     public function getDescription(): ?string
     {
         return $this->description ?? self::excerpt(self::setting('seo.default_description'), self::DESCRIPTION_LIMIT);

@@ -6,6 +6,7 @@ use App\Models\Order;
 use App\Models\Payment;
 use App\Services\Payment\PaymentManager;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
 /**
@@ -77,7 +78,7 @@ abstract class PaymentTestCase extends TestCase
     /**
      * POST a raw body, the way a gateway's server does.
      */
-    protected function postRaw(string $uri, string $body, string $contentType = 'application/json', array $headers = []): \Illuminate\Testing\TestResponse
+    protected function postRaw(string $uri, string $body, string $contentType = 'application/json', array $headers = []): TestResponse
     {
         return $this->call('POST', $uri, [], [], [], $this->transformHeadersToServerVars($headers + [
             'Content-Type' => $contentType,

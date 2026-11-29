@@ -1,0 +1,3 @@
+# Laravel scheduler (routes/console.php: payments:expire-pending every 10 min, queue:prune-failed daily, …).
+# Install for the web user: crontab -u www-data deploy/crontab
+* * * * * cd /var/www/toshiko/current/web && /usr/bin/php artisan schedule:run >> /dev/null 2>&1

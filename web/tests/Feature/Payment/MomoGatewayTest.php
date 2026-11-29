@@ -8,11 +8,14 @@ use App\Enums\PaymentTxnStatus;
 use App\Events\OrderPaid;
 use App\Events\OrderStatusChanged;
 use App\Models\Payment;
+use App\Services\Payment\PaymentConfig;
 use App\Services\Payment\Signing\MomoSignature;
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\Request as ClientRequest;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Testing\TestResponse;
 
 class MomoGatewayTest extends PaymentTestCase
 {
@@ -44,7 +47,7 @@ class MomoGatewayTest extends PaymentTestCase
         return $data;
     }
 
-    private function ipn(array $data): \Illuminate\Testing\TestResponse
+    private function ipn(array $data): TestResponse
     {
         return $this->postRaw('/payment/momo/ipn', (string) json_encode($data));
     }
@@ -146,7 +149,7 @@ class MomoGatewayTest extends PaymentTestCase
             fn () => Http::response(['resultCode' => 0, 'payUrl' => 'javascript:alert(1)']),
             fn () => Http::response(['resultCode' => 0]),
         ] as $fake) {
-            Http::swap(new \Illuminate\Http\Client\Factory);
+            Http::swap(new Factory);
             Http::fake(['*' => $fake]);
 
             $result = $this->payments()->start($order, 'momo');
@@ -178,7 +181,7 @@ class MomoGatewayTest extends PaymentTestCase
 
         $this->payments()->start($this->order(), 'momo');
 
-        $config = $this->app->make(\App\Services\Payment\PaymentConfig::class);
+        $config = $this->app->make(PaymentConfig::class);
         $this->assertSame(20, $config->timeout());
         $this->assertSame(10, $config->connectTimeout());
 

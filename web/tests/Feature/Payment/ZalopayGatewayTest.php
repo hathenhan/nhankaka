@@ -11,9 +11,11 @@ use App\Models\Payment;
 use App\Services\Payment\Gateways\ZalopayGateway;
 use App\Services\Payment\Signing\ZalopaySignature;
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\Request as ClientRequest;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Testing\TestResponse;
 
 class ZalopayGatewayTest extends PaymentTestCase
@@ -169,7 +171,7 @@ class ZalopayGatewayTest extends PaymentTestCase
             fn () => Http::response('upstream error', 503),
             fn () => Http::response(['return_code' => 1, 'order_url' => '/relative']),
         ] as $fake) {
-            Http::swap(new \Illuminate\Http\Client\Factory);
+            Http::swap(new Factory);
             Http::fake(['*' => $fake]);
 
             $result = $this->payments()->start($order, 'zalopay');
@@ -283,7 +285,7 @@ class ZalopayGatewayTest extends PaymentTestCase
         $this->payment($order, 'zalopay');
 
         // The order disappears between the notification and the booking.
-        \Illuminate\Support\Facades\Schema::drop('order_status_histories');
+        Schema::drop('order_status_histories');
 
         $this->sendCallback($this->callbackBody())->assertOk()->assertExactJson(['return_code' => 0, 'return_message' => 'internal error']);
 

@@ -150,7 +150,8 @@ class SchemaTest extends TestCase
             'availability' => 'https://schema.org/InStock',
             'itemCondition' => 'https://schema.org/NewCondition',
             'seller' => ['@id' => 'https://shop.test/#organization'],
-        ], $node['offers']);
+        ], array_diff_key($node['offers'], array_flip(['shippingDetails', 'hasMerchantReturnPolicy'])));
+        // Shipping and return policy are covered by tests/Feature/Seo/SchemaRichResultsTest.
 
         $this->assertArrayNotHasKey('aggregateRating', $node);
         $this->assertArrayNotHasKey('review', $node);
@@ -424,11 +425,11 @@ class SchemaTest extends TestCase
         $this->assertSame('https://shop.test/img/1320/posts/chon-ghe.jpg', $node['image']);
         $this->assertStringStartsWith('2026-01-15T08:00:00', $node['datePublished']);
         $this->assertSame(['@type' => 'Person', 'name' => 'Minh Anh'], $node['author']);
-        $this->assertSame(['@id' => 'https://shop.test/#organization'], $node['publisher']);
+        $this->assertSame(['@type' => 'Organization', '@id' => 'https://shop.test/#organization', 'name' => 'Toshiko', 'url' => 'https://shop.test/'], $node['publisher']);
 
         $anonymous = Post::factory()->create(['author_name' => null, 'image_path' => null, 'title' => str_repeat('Tiêu đề rất dài ', 20)]);
         $node = Schema::article($anonymous);
-        $this->assertSame(['@id' => 'https://shop.test/#organization'], $node['author']);
+        $this->assertSame(['@type' => 'Organization', 'name' => 'Toshiko', 'url' => 'https://shop.test/'], $node['author']);
         $this->assertArrayNotHasKey('image', $node);
         $this->assertLessThanOrEqual(110, mb_strlen($node['headline']));
     }
@@ -457,6 +458,7 @@ class SchemaTest extends TestCase
         $this->assertSame([
             '@type' => 'PostalAddress',
             'streetAddress' => '123 Nguyễn Trãi, Thanh Xuân',
+            'addressLocality' => 'Hà Nội',
             'addressRegion' => 'Hà Nội',
             'addressCountry' => 'VN',
         ], $node['address']);

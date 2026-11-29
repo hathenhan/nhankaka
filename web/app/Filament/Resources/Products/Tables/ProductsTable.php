@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Products\Tables;
 use App\Enums\StockStatus;
 use App\Filament\Support\CategoryOptions;
 use App\Filament\Support\Columns;
+use App\Filament\Support\RoleAccess;
 use App\Models\Category;
 use App\Models\Product;
 use App\Support\Money;
@@ -16,6 +17,7 @@ use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ReplicateAction;
+use Filament\Actions\ViewAction;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -83,6 +85,8 @@ class ProductsTable
                 TernaryFilter::make('is_demo')->label('Dữ liệu mẫu'),
             ])
             ->recordActions([
+                // Sales (read-only) get the product sheet, editors the form.
+                ViewAction::make()->hidden(static fn (Product $record): bool => RoleAccess::user()?->can('update', $record) ?? false),
                 EditAction::make(),
                 ActionGroup::make([
                     Action::make('viewOnSite')

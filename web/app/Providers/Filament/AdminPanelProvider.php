@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Support\InitialsAvatarProvider;
 use App\Support\Settings;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -11,7 +12,6 @@ use Filament\Navigation\NavigationGroup;
 use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
-use Filament\Support\Colors\Color;
 use Filament\Widgets\AccountWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -53,7 +53,8 @@ class AdminPanelProvider extends PanelProvider
             ->spa(false)
             ->brandName(static fn (): string => Settings::get('site.name', 'Toshiko').' Admin')
             ->favicon(static fn (): string => asset('favicon.svg'))
-            ->colors(['primary' => Color::hex(self::BRAND_COLOR)])
+            ->colors(['primary' => self::brandPalette()])
+            ->defaultAvatarProvider(InitialsAvatarProvider::class)
             ->navigationGroups([
                 NavigationGroup::make(self::GROUP_SALES),
                 NavigationGroup::make(self::GROUP_CATALOG),
@@ -77,5 +78,24 @@ class AdminPanelProvider extends PanelProvider
                 DispatchServingFilamentEvent::class,
             ])
             ->authMiddleware([Authenticate::class]);
+    }
+
+    /**
+     * Primary palette anchored on the brand purple: shade 600 (buttons, active links in
+     * light mode) is exactly #4C2A92 (oklch 0.393 0.161 292.4), the hover shades are the
+     * storefront's darker purples. Color::hex() would put the brand colour near shade 900
+     * and render buttons in a pale lilac.
+     *
+     * @return array<int, string>
+     */
+    public static function brandPalette(): array
+    {
+        $shades = [
+            50 => [0.977, 0.014], 100 => [0.950, 0.033], 200 => [0.905, 0.063], 300 => [0.840, 0.106],
+            400 => [0.700, 0.150], 500 => [0.560, 0.175], 600 => [0.393, 0.161], 700 => [0.335, 0.142],
+            800 => [0.290, 0.120], 900 => [0.250, 0.095], 950 => [0.200, 0.070],
+        ];
+
+        return array_map(static fn (array $shade): string => "oklch({$shade[0]} {$shade[1]} 292.385)", $shades);
     }
 }

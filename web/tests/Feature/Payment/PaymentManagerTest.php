@@ -13,8 +13,10 @@ use App\Events\OrderStatusChanged;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Services\Payment\PaymentManager;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use InvalidArgumentException;
 use Tests\TestCase;
@@ -481,7 +483,7 @@ class PaymentManagerTest extends TestCase
         $payment = $this->pendingPayment($order);
 
         try {
-            \Illuminate\Support\Facades\DB::transaction(function () use ($payment): void {
+            DB::transaction(function () use ($payment): void {
                 $this->payments->markSucceeded($payment, [], 'TXN', 20_000_000);
 
                 throw new \RuntimeException('caller failed');
@@ -783,7 +785,7 @@ class PaymentManagerTest extends TestCase
 
         $this->assertSame(PaymentTxnStatus::Expired, $payment->fresh()->status);
 
-        $events = collect($this->app->make(\Illuminate\Console\Scheduling\Schedule::class)->events())
+        $events = collect($this->app->make(Schedule::class)->events())
             ->filter(fn ($event): bool => str_contains((string) $event->command, 'payments:expire-pending'));
 
         $this->assertCount(1, $events);

@@ -27,6 +27,9 @@
 
     $current = old($name, $selected ?? null);
     $current = is_string($current) && isset($gateways[$current]) ? $current : array_key_first($gateways);
+
+    // No error bag is shared when the partial is rendered outside the `web` middleware group.
+    $error = isset($errors) ? $errors->first($name) : null;
 @endphp
 
 <fieldset class="min-w-0">
@@ -63,7 +66,7 @@
         </div>
     @endif
 
-    @error($name)
-        <p class="mt-2 text-[13px] font-medium text-sale" role="alert">{{ $message }}</p>
-    @enderror
+    @if ($error)
+        <p class="mt-2 text-[13px] font-medium text-sale" role="alert">{{ $error }}</p>
+    @endif
 </fieldset>
