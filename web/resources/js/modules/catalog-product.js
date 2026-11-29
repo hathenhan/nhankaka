@@ -541,6 +541,8 @@ export default function (Alpine, Shop) {
 
                 this.successMessage = (result && result.message) || 'Cảm ơn bạn đã đánh giá sản phẩm.';
                 this.done = true;
+                // The submit button disappears: keep the focus inside the dialog.
+                setTimeout(() => this.$refs.doneClose && this.$refs.doneClose.focus(), 60);
                 form.reset();
                 this.rating = 0;
                 this.content = '';

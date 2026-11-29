@@ -14,6 +14,7 @@ use App\Models\Product;
 use App\Models\Store;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -128,7 +129,7 @@ final class HomePage
 
     /**
      * @param  EloquentCollection<int, Category>  $roots
-     * @param  \Illuminate\Support\Collection<int, \Illuminate\Support\Collection<int, Product>>  $byRoot
+     * @param  Collection<int, Collection<int, Product>>  $byRoot
      * @return list<array{key: string, label: string, categories: list<array{category: Category, image: ?string, count: int}>}>
      */
     private function groups(EloquentCollection $roots, $byRoot): array

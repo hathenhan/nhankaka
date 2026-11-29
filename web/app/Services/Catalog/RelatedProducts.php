@@ -8,12 +8,14 @@ use App\Models\FlashSale;
 use App\Models\FlashSaleItem;
 use App\Models\Product;
 use App\Models\ProductImage;
-use App\Models\RentalPlan;
+use App\Support\Cache\PageCacheVersion;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Throwable;
 
 /**
  * Product rails of the product page:
@@ -27,9 +29,10 @@ use Illuminate\Support\Facades\DB;
  * Product::withCardData() relation by relation:
  *
  *  - both rails come out of ONE product query that also selects, per card,
- *    the primary image path and the cheapest active rental plan (sub-selects);
+ *    the primary image of each card (sub-select);
+ *  - the cheapest rental plan is loaded only for cards that allow rental;
  *  - categories already in hand (the page's own category and root) are reused,
- *    the others come in one query with their parents;
+ *    the others come from a category map cached with the page-cache version;
  *  - the running flash-sale items of the cards AND of the page's product come
  *    in one query joined with their flash sale.
  *
@@ -106,6 +109,8 @@ class RelatedProducts
             ->select('products.*')
             ->active()
             ->whereKeyNot($product->getKey())
+            // Only products whose page resolves: their root category is active.
+            ->whereIn('products.category_id', $this->reachableCategoryIds())
             ->where(function (Builder $query) use ($rootId, $mode, $compatibleIds): void {
                 $query->where(function (Builder $query) use ($rootId, $mode): void {
                     // The root and its children in a sub-select: no lookup query.
@@ -140,20 +145,10 @@ class RelatedProducts
             ->orderBy('sort_order')
             ->orderBy('id')
             ->limit(1);
-        $plan = static fn (string $column) => RentalPlan::query()
-            ->select($column)
-            ->whereColumn('rental_plans.product_id', 'products.id')
-            ->where('is_active', true)
-            ->orderBy('price_per_unit')
-            ->orderBy('id')
-            ->limit(1);
 
         return $query->addSelect([
             'card_image_id' => $image('id'),
             'card_image_path' => $image('path'),
-            'card_plan_id' => $plan('id'),
-            'card_plan_price' => $plan('price_per_unit'),
-            'card_plan_unit' => $plan('unit'),
         ]);
     }
 
@@ -203,28 +198,29 @@ class RelatedProducts
     }
 
     /**
+     * The cheapest plan only matters for products that allow rental; the
+     * others get null without a query.
+     *
      * @param  Collection<int, Product>  $cards
      */
     private function setRentalPlans(Collection $cards): void
     {
+        $rentable = $cards->filter(static fn (Product $card): bool => (bool) $card->allows_rental);
+
         foreach ($cards as $card) {
-            $id = $card->getAttribute('card_plan_id');
+            if (! $card->allows_rental) {
+                $card->setRelation('minRentalPlan', null);
+            }
+        }
 
-            $card->setRelation('minRentalPlan', $id === null ? null : (new RentalPlan)->newFromBuilder([
-                'id' => (int) $id,
-                'product_id' => $card->getKey(),
-                'price_per_unit' => (int) $card->getAttribute('card_plan_price'),
-                'unit' => $card->getAttribute('card_plan_unit'),
-                'is_active' => true,
-            ]));
-
-            $this->forget($card, ['card_plan_id', 'card_plan_price', 'card_plan_unit']);
+        if ($rentable->isNotEmpty()) {
+            (new Collection($rentable->values()->all()))->load('minRentalPlan');
         }
     }
 
     /**
      * Categories (with their parent) of the cards; the page's own category
-     * and root are reused, the others come in one query.
+     * and root are reused, the others come from the cached category map.
      *
      * @param  Collection<int, Product>  $cards
      */
@@ -241,13 +237,20 @@ class RelatedProducts
         $missing = $cards->pluck('category_id')->unique()->reject(static fn ($id): bool => isset($known[$id]))->values()->all();
 
         if ($missing !== []) {
-            $loaded = Category::query()
-                ->whereKey($missing)
-                ->orWhereIn('id', Category::query()->select('parent_id')->whereKey($missing)->whereNotNull('parent_id')->toBase())
-                ->get();
+            $all = $this->categoryMap();
 
-            foreach ($loaded as $category) {
-                $known[$category->getKey()] ??= $category;
+            foreach ($missing as $id) {
+                $category = $all[$id] ?? null;
+
+                if ($category === null) {
+                    continue;
+                }
+
+                $known[$id] = $category;
+
+                if ($category->parent_id !== null && ! isset($known[$category->parent_id]) && isset($all[$category->parent_id])) {
+                    $known[$category->parent_id] = $all[$category->parent_id];
+                }
             }
         }
 
@@ -260,6 +263,55 @@ class RelatedProducts
         foreach ($cards as $card) {
             $card->setRelation('category', $known[$card->category_id] ?? null);
         }
+    }
+
+    /**
+     * Categories whose products have a working page: the root is active
+     * (the rule of the catch-all dispatcher).
+     *
+     * @return list<int>
+     */
+    private function reachableCategoryIds(): array
+    {
+        $map = $this->categoryMap();
+        $ids = [];
+
+        foreach ($map as $id => $category) {
+            $root = $category->parent_id === null ? $category : ($map[$category->parent_id] ?? null);
+
+            if ($root !== null && $root->is_active) {
+                $ids[] = (int) $id;
+            }
+        }
+
+        return $ids;
+    }
+
+    /**
+     * Every category by id (a few dozen rows), cached as plain rows with the
+     * page-cache version (a category change bumps it) and hydrated per call.
+     *
+     * @return array<int, Category>
+     */
+    private function categoryMap(): array
+    {
+        // Plain rows: the cache store does not unserialize objects (cache.serializable_classes).
+        $load = static fn (): array => Category::query()->toBase()->get()->map(static fn (object $row): array => (array) $row)->all();
+
+        try {
+            $rows = Cache::remember('catalog:category-rows:'.PageCacheVersion::current(), now()->addHour(), $load);
+        } catch (Throwable) {
+            $rows = $load();
+        }
+
+        $map = [];
+
+        foreach (is_array($rows) ? $rows : $load() as $row) {
+            $category = (new Category)->newFromBuilder($row);
+            $map[(int) $category->getKey()] = $category;
+        }
+
+        return $map;
     }
 
     /**

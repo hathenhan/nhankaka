@@ -11,6 +11,7 @@ use App\Models\Product;
 use App\Models\ProductQuestion;
 use App\Models\ProductVariant;
 use App\Models\Review;
+use Illuminate\Support\Facades\Cache;
 
 class SalePageTest extends ProductPageTestCase
 {
@@ -273,6 +274,8 @@ class SalePageTest extends ProductPageTestCase
         Product::factory()->create(['category_id' => $root->getKey(), 'name' => 'Ghế cùng danh mục gốc']);
         Product::factory()->create(['category_id' => Category::factory()->create()->getKey(), 'name' => 'Sản phẩm khác ngành']);
         Product::factory()->inactive()->create(['category_id' => $child->getKey(), 'name' => 'Ghế đã ẩn']);
+        $hiddenChild = Category::factory()->childOf(Category::factory()->inactive()->create())->create();
+        Product::factory()->create(['category_id' => $hiddenChild->getKey(), 'name' => 'Ghế thuộc danh mục ẩn']);
 
         $response = $this->get($product->url);
 
@@ -280,6 +283,7 @@ class SalePageTest extends ProductPageTestCase
         $response->assertSeeInOrder(['Ghế cùng danh mục con', 'Ghế cùng danh mục gốc']);
         $response->assertDontSee('Sản phẩm khác ngành');
         $response->assertDontSee('Ghế đã ẩn');
+        $response->assertDontSee('Ghế thuộc danh mục ẩn');
         // The current product is not in its own rail: its name only appears outside the cards.
         $this->assertStringNotContainsString('data-product-id="'.$product->getKey().'"', (string) $response->getContent());
     }
@@ -321,5 +325,21 @@ class SalePageTest extends ProductPageTestCase
         $response->assertSee('/images/placeholder.svg', false);
         $response->assertDontSee('href="#thong-so"', false);
         $response->assertDontSee('Câu hỏi thường gặp</h2>', false);
+    }
+
+    public function test_the_page_works_with_a_cache_store_that_serializes_values(): void
+    {
+        // Like the database / redis stores: values are serialized and objects are not allowed back.
+        config(['cache.stores.array.serialize' => true, 'cache.serializable_classes' => false]);
+        Cache::purge('array');
+        $root = $this->healthRoot();
+        $child = Category::factory()->childOf($root)->create();
+        $product = $this->fullProduct($child);
+        InstallmentPlan::factory()->create(['interest_rate_percent' => 0, 'min_amount' => 1_000_000]);
+        Product::factory()->create(['category_id' => $child->getKey(), 'name' => 'Ghế cùng danh mục con']);
+
+        // The second request reads everything back from the cache.
+        $this->get($product->url)->assertOk();
+        $this->get($product->url)->assertOk()->assertSee('Ghế cùng danh mục con')->assertSee('href="/tra-gop/'.$product->slug.'"', false);
     }
 }

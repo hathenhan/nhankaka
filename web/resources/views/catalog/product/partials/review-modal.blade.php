@@ -94,7 +94,7 @@
             <span class="mx-auto grid size-16 place-items-center rounded-full bg-ok-soft text-ok"><x-heroicon-o-check-circle class="size-9" /></span>
             <p class="mt-4 text-lg font-semibold text-ink">Đánh giá của bạn đang chờ duyệt</p>
             <p class="mt-1 text-[15px] text-ink-2" x-text="successMessage"></p>
-            <x-ui.button type="button" variant="outline" size="md" class="mt-5" data-modal-close>Đóng</x-ui.button>
+            <x-ui.button type="button" variant="outline" size="md" class="mt-5" data-modal-close x-ref="doneClose">Đóng</x-ui.button>
         </div>
     </div>
 </x-ui.modal>

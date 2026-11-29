@@ -480,6 +480,21 @@ Coupons discount sale lines only. Shipping: free when every line's category has 
 or `subtotal ≥ settings shipping.free_threshold`; otherwise `shipping.flat_fee`. Rental delivery fees
 come from the plan (`null` → "báo sau", not charged online).
 
+Rules fixed by the sales module (`App\Services\Sales\OrderCalculator`, the only place that computes these
+amounts, for the cart, the checkout page and `OrderService::place()` alike):
+
+- A rental plan with a non-null `delivery_fee` adds that fee **once per rental line** (not per piece) to
+  the order `shipping_fee`; a null fee adds nothing. The sale shipping rule above only looks at sale
+  lines (a rental-only cart pays no flat fee).
+- Unit prices come from `Pricing`: a running flash-sale price also applies to a variant when it is lower
+  than the variant price. A coupon's eligible amount is the sum of the sale lines it `appliesTo()`.
+- Deposit option: offered when `checkout.deposit_enabled` and `subtotal ≥ checkout.deposit_min_order`;
+  deposit = `min(base, max(base × checkout.deposit_percent / 100, checkout.deposit_min_amount))` with
+  `base = subtotal − discount_total + shipping_fee` and `checkout.deposit_min_amount` defaulting to
+  1.000.000đ. A deposit cannot be paid on delivery (COD).
+- `Order::transitionTo()` does not write the first history row and the model does not fill
+  `amount_due_now`: `OrderService::place()` does both.
+
 `payment_status`: `paid` when `paid_total ≥ grand_total + deposit_total` (for month rentals: when
 `paid_total ≥ amount_due_now` and `payment_option = full`), `deposit_paid` when `0 < paid_total` below
 that, else `unpaid`.

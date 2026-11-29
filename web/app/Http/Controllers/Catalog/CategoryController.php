@@ -12,6 +12,7 @@ use App\Services\Catalog\ListingFilters;
 use App\Services\Catalog\ProductListing;
 use App\Services\Seo\ListingSeo;
 use App\Services\Seo\MetaDefaults;
+use App\Support\Media\ImageUrl;
 use App\Support\Seo\Schema;
 use App\Support\Seo\SeoData;
 use App\Support\Settings;
@@ -236,7 +237,7 @@ class CategoryController extends Controller
         $path = $category->banner_path ?: $category->image_path;
 
         if (filled($path)) {
-            return \App\Support\Media\ImageUrl::for($path, 1200);
+            return ImageUrl::for($path, 1200);
         }
 
         $first = $products->getCollection()->first();

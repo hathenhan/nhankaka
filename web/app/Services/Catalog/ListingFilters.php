@@ -61,7 +61,7 @@ final class ListingFilters
      * Rental landings: value => label (first = default).
      */
     public const RENTAL_SORTS = [
-        self::SORT_RENT_ASC => 'Giá thuê thấp nhất',
+        self::SORT_RENT_ASC => 'Giá thuê thấp',
         self::SORT_FEATURED => 'Nổi bật',
         self::SORT_NEWEST => 'Mới nhất',
     ];

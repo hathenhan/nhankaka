@@ -70,10 +70,11 @@ class SlugControllerTest extends TestCase
 
     public function test_unknown_reserved_and_malformed_root_slugs_are_404(): void
     {
-        Page::factory()->create(['slug' => 'gio-hang']);
+        // A reserved first segment without a route of its own (/gio-hang is the cart page of the sales module).
+        Page::factory()->create(['slug' => 'api']);
         Category::factory()->inactive()->create(['slug' => 'ngung-ban']);
 
-        foreach (['/khong-co', '/gio-hang', '/ngung-ban', '/ghe-massage-cao-cap', '/Ghe-Massage', '/ghe_massage', '/ghe.massage', '/gh%E1%BA%BF'] as $url) {
+        foreach (['/khong-co', '/api', '/ngung-ban', '/ghe-massage-cao-cap', '/Ghe-Massage', '/ghe_massage', '/ghe.massage', '/gh%E1%BA%BF'] as $url) {
             $this->get($url)->assertNotFound();
         }
     }

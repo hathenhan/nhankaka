@@ -5,6 +5,7 @@ namespace App\Http\Requests\Catalog;
 use App\Support\Vn;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 /**
  * POST /san-pham/{product}/hoi-dap (docs/ARCHITECTURE.md §12).
@@ -47,7 +48,7 @@ class StoreQuestionRequest extends FormRequest
             'parent_id' => [
                 'nullable',
                 'integer',
-                \Illuminate\Validation\Rule::exists('product_questions', 'id')
+                Rule::exists('product_questions', 'id')
                     ->where('product_id', $productId)
                     ->where('is_approved', true)
                     ->whereNull('parent_id'),

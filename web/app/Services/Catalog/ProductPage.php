@@ -8,6 +8,7 @@ use App\Models\InstallmentPlan;
 use App\Models\Product;
 use App\Models\ProductQuestion;
 use App\Models\ProductVariant;
+use App\Models\Review;
 use App\Models\Store;
 use App\Services\Seo\MetaDefaults;
 use App\Support\Cache\PageCacheVersion;
@@ -110,7 +111,7 @@ class ProductPage
     /**
      * One page of approved reviews for the "Xem thêm đánh giá" button.
      *
-     * @return Collection<int, \App\Models\Review>
+     * @return Collection<int, Review>
      */
     public function reviewsPage(Product $product, int $page): Collection
     {
@@ -166,7 +167,7 @@ class ProductPage
     }
 
     /**
-     * @return array{0: Collection<int, \App\Models\Review>, 1: array<int, int>, 2: int}
+     * @return array{0: Collection<int, Review>, 1: array<int, int>, 2: int}
      */
     private function reviews(Product $product): array
     {
@@ -326,13 +327,18 @@ class ProductPage
      */
     private function installmentPlans(): Collection
     {
-        $load = static fn (): Collection => InstallmentPlan::query()->active()->ordered()->get();
+        // Plain rows: the cache store does not unserialize objects (cache.serializable_classes).
+        $load = static fn (): array => InstallmentPlan::query()->active()->ordered()->toBase()->get()
+            ->map(static fn (object $row): array => (array) $row)
+            ->all();
 
         try {
-            return Cache::remember('catalog:installment-plans:'.PageCacheVersion::current(), now()->addMinutes(10), $load);
+            $rows = Cache::remember('catalog:installment-plans:'.PageCacheVersion::current(), now()->addMinutes(10), $load);
         } catch (Throwable) {
-            return $load();
+            $rows = $load();
         }
+
+        return InstallmentPlan::hydrate(is_array($rows) ? $rows : $load());
     }
 
     /**

@@ -62,7 +62,7 @@
         @else
             <p class="flex flex-wrap items-baseline gap-x-3 gap-y-1 leading-tight">
                 <span class="sr-only">Giá bán:</span>
-                <span class="font-display text-[2rem] font-bold tracking-tight text-sale sm:text-[2.5rem]" x-text="priceText">{{ Money::format($quote->price) }}</span>
+                <span @class(['font-display font-bold tracking-tight text-sale', 'text-[2rem] sm:text-[2.5rem]' => $quote->price < 100_000_000, 'text-[1.75rem] sm:text-[2rem]' => $quote->price >= 100_000_000]) x-text="priceText">{{ Money::format($quote->price) }}</span>
                 <span class="contents" @if (! $quote->hasDiscount()) x-cloak @endif x-show="listText !== ''">
                     <span class="sr-only">Giá niêm yết:</span>
                     <del class="text-lg text-muted" x-text="listText">{{ $quote->listPrice ? Money::format($quote->listPrice) : '' }}</del>
