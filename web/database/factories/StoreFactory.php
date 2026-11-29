@@ -5,6 +5,7 @@ namespace Database\Factories;
 use App\Enums\Region;
 use App\Enums\StoreType;
 use App\Models\Store;
+use App\Support\Provinces;
 use Database\Factories\Concerns\VietnameseData;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -52,7 +53,10 @@ class StoreFactory extends Factory
 
     public function inRegion(Region $region): static
     {
-        return $this->state(['region' => $region]);
+        return $this->state(fn (): array => [
+            'region' => $region,
+            'province_code' => fake()->randomElement(array_keys(Provinces::byRegion()[$region->value])),
+        ]);
     }
 
     public function inactive(): static

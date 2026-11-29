@@ -23,7 +23,8 @@ return new class extends Migration
 
         Schema::table('users', function (Blueprint $table) {
             // `users` only holds back-office staff; storefront customers live in `customers`.
-            $table->string('role', 30)->default('admin');
+            // Least privilege: the default is the weakest role; admins are assigned explicitly.
+            $table->string('role', 30)->default('content');
             $table->boolean('is_active')->default(true);
         });
     }

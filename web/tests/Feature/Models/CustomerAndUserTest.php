@@ -172,7 +172,9 @@ class CustomerAndUserTest extends ModelTestCase
         $user = User::create(['name' => 'Quản trị', 'email' => 'admin@example.com', 'password' => 'secret-123']);
 
         $fresh = $user->fresh();
-        $this->assertSame(UserRole::Admin, $fresh->role);
+        // Least privilege: no role given means the weakest role, never admin.
+        $this->assertSame(UserRole::Content, $fresh->role);
+        $this->assertFalse($fresh->isAdmin());
         $this->assertTrue($fresh->is_active);
         $this->assertTrue(Hash::check('secret-123', $fresh->password));
         $this->assertArrayNotHasKey('password', $fresh->toArray());
@@ -183,11 +185,12 @@ class CustomerAndUserTest extends ModelTestCase
 
     public function test_user_role_helpers(): void
     {
-        $admin = User::factory()->create();
+        $admin = User::factory()->admin()->create();
         $manager = User::factory()->manager()->create();
         $content = User::factory()->content()->create();
 
         $this->assertTrue($admin->isAdmin());
+        $this->assertFalse(User::factory()->create()->isAdmin());
         $this->assertFalse($manager->isAdmin());
 
         $this->assertTrue($manager->hasRole(UserRole::Manager));

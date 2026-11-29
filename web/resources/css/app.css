@@ -1,9 +1,517 @@
-@import 'tailwindcss';
+/*
+ | Storefront theme (docs/ARCHITECTURE.md §8). Tailwind CSS v4.
+ | Only the storefront is scanned: Blade views, JavaScript and PHP view classes.
+ | The Filament admin ships its own stylesheet and is excluded on purpose.
+ */
+@import 'tailwindcss' source(none);
 
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
+@source '../views';
+@source '../js';
+@source '../../app/View';
+@source not '../views/filament';
+@source not '../views/vendor';
+@source not '../views/mail';
 
+/* ---------------------------------------------------------------------------
+ | Fonts: self-hosted, latin + vietnamese subsets only, swap with metric-matched
+ | fallbacks so the swap does not move the layout.
+ --------------------------------------------------------------------------- */
+@font-face {
+    font-family: 'Be Vietnam Pro';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../../node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-400-normal.woff2') format('woff2');
+    unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+    font-family: 'Be Vietnam Pro';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../../node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-400-normal.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: 'Be Vietnam Pro';
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url('../../node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-500-normal.woff2') format('woff2');
+    unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+    font-family: 'Be Vietnam Pro';
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url('../../node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-500-normal.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: 'Be Vietnam Pro';
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url('../../node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-600-normal.woff2') format('woff2');
+    unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+    font-family: 'Be Vietnam Pro';
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url('../../node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-600-normal.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: 'Be Vietnam Pro';
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url('../../node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-700-normal.woff2') format('woff2');
+    unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+    font-family: 'Be Vietnam Pro';
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url('../../node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-700-normal.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: 'Bricolage Grotesque';
+    font-style: normal;
+    font-weight: 200 800;
+    font-display: swap;
+    src: url('../../node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-vietnamese-wght-normal.woff2') format('woff2-variations');
+    unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+    font-family: 'Bricolage Grotesque';
+    font-style: normal;
+    font-weight: 200 800;
+    font-display: swap;
+    src: url('../../node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2') format('woff2-variations');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Fallback faces sized like the web fonts (measured against Arial). */
+@font-face {
+    font-family: 'Be Vietnam Pro Fallback';
+    src: local('Arial'), local('Helvetica Neue'), local('Roboto'), local('Liberation Sans');
+    size-adjust: 107%;
+    ascent-override: 93%;
+    descent-override: 25%;
+    line-gap-override: 0%;
+}
+@font-face {
+    font-family: 'Bricolage Grotesque Fallback';
+    src: local('Arial'), local('Helvetica Neue'), local('Roboto'), local('Liberation Sans');
+    size-adjust: 102.5%;
+    ascent-override: 91%;
+    descent-override: 26%;
+    line-gap-override: 0%;
+}
+
+/* ---------------------------------------------------------------------------
+ | Design tokens
+ --------------------------------------------------------------------------- */
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    /* Brand palette (contract) */
+    --color-brand: #4c2a92;
+    --color-brand-dark: #1e1140;
+    --color-ink: #2a1657;
+    --color-ink-2: #3d3654;
+    --color-muted: #5b5670;
+    --color-lav: #f1ecfc;
+    --color-line: #e3dcf3;
+    --color-ground: #f7f6fa;
+    --color-cta: #ffc629;
+    --color-sale: #c8102e;
+    --color-ok: #1b6b3a;
+    --color-star: #e8a100;
+
+    /* Derived shades (hover states, soft surfaces) */
+    --color-brand-hover: #3b1f78;
+    --color-cta-hover: #f5b800;
+    --color-line-2: #d9cff2;
+    --color-sale-soft: #fdecef;
+    --color-ok-soft: #e7f4ec;
+    --color-warn-soft: #fff6d6;
+
+    --font-sans: 'Be Vietnam Pro', 'Be Vietnam Pro Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-display: 'Bricolage Grotesque', 'Bricolage Grotesque Fallback', 'Be Vietnam Pro', ui-sans-serif, system-ui, sans-serif;
+
+    /* Radius scale: 10 / 14 / 20px are the brand radii */
+    --radius-xs: 6px;
+    --radius-sm: 10px;
+    --radius-md: 14px;
+    --radius-lg: 20px;
+    --radius-xl: 28px;
+    --radius-2xl: 36px;
+
+    /* max-w-site = content width; `site-container` adds the gutters */
+    --container-site: 1320px;
+
+    --shadow-card: 0 1px 2px rgb(30 17 64 / 0.05), 0 10px 28px -14px rgb(30 17 64 / 0.22);
+    --shadow-pop: 0 2px 6px rgb(30 17 64 / 0.06), 0 24px 56px -18px rgb(30 17 64 / 0.34);
+    --shadow-float: 0 6px 18px rgb(30 17 64 / 0.26);
+
+    --animate-toast-in: toast-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+
+    @keyframes toast-in {
+        from {
+            opacity: 0;
+            transform: translateY(8px) scale(0.98);
+        }
+        to {
+            opacity: 1;
+            transform: none;
+        }
+    }
+}
+
+/* Page gutter + 1320px content width. */
+@utility site-container {
+    width: 100%;
+    max-width: calc(var(--container-site) + 2 * var(--gutter));
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+}
+
+@utility no-scrollbar {
+    scrollbar-width: none;
+    &::-webkit-scrollbar {
+        display: none;
+    }
+}
+
+/* Space for the iOS home indicator. */
+@utility pb-safe {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Dark surfaces (promo bar, footer): yellow focus ring instead of purple. */
+@utility on-dark {
+    --focus-ring: var(--color-cta);
+}
+
+/* ---------------------------------------------------------------------------
+ | Base
+ --------------------------------------------------------------------------- */
+@layer base {
+    :root {
+        --gutter: 16px;
+        --focus-ring: var(--color-brand);
+        /* Height of the fixed mobile bottom bar (0 on desktop and in the minimal layout). */
+        --bottom-bar-h: 0px;
+        /* Height of a page-level sticky buy bar, set by the stickyBar Alpine component. */
+        --sticky-bar-h: 0px;
+    }
+
+    @media (width >= 48rem) {
+        :root {
+            --gutter: 24px;
+        }
+    }
+
+    html {
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
+        scroll-padding-top: 5.5rem;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+        background-color: #fff;
+        color: var(--color-ink-2);
+        font-family: var(--font-sans);
+        font-size: 1rem;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        overflow-x: clip;
+    }
+
+    @media (width < 64rem) {
+        body.has-bottom-bar {
+            --bottom-bar-h: 60px;
+            padding-bottom: calc(var(--bottom-bar-h) + env(safe-area-inset-bottom, 0px));
+        }
+    }
+
+    h1,
+    h2,
+    h3,
+    h4 {
+        color: var(--color-ink);
+        font-family: var(--font-display);
+        font-weight: 700;
+        line-height: 1.15;
+        letter-spacing: -0.012em;
+        text-wrap: balance;
+    }
+
+    button:not(:disabled),
+    [role='button']:not([aria-disabled='true']),
+    summary,
+    label[for],
+    select {
+        cursor: pointer;
+    }
+
+    summary::-webkit-details-marker {
+        display: none;
+    }
+
+    summary {
+        list-style: none;
+    }
+
+    ::selection {
+        background-color: var(--color-cta);
+        color: var(--color-ink);
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--focus-ring);
+        outline-offset: 2px;
+    }
+
+    /* Text fields show their focus on the border (see the form components). */
+    input:not([type='checkbox'], [type='radio'], [type='range'], [type='file']):focus-visible,
+    textarea:focus-visible,
+    select:focus-visible {
+        outline-offset: 0;
+    }
+
+    /* iOS zooms into fields smaller than 16px. */
+    @media (width < 48rem) {
+        input,
+        select,
+        textarea {
+            font-size: 1rem;
+        }
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        html {
+            scroll-behavior: smooth;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        ::before,
+        ::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
+    }
+}
+
+/* ---------------------------------------------------------------------------
+ | CMS HTML (<x-ui.prose>): product descriptions, posts, pages, category copy
+ --------------------------------------------------------------------------- */
+@layer components {
+    .prose-content {
+        min-width: 0;
+        color: var(--color-ink-2);
+        font-size: 1rem;
+        line-height: 1.75;
+        overflow-wrap: break-word;
+    }
+
+    .prose-content > :first-child {
+        margin-top: 0;
+    }
+
+    .prose-content > :last-child {
+        margin-bottom: 0;
+    }
+
+    .prose-content :where(p, ul, ol, blockquote, figure, table, pre, dl, .table-wrap) {
+        margin-block: 1em;
+    }
+
+    .prose-content :where(h2, h3, h4) {
+        margin-top: 1.8em;
+        margin-bottom: 0.6em;
+        scroll-margin-top: 6rem;
+    }
+
+    .prose-content h2 {
+        font-size: clamp(1.375rem, 1.2rem + 0.8vw, 1.75rem);
+    }
+
+    .prose-content h3 {
+        font-size: clamp(1.1875rem, 1.1rem + 0.4vw, 1.375rem);
+    }
+
+    .prose-content h4 {
+        font-size: 1.0625rem;
+    }
+
+    .prose-content :where(strong, b) {
+        color: var(--color-ink);
+        font-weight: 600;
+    }
+
+    .prose-content a {
+        color: var(--color-brand);
+        font-weight: 500;
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 3px;
+    }
+
+    .prose-content a:hover {
+        color: var(--color-ink);
+        text-decoration-thickness: 2px;
+    }
+
+    .prose-content ul {
+        list-style: disc;
+        padding-left: 1.35em;
+    }
+
+    .prose-content ol {
+        list-style: decimal;
+        padding-left: 1.5em;
+    }
+
+    .prose-content li {
+        padding-left: 0.2em;
+    }
+
+    .prose-content li + li {
+        margin-top: 0.4em;
+    }
+
+    .prose-content li::marker {
+        color: var(--color-brand);
+        font-weight: 600;
+    }
+
+    .prose-content :where(ul ul, ol ol, ul ol, ol ul) {
+        margin-block: 0.4em;
+    }
+
+    .prose-content :where(img, video, iframe) {
+        display: block;
+        max-width: 100%;
+        margin-inline: auto;
+        border-radius: var(--radius-md);
+    }
+
+    .prose-content :where(img, video) {
+        height: auto;
+    }
+
+    .prose-content iframe {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 16 / 9;
+    }
+
+    .prose-content figcaption {
+        margin-top: 0.6em;
+        color: var(--color-muted);
+        font-size: 0.875rem;
+        text-align: center;
+    }
+
+    .prose-content blockquote {
+        padding: 0.9em 1.15em;
+        border-left: 4px solid var(--color-cta);
+        border-radius: 0 var(--radius-md) var(--radius-md) 0;
+        background-color: var(--color-lav);
+        color: var(--color-ink);
+    }
+
+    .prose-content blockquote > :first-child {
+        margin-top: 0;
+    }
+
+    .prose-content blockquote > :last-child {
+        margin-bottom: 0;
+    }
+
+    /*
+     | A wide table (or code block) scrolls inside its own box. `contain` keeps its
+     | natural width out of the layout of the grid / flex cells around the text.
+     */
+    .prose-content :where(table, pre) {
+        contain: inline-size;
+    }
+
+    .prose-content table {
+        display: block;
+        width: 100%;
+        overflow-x: auto;
+        border-collapse: collapse;
+        font-size: 0.9375rem;
+        line-height: 1.5;
+    }
+
+    .prose-content :where(th, td) {
+        padding: 0.65em 0.9em;
+        border: 1px solid var(--color-line);
+        text-align: left;
+        vertical-align: top;
+    }
+
+    .prose-content th {
+        background-color: var(--color-lav);
+        color: var(--color-ink);
+        font-weight: 600;
+    }
+
+    .prose-content tbody tr:nth-child(even) td {
+        background-color: var(--color-ground);
+    }
+
+    .prose-content hr {
+        margin-block: 2em;
+        border: 0;
+        border-top: 1px solid var(--color-line);
+    }
+
+    .prose-content :where(code, kbd) {
+        padding: 0.1em 0.35em;
+        border-radius: var(--radius-xs);
+        background-color: var(--color-lav);
+        font-size: 0.9em;
+    }
+
+    .prose-content pre {
+        padding: 1em;
+        overflow-x: auto;
+        border-radius: var(--radius-md);
+        background-color: var(--color-brand-dark);
+        color: #fff;
+        font-size: 0.875rem;
+    }
+
+    .prose-content pre code {
+        padding: 0;
+        background: none;
+    }
+
+    .prose-content dt {
+        color: var(--color-ink);
+        font-weight: 600;
+    }
+
+    .prose-content dd {
+        margin-bottom: 0.6em;
+    }
 }

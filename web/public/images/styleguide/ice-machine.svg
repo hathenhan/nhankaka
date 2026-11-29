@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" role="img" aria-label="Máy làm đá (minh hoạ)">
+  <ellipse cx="240" cy="418" rx="150" ry="14" fill="#2A1657" opacity=".12"/>
+  <rect x="120" y="60" width="240" height="330" rx="18" fill="#D9D5E6"/>
+  <rect x="120" y="60" width="240" height="120" rx="18" fill="#EDEBF4"/>
+  <rect x="146" y="88" width="188" height="66" rx="10" fill="#2A1657"/>
+  <path d="M166 104h70M166 122h110M166 140h50" stroke="#B9A8E3" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="306" cy="121" r="12" fill="#FFC629"/>
+  <rect x="146" y="204" width="188" height="160" rx="12" fill="#F7F6FA" stroke="#B9B3CC" stroke-width="4"/>
+  <rect x="222" y="216" width="36" height="10" rx="5" fill="#5B5670"/>
+  <g fill="#BFE3F5" stroke="#7DBFE0" stroke-width="3">
+    <rect x="176" y="262" width="40" height="40" rx="8" transform="rotate(-10 196 282)"/>
+    <rect x="226" y="286" width="40" height="40" rx="8" transform="rotate(8 246 306)"/>
+    <rect x="268" y="252" width="40" height="40" rx="8" transform="rotate(14 288 272)"/>
+  </g>
+  <rect x="136" y="390" width="26" height="24" rx="6" fill="#3D3654"/>
+  <rect x="318" y="390" width="26" height="24" rx="6" fill="#3D3654"/>
+</svg>

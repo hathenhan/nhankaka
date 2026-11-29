@@ -289,7 +289,8 @@ class FactoriesTest extends ModelTestCase
         $this->assertSame($contract->order_id, $contract->orderItem->order_id);
         $this->assertSame($contract->orderItem->product_id, $contract->product_id);
 
-        $this->assertSame(UserRole::Admin, User::factory()->create()->role);
+        $this->assertSame(UserRole::Content, User::factory()->create()->role);
+        $this->assertSame(UserRole::Admin, User::factory()->admin()->create()->role);
         $this->assertSame(UserRole::Sales, User::factory()->sales()->create()->role);
         $this->assertFalse(User::factory()->inactive()->create()->is_active);
     }

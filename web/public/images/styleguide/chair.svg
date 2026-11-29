@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" role="img" aria-label="Ghế massage (minh hoạ)">
+  <ellipse cx="240" cy="418" rx="170" ry="16" fill="#2A1657" opacity=".12"/>
+  <path d="M150 96c0-28 22-50 50-50h36c30 0 54 24 54 54v150H150z" fill="#3D3654"/>
+  <path d="M172 104c0-18 14-32 32-32h28c20 0 36 16 36 36v130h-96z" fill="#5B5670"/>
+  <rect x="190" y="88" width="60" height="44" rx="18" fill="#C9A227"/>
+  <path d="M120 250h230c22 0 40 18 40 40v36H120z" fill="#2A1657"/>
+  <path d="M150 262h190c14 0 26 12 26 26v14H150z" fill="#4C2A92"/>
+  <rect x="96" y="190" width="56" height="170" rx="26" fill="#2A1657"/>
+  <rect x="318" y="190" width="56" height="150" rx="26" fill="#2A1657"/>
+  <rect x="106" y="204" width="36" height="60" rx="16" fill="#C9A227"/>
+  <path d="M330 326h70c14 0 26 12 26 26v34c0 10-8 18-18 18h-78z" fill="#3D3654"/>
+  <path d="M346 342h52c7 0 12 5 12 12v22h-64z" fill="#5B5670"/>
+  <path d="M110 360h250v32c0 12-10 22-22 22H132c-12 0-22-10-22-22z" fill="#1E1140"/>
+</svg>

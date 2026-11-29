@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" role="img" aria-label="Xe nâng điện (minh hoạ)">
+  <ellipse cx="240" cy="404" rx="190" ry="14" fill="#2A1657" opacity=".12"/>
+  <path d="M112 96v276" stroke="#3D3654" stroke-width="16" stroke-linecap="round"/>
+  <path d="M142 96v276" stroke="#5B5670" stroke-width="12" stroke-linecap="round"/>
+  <path d="M40 372h110M40 372v-20" fill="none" stroke="#1E1140" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="150" y="250" width="250" height="96" rx="18" fill="#FFC629"/>
+  <path d="M330 250h54c9 0 16 7 16 16v80h-70z" fill="#F5B800"/>
+  <path d="M176 250V136h150l40 114" fill="none" stroke="#2A1657" stroke-width="14" stroke-linejoin="round"/>
+  <path d="M190 250v-98h124l34 98z" fill="#F1ECFC"/>
+  <rect x="230" y="200" width="60" height="50" rx="10" fill="#2A1657"/>
+  <rect x="170" y="272" width="120" height="16" rx="8" fill="#2A1657"/>
+  <circle cx="206" cy="358" r="42" fill="#1E1140"/>
+  <circle cx="206" cy="358" r="18" fill="#5B5670"/>
+  <circle cx="352" cy="364" r="36" fill="#1E1140"/>
+  <circle cx="352" cy="364" r="15" fill="#5B5670"/>
+</svg>

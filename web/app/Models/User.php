@@ -34,8 +34,12 @@ class User extends Authenticatable implements FilamentUser
         'remember_token',
     ];
 
+    /**
+     * Least privilege: a user created without an explicit role gets the weakest
+     * one. Administrators are always made on purpose (seeder, admin screen).
+     */
     protected $attributes = [
-        'role' => 'admin',
+        'role' => 'content',
         'is_active' => true,
     ];
 

@@ -16,12 +16,11 @@ return [
     'vite_build_directory' => env('VITE_BUILD_DIRECTORY'),
 
     /*
-     | Attribution capture (App\Http\Middleware\CaptureAttribution): how long a
-     | captured click is considered the source of an order or lead.
+     | Attribution capture (App\Http\Middleware\CaptureAttribution): session key
+     | under which App\Support\Attribution keeps the last non-direct click.
      */
     'attribution' => [
         'session_key' => 'attribution',
-        'max_length' => 255,
     ],
 
     /*

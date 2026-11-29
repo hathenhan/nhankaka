@@ -9,7 +9,8 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 /**
- * Back-office user. Default: an active administrator whose password is "password".
+ * Back-office user. Default: an active user with the least-privileged role (content) whose password
+ * is "password". Administrators are created explicitly with ->admin().
  *
  * @extends Factory<User>
  */
@@ -33,7 +34,7 @@ class UserFactory extends Factory
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
-            'role' => UserRole::Admin,
+            'role' => UserRole::Content,
             'is_active' => true,
         ];
     }
@@ -51,6 +52,11 @@ class UserFactory extends Factory
     public function role(UserRole $role): static
     {
         return $this->state(['role' => $role]);
+    }
+
+    public function admin(): static
+    {
+        return $this->role(UserRole::Admin);
     }
 
     public function manager(): static

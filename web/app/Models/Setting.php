@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\BustsPageCache;
+use App\Support\Settings;
 use Database\Factories\SettingFactory;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -36,6 +37,16 @@ class Setting extends Model
     protected $attributes = [
         'is_encrypted' => false,
     ];
+
+    /**
+     * Keep App\Support\Settings (cached map of all rows) in step with every
+     * write made through the model, e.g. by an admin form.
+     */
+    protected static function booted(): void
+    {
+        static::saved(static fn () => Settings::flush());
+        static::deleted(static fn () => Settings::flush());
+    }
 
     /**
      * @return array<string, string>

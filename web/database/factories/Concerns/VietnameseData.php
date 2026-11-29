@@ -2,6 +2,7 @@
 
 namespace Database\Factories\Concerns;
 
+use App\Support\Provinces;
 use App\Support\Vn;
 use Illuminate\Support\Str;
 
@@ -28,23 +29,6 @@ trait VietnameseData
 
     /** @var list<string> */
     private const VN_WARDS = ['Phường Thanh Xuân', 'Phường Cầu Giấy', 'Phường Hải Châu', 'Phường Bến Thành', 'Phường Tân Định', 'Phường Ninh Kiều', 'Phường Hồng Bàng', 'Xã Đông Anh', 'Phường Thủ Đức', 'Phường Hoà Khánh'];
-
-    /**
-     * Official province codes with their sales region.
-     *
-     * @var list<array{code: string, name: string, region: string}>
-     */
-    private const VN_PROVINCES = [
-        ['code' => '01', 'name' => 'Hà Nội', 'region' => 'north'],
-        ['code' => '31', 'name' => 'Hải Phòng', 'region' => 'north'],
-        ['code' => '22', 'name' => 'Quảng Ninh', 'region' => 'north'],
-        ['code' => '46', 'name' => 'Huế', 'region' => 'central'],
-        ['code' => '48', 'name' => 'Đà Nẵng', 'region' => 'central'],
-        ['code' => '56', 'name' => 'Khánh Hoà', 'region' => 'central'],
-        ['code' => '79', 'name' => 'TP. Hồ Chí Minh', 'region' => 'south'],
-        ['code' => '75', 'name' => 'Đồng Nai', 'region' => 'south'],
-        ['code' => '92', 'name' => 'Cần Thơ', 'region' => 'south'],
-    ];
 
     /** @var list<string> */
     private const VN_COMPANIES = ['Công ty TNHH Kho Vận Minh Phát', 'Công ty Cổ phần Thuỷ sản Biển Đông', 'Công ty TNHH Logistics Tân Cảng', 'Công ty Cổ phần Thực phẩm An Khang', 'Công ty TNHH Sản xuất Bao bì Hoà Bình', 'Công ty TNHH Thương mại Dịch vụ Phú Thịnh', 'Nhà hàng Hải sản Sông Hàn', 'Công ty Cổ phần Nước đá Tinh khiết Sài Gòn'];
@@ -105,11 +89,15 @@ trait VietnameseData
     }
 
     /**
+     * A random current province (App\Support\Provinces code, e.g. "ha-noi").
+     *
      * @return array{code: string, name: string, region: string}
      */
     protected function vnProvince(): array
     {
-        return fake()->randomElement(self::VN_PROVINCES);
+        $code = fake()->randomElement(Provinces::codes());
+
+        return ['code' => $code, ...Provinces::all()[$code]];
     }
 
     /**
