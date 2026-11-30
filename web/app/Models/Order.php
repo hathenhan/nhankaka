@@ -10,6 +10,7 @@ use App\Models\Concerns\GeneratesCodes;
 use App\Models\Concerns\HasAttribution;
 use App\Models\Concerns\PreparesForSave;
 use App\Models\Concerns\SyncsWithCrm;
+use App\Services\Sales\OrderReservations;
 use App\Support\Vn;
 use Database\Factories\OrderFactory;
 use DomainException;
@@ -383,6 +384,14 @@ class Order extends Model
             }
 
             $this->save();
+
+            // Same transaction, same row lock: the stock, flash-sale quota and coupon use taken at
+            // placement come back exactly when the cancellation is stored, and only once. A refund
+            // releases nothing: after a cancellation it is already done, and a refunded completed
+            // order's goods are physically out (staff restock by hand if they come back).
+            if ($to === OrderStatus::Cancelled) {
+                app(OrderReservations::class)->release($this);
+            }
 
             $this->statusHistories()->create([
                 'from_status' => $from,
