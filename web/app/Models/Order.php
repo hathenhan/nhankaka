@@ -137,6 +137,7 @@ class Order extends Model
             'confirmed_at' => 'datetime',
             'completed_at' => 'datetime',
             'cancelled_at' => 'datetime',
+            'reservations_released_at' => 'datetime',
         ];
     }
 

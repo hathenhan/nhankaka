@@ -18,6 +18,9 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * Rental line: unit_price = price per unit of time, line_total = unit_price × rental_duration × quantity,
  *              rental_deposit = total refundable deposit of the line.
  *
+ * `stock_source` ("variant" | "product" | null) and `flash_sale_item_id` record what placement
+ * reserved for a sale line; {@see \App\Services\Sales\OrderReservations} gives exactly that back.
+ *
  * @property-read string $display_name
  */
 class OrderItem extends Model
@@ -25,10 +28,17 @@ class OrderItem extends Model
     /** @use HasFactory<OrderItemFactory> */
     use HasFactory;
 
+    /** Values of `stock_source`: whose tracked stock placement took for a sale line. */
+    public const STOCK_VARIANT = 'variant';
+
+    public const STOCK_PRODUCT = 'product';
+
     protected $fillable = [
         'order_id',
         'product_id',
         'variant_id',
+        'stock_source',
+        'flash_sale_item_id',
         'product_name',
         'variant_name',
         'sku',
@@ -93,6 +103,16 @@ class OrderItem extends Model
     public function variant(): BelongsTo
     {
         return $this->belongsTo(ProductVariant::class, 'variant_id');
+    }
+
+    /**
+     * Flash-sale item whose quota this line counted at placement.
+     *
+     * @return BelongsTo<FlashSaleItem, $this>
+     */
+    public function flashSaleItem(): BelongsTo
+    {
+        return $this->belongsTo(FlashSaleItem::class);
     }
 
     /**

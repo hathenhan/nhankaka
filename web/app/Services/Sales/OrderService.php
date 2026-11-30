@@ -9,6 +9,7 @@ use App\Events\OrderPlaced;
 use App\Models\Coupon;
 use App\Models\FlashSaleItem;
 use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Support\Cache\PageCacheVersion;
@@ -230,7 +231,9 @@ class OrderService
         $soldOut = false;
         $name = $line->name();
 
-        if ($line->variant !== null && $line->variant->stock_qty !== null) {
+        $source = $this->stockSource($line);
+
+        if ($source === OrderItem::STOCK_VARIANT) {
             $updated = ProductVariant::query()
                 ->whereKey($line->variant->getKey())
                 ->where('stock_qty', '>=', $quantity)
@@ -241,7 +244,7 @@ class OrderService
             }
 
             $soldOut = $line->variant->stock_qty - $quantity <= 0;
-        } elseif ($line->product->stock_qty !== null) {
+        } elseif ($source === OrderItem::STOCK_PRODUCT) {
             $updated = Product::query()
                 ->whereKey($line->product->getKey())
                 ->where('stock_qty', '>=', $quantity)
@@ -254,9 +257,11 @@ class OrderService
             $soldOut = $line->product->stock_qty - $quantity <= 0;
         }
 
-        if ($line->isFlashSale && $line->product->activeFlashSaleItem !== null) {
+        $item = $this->flashSaleItem($line);
+
+        if ($item !== null) {
             $updated = FlashSaleItem::query()
-                ->whereKey($line->product->activeFlashSaleItem->getKey())
+                ->whereKey($item->getKey())
                 ->where(static function ($query) use ($quantity): void {
                     $query->whereNull('quantity_limit')
                         ->orWhereRaw('sold_count + ? <= quantity_limit', [$quantity]);
@@ -267,7 +272,6 @@ class OrderService
                 throw new CheckoutException("Giá flash sale của \"{$name}\" vừa hết suất. Vui lòng kiểm tra lại giỏ hàng.", cartChanged: true);
             }
 
-            $item = $line->product->activeFlashSaleItem;
             $soldOut = $soldOut || ($item->quantity_limit !== null && $item->sold_count + $quantity >= $item->quantity_limit);
         }
 
@@ -275,6 +279,28 @@ class OrderService
         Product::query()->whereKey($line->product->getKey())->increment('sold_count', $quantity);
 
         return $soldOut;
+    }
+
+    /**
+     * Which tracked stock a sale line takes: the variant's when it is tracked, else the product's.
+     * Stored on the order item so a cancellation gives it back to the same row.
+     */
+    private function stockSource(CartLine $line): ?string
+    {
+        return match (true) {
+            ! $line->isSale() => null,
+            $line->variant !== null && $line->variant->stock_qty !== null => OrderItem::STOCK_VARIANT,
+            $line->product->stock_qty !== null => OrderItem::STOCK_PRODUCT,
+            default => null,
+        };
+    }
+
+    /**
+     * The flash-sale item whose quota a line bought at the flash price counts against.
+     */
+    private function flashSaleItem(CartLine $line): ?FlashSaleItem
+    {
+        return $line->isSale() && $line->isFlashSale ? $line->product->activeFlashSaleItem : null;
     }
 
     /**
@@ -287,6 +313,8 @@ class OrderService
         $attributes = [
             'product_id' => $line->product->getKey(),
             'variant_id' => $line->variant?->getKey(),
+            'stock_source' => $this->stockSource($line),
+            'flash_sale_item_id' => $this->flashSaleItem($line)?->getKey(),
             'product_name' => $line->name(),
             'variant_name' => $line->variantName(),
             'sku' => $line->sku(),

@@ -101,6 +101,9 @@ return new class extends Migration
             $table->dateTime('completed_at')->nullable();
             $table->dateTime('cancelled_at')->nullable();
             $table->string('cancel_reason', 500)->nullable();
+            // Set once the stock, flash-sale quota and coupon use taken at placement were given back
+            // (App\Services\Sales\OrderReservations), so a cancellation never releases twice.
+            $table->dateTime('reservations_released_at')->nullable();
             $table->timestamps();
 
             $table->index('customer_phone');
@@ -114,6 +117,12 @@ return new class extends Migration
             $table->foreignId('order_id')->index()->constrained()->cascadeOnDelete();
             $table->foreignId('product_id')->nullable()->index()->constrained()->nullOnDelete();
             $table->foreignId('variant_id')->nullable()->index()->constrained('product_variants')->nullOnDelete();
+
+            // What placement reserved for a sale line, so a cancellation gives back exactly that:
+            // the tracked stock it took ("variant" | "product", null = untracked) and the flash-sale
+            // item whose quota it counted (null = bought at the normal price).
+            $table->string('stock_source', 20)->nullable();
+            $table->foreignId('flash_sale_item_id')->nullable()->index()->constrained()->nullOnDelete();
 
             // Snapshot of what was bought, immune to later catalog edits.
             $table->string('product_name');
