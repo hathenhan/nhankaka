@@ -1,3 +1,14 @@
+# Toshiko
+
+Kho mã này gồm hai phần:
+
+| Thư mục | Nội dung |
+| --- | --- |
+| [`web/`](web/README.md) | **Cửa hàng trực tuyến đa ngành Toshiko** (Laravel 13, Filament 5, Tailwind 4). Cài đặt, cổng thanh toán, CRM, SEO, triển khai và danh sách việc trước khi mở bán: xem [web/README.md](web/README.md). |
+| `toshiko_crm/`, `tests/` | Client Python cho API CRM Toshiko (mô tả bên dưới). Cửa hàng trong `web/` có tích hợp CRM riêng bằng PHP (`crm:ping`, `crm:push`), cùng API. |
+
+---
+
 # Kết nối API Toshiko CRM
 
 Client Python (không cần cài thư viện ngoài, Python 3.8+) cho API của `https://crm.toshiko.vn`.

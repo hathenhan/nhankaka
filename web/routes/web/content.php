@@ -18,7 +18,7 @@ Route::get('/tin-tuc', [PostController::class, 'index'])
     ->middleware('page-cache')
     ->name('posts.index');
 Route::post('/tin-tuc/{post:slug}/luot-xem', PostViewController::class)
-    ->middleware('throttle:30,1')
+    ->middleware('throttle:30,1,post-view')
     ->name('posts.view');
 Route::get('/tin-tuc/{slug}', [PostController::class, 'show'])
     ->where('slug', '[a-z0-9-]+')

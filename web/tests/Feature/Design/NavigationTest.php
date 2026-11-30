@@ -34,7 +34,7 @@ class NavigationTest extends TestCase
         $menu = Navigation::menu();
 
         $this->assertSame(['health', 'industrial', 'rental'], array_column($menu, 'key'));
-        $this->assertSame(['Chăm sóc sức khoẻ', 'Thiết bị công nghiệp', 'Dịch vụ cho thuê'], array_column($menu, 'label'));
+        $this->assertSame(['Chăm sóc sức khỏe', 'Thiết bị công nghiệp', 'Dịch vụ cho thuê'], array_column($menu, 'label'));
 
         [$health, $industrial, $rental] = $menu;
 

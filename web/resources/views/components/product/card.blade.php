@@ -11,7 +11,7 @@
       compare        bool                 show the compare button (default true)
 
     The whole card is clickable through one real link (the product name). Badges: discount percent,
-    "Hot Sale", "Trả góp 0%", "Cho thuê". Rating only with reviews, else the sold count when there is one.
+    "Sản phẩm mẫu" (is_demo), "Hot Sale", "Trả góp 0%", "Cho thuê". Rating only with reviews, else the sold count when there is one.
     The compare button carries data-compare-id; window.Shop handles the click.
 --}}
 @props([
@@ -61,13 +61,16 @@
             :sizes="$sizes ?? '(min-width: 1280px) 304px, (min-width: 1024px) 23vw, (min-width: 768px) 31vw, 46vw'"
             :loading="$loading"
             :fetchpriority="$fetchpriority"
-            class="size-full object-contain p-2 transition-transform duration-300 group-hover/card:scale-[1.04] sm:p-3"
+            class="size-full object-contain p-2 mix-blend-multiply transition-transform duration-300 group-hover/card:scale-[1.04] sm:p-3"
         />
 
         <div class="pointer-events-none absolute inset-x-2 top-2 flex items-start justify-between gap-1 sm:inset-x-3 sm:top-3">
             <div class="flex flex-col items-start gap-1">
                 @if ($showDiscount)
                     <x-ui.badge tone="sale">-{{ $quote->discountPercent }}%</x-ui.badge>
+                @endif
+                @if ($product->is_demo)
+                    <x-ui.badge tone="neutral" size="sm">Sản phẩm mẫu</x-ui.badge>
                 @endif
                 @if (! $rental && $quote->isFlashSale)
                     <x-ui.badge tone="cta" size="sm"><x-heroicon-s-bolt class="size-3" />Flash sale</x-ui.badge>

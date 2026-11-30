@@ -106,14 +106,14 @@ class MetaDefaultsTest extends TestCase
 
         $meta = MetaDefaults::forRentalProduct($product);
 
-        $this->assertStringStartsWith('Cho thuê Xe nâng điện Toshiko CPD15', $meta->title);
+        $this->assertStringStartsWith('Cho thuê xe nâng điện Toshiko CPD15', $meta->title);
         $this->assertFits($meta);
         $this->assertStringContainsString('8,5 triệu/tháng', $meta->description);
 
         $short = $this->product('Máy làm đá T5');
         $short->setRelation('minRentalPlan', RentalPlan::make(['name' => 'Theo ngày', 'unit' => RentalUnit::Day, 'price_per_unit' => 650_000]));
 
-        $this->assertSame('Cho thuê Máy làm đá T5 – giá từ 650.000đ/ngày', MetaDefaults::forRentalProduct($short)->title);
+        $this->assertSame('Cho thuê máy làm đá T5 – giá từ 650.000đ/ngày', MetaDefaults::forRentalProduct($short)->title);
     }
 
     public function test_rental_product_with_long_name_fits(): void

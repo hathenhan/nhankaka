@@ -27,7 +27,7 @@
         <div class="mt-auto flex flex-wrap gap-2 pt-4">
             @if (filled($store->phone))
                 <a href="tel:{{ preg_replace('/[^\d+]/', '', $store->phone) }}" class="inline-flex min-h-11 items-center gap-1.5 rounded-sm bg-brand px-3.5 text-sm font-bold text-white hover:bg-brand-hover">
-                    <x-heroicon-o-phone class="size-4" /> {{ $store->phone }}
+                    <x-heroicon-o-phone class="size-4" /> {{ \App\Support\Vn::formatPhone($store->phone) }}
                 </a>
             @endif
             <a href="{{ $directions }}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center gap-1.5 rounded-sm border border-line-2 px-3.5 text-sm font-semibold text-ink hover:border-brand hover:text-brand">

@@ -9,9 +9,6 @@ final class PageReport
 {
     public int $status = 0;
 
-    /** Why the page was not inspected (module not built yet); null when it was. */
-    public ?string $skipped = null;
-
     public int $bytes = 0;
 
     public ?string $title = null;
@@ -57,11 +54,6 @@ final class PageReport
         $this->warnings[] = $message;
     }
 
-    public function isSkipped(): bool
-    {
-        return $this->skipped !== null;
-    }
-
     /**
      * @return array<string, mixed>
      */
@@ -71,7 +63,6 @@ final class PageReport
             'url' => $this->url,
             'kind' => $this->kind,
             'status' => $this->status,
-            'skipped' => $this->skipped,
             'bytes' => $this->bytes,
             'title' => $this->title,
             'title_length' => $this->title === null ? 0 : mb_strlen($this->title),

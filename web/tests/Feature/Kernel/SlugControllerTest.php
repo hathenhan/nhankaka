@@ -74,9 +74,12 @@ class SlugControllerTest extends TestCase
         Page::factory()->create(['slug' => 'api']);
         Category::factory()->inactive()->create(['slug' => 'ngung-ban']);
 
-        foreach (['/khong-co', '/api', '/ngung-ban', '/ghe-massage-cao-cap', '/Ghe-Massage', '/ghe_massage', '/ghe.massage', '/gh%E1%BA%BF'] as $url) {
+        foreach (['/khong-co', '/api', '/ngung-ban', '/ghe-massage-cao-cap', '/ghe_massage', '/ghe.massage', '/gh%E1%BA%BF'] as $url) {
             $this->get($url)->assertNotFound();
         }
+
+        // Upper case is sent to the lower-case URL (NormalizeUrl), which then answers for itself.
+        $this->get('/Ghe-Massage')->assertMovedPermanently()->assertRedirect('/ghe-massage');
     }
 
     public function test_child_category_wins_over_a_product_with_the_same_slug(): void
@@ -187,11 +190,12 @@ class SlugControllerTest extends TestCase
             '/gio-hang/toshiko-t90',          // reserved
             '/nganh-an/trong-nganh-an',       // inactive root
             '/ghe-massage/trong-nganh-an',    // canonical URL would be a 404: no redirect
-            '/ghe-massage/Toshiko-T90',
             '/ghe-massage/toshiko-t90/extra',
         ] as $url) {
             $this->get($url)->assertNotFound();
         }
+
+        $this->get('/ghe-massage/Toshiko-T90')->assertMovedPermanently()->assertRedirect('/ghe-massage/toshiko-t90');
     }
 }
 

@@ -8,6 +8,7 @@ use App\Filament\Resources\Products\Pages\ListProducts;
 use App\Filament\Resources\Products\Pages\ViewProduct;
 use App\Filament\Resources\Products\Schemas\ProductForm;
 use App\Filament\Resources\Products\Tables\ProductsTable;
+use App\Filament\Support\SentenceCaseTitles;
 use App\Models\Product;
 use App\Providers\Filament\AdminPanelProvider;
 use BackedEnum;
@@ -20,6 +21,8 @@ use UnitEnum;
 
 class ProductResource extends Resource
 {
+    use SentenceCaseTitles;
+
     protected static ?string $model = Product::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCube;

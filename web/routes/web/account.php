@@ -17,6 +17,8 @@ use App\Http\Controllers\Account\PasswordController;
 use App\Http\Controllers\Account\ProfileController;
 use Illuminate\Support\Facades\Route;
 
+// EnsureCustomerIsActive is also part of the `web` group (bootstrap/app.php); naming it here keeps
+// the account routes safe whatever the group contains (the middleware runs once per request).
 Route::prefix('tai-khoan')->middleware(EnsureCustomerIsActive::class)->group(function (): void {
     // Guests only.
     Route::middleware(RedirectIfCustomer::class)->group(function (): void {

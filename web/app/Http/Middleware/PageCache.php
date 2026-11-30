@@ -22,7 +22,8 @@ use Throwable;
  * (X-Page-Cache: BYPASS) when a customer or admin is logged in, when the session
  * carries errors, flash data or old input, when the response sets a cookie of its
  * own, is not a 200 text/html response, says `no-store`, or is larger than
- * `perf.page_cache.max_bytes`.
+ * `perf.page_cache.max_bytes`. At most `perf.page_cache.max_variants_per_path` query-string
+ * variants of one path are stored; further ones are served uncached.
  *
  * The session's CSRF token (and the CSP nonce, when one is used) is replaced by a
  * placeholder in the stored body and the current visitor's value is put back on
@@ -69,7 +70,7 @@ class PageCache
 
         $entry = $this->entryFrom($request, $response);
 
-        if ($entry === null) {
+        if ($entry === null || ! $this->claimVariant($store, $request)) {
             return $this->mark($response, 'BYPASS');
         }
 
@@ -189,6 +190,36 @@ class PageCache
         }
 
         return false;
+    }
+
+    /**
+     * Whether one more variant of this path may be stored. The page without a query string
+     * always may; every other query string counts against `perf.page_cache.max_variants_per_path`
+     * (per page-cache version, for one TTL), so nobody can fill the cache store by requesting
+     * a page with endless made-up parameters. A variant over the limit is served uncached.
+     */
+    private function claimVariant(Repository $store, Request $request): bool
+    {
+        if (PageCacheKey::normaliseQuery((string) $request->server('QUERY_STRING', '')) === '') {
+            return true;
+        }
+
+        $limit = (int) config('perf.page_cache.max_variants_per_path', 100);
+
+        if ($limit <= 0) {
+            return true;
+        }
+
+        try {
+            $counter = PageCacheKey::variantCounter($request);
+            $store->add($counter, 0, max(1, (int) config('perf.page_cache.ttl', 900)));
+
+            return (int) $store->increment($counter) <= $limit;
+        } catch (Throwable $e) {
+            report($e);
+
+            return false;
+        }
     }
 
     /**

@@ -44,12 +44,12 @@
 
     <header class="border-b border-line bg-white">
         <div class="site-container flex min-h-16 items-center justify-between gap-4 py-2">
-            <div class="flex items-center gap-3 sm:gap-6">
+            <div class="flex items-center gap-1 sm:gap-6">
                 <a href="/" class="inline-flex min-h-11 items-center" aria-label="{{ $site['name'] }} – Trang chủ">
                     <x-brand.logo :site="$site" class="h-7 w-auto sm:h-8" />
                 </a>
-                <a href="{{ $backUrl }}" class="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-brand hover:text-ink">
-                    <x-heroicon-o-arrow-left class="size-4" />
+                <a href="{{ $backUrl }}" class="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-brand hover:text-ink max-sm:order-first max-sm:-ml-2.5 max-sm:min-w-11 max-sm:justify-center">
+                    <x-heroicon-o-arrow-left class="size-5 sm:size-4" />
                     <span class="max-sm:sr-only">{{ $backLabel }}</span>
                 </a>
             </div>

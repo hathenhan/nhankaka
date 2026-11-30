@@ -118,7 +118,9 @@ class SeoHeadTest extends TestCase
         $this->assertStringContainsString('<title>Toshiko</title>', $bare);
         $this->assertStringContainsString('<meta name="description" content="Toshiko –', $bare);
         $this->assertStringContainsString('<link rel="canonical" href="https://toshiko.test', $bare);
-        $this->assertStringContainsString('<meta name="twitter:card" content="summary">', $bare);
+        // Without a page image the bundled 1200×630 share image is used.
+        $this->assertStringContainsString('<meta property="og:image" content="https://toshiko.test/images/og-default.jpg">', $bare);
+        $this->assertStringContainsString('<meta name="twitter:card" content="summary_large_image">', $bare);
         $this->assertSame(['Organization', 'WebSite'], array_column($this->jsonLd($bare)['@graph'], '@type'));
 
         // The styleguide passes a SeoData; its canonical is the page itself.

@@ -93,7 +93,7 @@ final class BatteryFinder
             ->active()
             ->withCardData()
             ->inCategoryTree($root, true)
-            ->with(['specs', 'compatibleProducts' => fn ($query) => $query->active()->orderBy('name')])
+            ->with(['specs', 'compatibleProducts' => fn ($query) => $query->active()->with('category.parent')->orderBy('name')])
             ->orderBy('price')
             ->get()
             ->map(fn (Product $product): ?array => $this->parse($product))

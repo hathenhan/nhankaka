@@ -18,7 +18,7 @@ enum NavGroup: string implements HasLabel
     public function label(): string
     {
         return match ($this) {
-            self::Health => 'Chăm sóc sức khoẻ',
+            self::Health => 'Chăm sóc sức khỏe',
             self::Industrial => 'Thiết bị công nghiệp',
         };
     }

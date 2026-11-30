@@ -17,7 +17,7 @@ class HtmlInspector
 
     public const DESCRIPTION_MIN = 50;
 
-    public const DESCRIPTION_MAX = 160;
+    public const DESCRIPTION_MAX = 155;
 
     public const HTML_WARN_BYTES = 307_200;
 
@@ -240,11 +240,12 @@ class HtmlInspector
 
     private function images(PageReport $report): void
     {
-        $images = $this->xpath->query('//img');
+        // The content of a <template> (Alpine x-for / x-if) is not in the page until the script renders it.
+        $images = $this->xpath->query('//img[not(ancestor::template)]');
 
         foreach ($images === false ? [] : $images as $image) {
             /** @var DOMElement $image */
-            if (! $image->hasAttribute('alt')) {
+            if (! $image->hasAttribute('alt') && ! $image->hasAttribute(':alt') && ! $image->hasAttribute('x-bind:alt')) {
                 $report->imagesWithoutAlt++;
             }
 

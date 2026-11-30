@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Reviews;
 use App\Filament\Resources\Reviews\Pages\ManageReviews;
 use App\Filament\Resources\Reviews\Schemas\ReviewForm;
 use App\Filament\Resources\Reviews\Tables\ReviewsTable;
+use App\Filament\Support\SentenceCaseTitles;
 use App\Models\Review;
 use App\Providers\Filament\AdminPanelProvider;
 use BackedEnum;
@@ -17,6 +18,8 @@ use UnitEnum;
 
 class ReviewResource extends Resource
 {
+    use SentenceCaseTitles;
+
     protected static ?string $model = Review::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedStar;

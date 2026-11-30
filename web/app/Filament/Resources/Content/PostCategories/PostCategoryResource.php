@@ -6,6 +6,7 @@ use App\Filament\Resources\Content\ContentFields;
 use App\Filament\Resources\Content\PostCategories\Pages\ManagePostCategories;
 use App\Filament\Support\Columns;
 use App\Filament\Support\Fields;
+use App\Filament\Support\SentenceCaseTitles;
 use App\Models\PostCategory;
 use App\Providers\Filament\AdminPanelProvider;
 use BackedEnum;
@@ -25,6 +26,8 @@ use UnitEnum;
 
 class PostCategoryResource extends Resource
 {
+    use SentenceCaseTitles;
+
     protected static ?string $model = PostCategory::class;
 
     protected static ?string $slug = 'post-categories';

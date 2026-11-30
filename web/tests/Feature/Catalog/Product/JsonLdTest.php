@@ -85,6 +85,6 @@ class JsonLdTest extends ProductPageTestCase
         $this->assertStringEndsWith('#rental', $node['@id']);
         $this->assertCount(2, $node['offers']);
         $this->assertSame(['MON', 'DAY'], array_map(static fn (array $offer): string => $offer['priceSpecification']['unitCode'], $node['offers']));
-        $this->assertSame(['Trang chủ', 'Thuê xe nâng điện', 'Cho thuê Xe nâng điện ngồi lái 1,5 tấn'], array_column($this->nodes($graph, 'BreadcrumbList')[0]['itemListElement'], 'name'));
+        $this->assertSame(['Trang chủ', 'Thuê xe nâng điện', 'Cho thuê xe nâng điện ngồi lái 1,5 tấn'], array_column($this->nodes($graph, 'BreadcrumbList')[0]['itemListElement'], 'name'));
     }
 }

@@ -8,6 +8,7 @@ use App\Filament\Resources\Content\Posts\Pages\EditPost;
 use App\Filament\Resources\Content\Posts\Pages\ListPosts;
 use App\Filament\Support\Columns;
 use App\Filament\Support\Fields;
+use App\Filament\Support\SentenceCaseTitles;
 use App\Filament\Support\SeoFields;
 use App\Models\Post;
 use App\Models\PostCategory;
@@ -38,6 +39,8 @@ use UnitEnum;
 
 class PostResource extends Resource
 {
+    use SentenceCaseTitles;
+
     protected static ?string $model = Post::class;
 
     protected static ?string $slug = 'posts';

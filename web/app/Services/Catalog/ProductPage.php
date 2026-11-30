@@ -16,6 +16,7 @@ use App\Support\Media\ImageUrl;
 use App\Support\Seo\Schema;
 use App\Support\Seo\SeoData;
 use App\Support\Settings;
+use App\Support\Vn;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Cache;
 use Throwable;
@@ -70,7 +71,7 @@ class ProductPage
         $product->setRelation('approvedReviews', $reviews);
 
         $root = $product->rootCategory();
-        $heading = $rentalFirst ? 'Cho thuê '.$product->name : $product->name;
+        $heading = $rentalFirst ? 'Cho thuê '.Vn::inSentence($product->name) : $product->name;
         $breadcrumb = $this->breadcrumb($product, $root, $rentalFirst, $heading);
         $faqs = $this->faqs($product);
 

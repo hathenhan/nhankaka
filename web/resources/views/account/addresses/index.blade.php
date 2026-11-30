@@ -28,7 +28,7 @@
                             <x-ui.badge tone="brand" size="sm">Mặc định</x-ui.badge>
                         @endif
                     </div>
-                    <p class="mt-1 text-sm text-muted">{{ $address->phone }}</p>
+                    <p class="mt-1 text-sm text-muted">{{ \App\Support\Vn::formatPhone($address->phone) }}</p>
                     <p class="mt-2 flex-1 text-[15px] leading-relaxed text-ink-2">{{ collect([$address->address_line, $address->ward, Provinces::name($address->province_code)])->filter()->implode(', ') }}</p>
                     <div class="mt-3 flex flex-wrap items-center gap-x-4 border-t border-line pt-1">
                         <a href="{{ route('account.addresses.edit', $address) }}" class="inline-flex min-h-11 items-center text-sm font-semibold text-brand hover:underline">Sửa</a>

@@ -18,7 +18,7 @@ class RentalPageTest extends ProductPageTestCase
         $response->assertOk();
         $html = (string) $response->getContent();
         $this->assertSame(1, substr_count($html, '<h1'));
-        $response->assertSee('Cho thuê Xe nâng điện ngồi lái 1,5 tấn</h1>', false);
+        $response->assertSee('Cho thuê xe nâng điện ngồi lái 1,5 tấn</h1>', false);
         $response->assertSee('Thuê theo tháng, bảo trì trọn gói.');
         // Plan table: unit price, minimum duration, deposit, delivery fee or "Báo sau".
         $response->assertSee('Bảng giá thuê');
@@ -46,7 +46,7 @@ class RentalPageTest extends ProductPageTestCase
         $response->assertSee('href="/thue-xe-nang-dien"', false);
         // Self-canonical.
         $response->assertSee('<link rel="canonical" href="'.url('/thue-xe-nang-dien/xe-nang-dien-ngoi-lai-1-5-tan').'">', false);
-        $response->assertSee('<title>Cho thuê Xe nâng điện ngồi lái 1,5 tấn', false);
+        $response->assertSee('<title>Cho thuê xe nâng điện ngồi lái 1,5 tấn', false);
         $this->assertNotNull($product);
     }
 
@@ -116,7 +116,7 @@ class RentalPageTest extends ProductPageTestCase
         $response = $this->get('/may-lam-da/may-lam-da-chi-thue');
 
         $response->assertOk();
-        $response->assertSee('Cho thuê Máy làm đá chỉ cho thuê</h1>', false);
+        $response->assertSee('Cho thuê máy làm đá chỉ cho thuê</h1>', false);
         $response->assertSee('Đặt thuê ngay');
         $response->assertDontSee('name="buy_now" value="1">'."\n".'        <input type="hidden" name="mode" value="sale"', false);
         $response->assertDontSee('Muốn mua đứt thiết bị?');

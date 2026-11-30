@@ -24,6 +24,11 @@ return [
         // Bodies larger than this are never stored.
         'max_bytes' => 2 * 1024 * 1024,
 
+        // Variants (different query strings) of one path that may be stored per page-cache
+        // version. A made-up query string is a new cache key of a few hundred kilobytes;
+        // beyond this number a variant is served uncached instead of filling the store.
+        'max_variants_per_path' => (int) env('PAGE_CACHE_MAX_VARIANTS', 100),
+
         // Query parameters that never change the page (removed from the cache key).
         // Entries ending in "*" are prefixes.
         'ignored_query' => ['utm_*', 'gclid', 'fbclid', 'msclkid', 'zarsrc', 'ref', 'gbraid', 'wbraid', '_ga', '_gl'],

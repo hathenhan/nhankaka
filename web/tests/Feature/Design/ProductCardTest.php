@@ -129,6 +129,12 @@ class ProductCardTest extends TestCase
         $this->assertStringNotContainsString('<del', $html);
     }
 
+    public function test_a_demo_product_is_marked_as_a_sample(): void
+    {
+        $this->assertStringContainsString('Sản phẩm mẫu', $this->card($this->chair(['is_demo' => true])));
+        $this->assertStringNotContainsString('Sản phẩm mẫu', $this->card($this->chair(['is_demo' => false, 'slug' => 'ghe-that'])));
+    }
+
     public function test_a_product_without_image_uses_the_placeholder(): void
     {
         $html = $this->card($this->chair());

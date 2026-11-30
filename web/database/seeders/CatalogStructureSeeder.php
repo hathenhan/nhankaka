@@ -8,6 +8,7 @@ use App\Models\Category;
 use App\Models\FilterGroup;
 use App\Models\FilterOption;
 use App\Support\Vn;
+use Database\Seeders\Support\Snapshot;
 use Illuminate\Database\Seeder;
 
 /**
@@ -52,7 +53,7 @@ class CatalogStructureSeeder extends Seeder
                     'is_featured' => $data['is_featured'],
                     'is_active' => true,
                     'sort_order' => ($index + 1) * 10,
-                ]
+                ] + (isset($data['image']) ? ['image_path' => Snapshot::image($data['image'])] : [])
             );
 
             foreach ($structure['children'][$data['slug']] ?? [] as $childIndex => $child) {
@@ -82,7 +83,7 @@ class CatalogStructureSeeder extends Seeder
     {
         Brand::query()->updateOrCreate(['slug' => 'toshiko'], [
             'name' => 'Toshiko',
-            'description' => 'Thương hiệu thiết bị chăm sóc sức khoẻ và phục hồi chức năng của Việt Nam: ghế massage, máy chạy bộ, xe đạp tập, thiết bị hỗ trợ.',
+            'description' => 'Thương hiệu thiết bị chăm sóc sức khỏe và phục hồi chức năng của Việt Nam: ghế massage, máy chạy bộ, xe đạp tập, thiết bị hỗ trợ.',
             'is_active' => true,
             'sort_order' => 1,
         ]);

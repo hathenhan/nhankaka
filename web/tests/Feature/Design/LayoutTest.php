@@ -65,7 +65,7 @@ class LayoutTest extends TestCase
         $this->assertStringContainsString('href="tel:0916150000"', $html);
         $this->assertStringContainsString('id="mega-menu"', $html);
         $this->assertStringContainsString('aria-controls="mega-menu"', $html);
-        $this->assertStringContainsString('Chăm sóc sức khoẻ', $html);
+        $this->assertStringContainsString('Chăm sóc sức khỏe', $html);
         $this->assertStringContainsString('Thiết bị công nghiệp', $html);
         $this->assertStringContainsString('Dịch vụ cho thuê', $html);
         $this->assertStringContainsString('href="/ghe-massage/ghe-massage-cao-cap"', $html);

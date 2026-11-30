@@ -50,16 +50,19 @@
         <div class="min-w-0">
             <dl class="divide-y divide-line rounded-md border border-line">
                 @foreach ($rows as [$label, $value, $copy])
-                    <div class="flex items-center justify-between gap-3 px-4 py-3">
-                        <div class="min-w-0">
+                    @php($copyable = $copy !== null && $copy !== '')
+                    {{-- A value people copy or type (account number, amount, transfer content) never breaks
+                         in the middle: on a narrow screen the copy button moves below it instead. --}}
+                    <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-3">
+                        <div @class(['min-w-0' => ! $copyable])>
                             <dt class="text-[13px] text-muted">{{ $label }}</dt>
-                            <dd class="break-words text-[15px] font-semibold text-ink">{{ $value }}</dd>
+                            <dd @class(['text-[15px] font-semibold text-ink', 'whitespace-nowrap' => $copyable, 'break-words' => ! $copyable])>{{ $value }}</dd>
                         </div>
-                        @if ($copy !== null && $copy !== '')
+                        @if ($copyable)
                             <button
                                 type="button"
                                 x-on:click="copy(@js($copy), @js($label))"
-                                class="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-sm px-3 text-sm font-semibold text-brand hover:bg-lav"
+                                class="ml-auto inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-sm px-3 text-sm font-semibold text-brand hover:bg-lav"
                                 aria-label="Sao chép {{ mb_strtolower($label) }}"
                             >
                                 <x-heroicon-o-clipboard-document class="size-5" />

@@ -179,12 +179,14 @@ class ToshikoCatalogSeeder extends Seeder
 
         $urls = [];
 
-        foreach ((array) ($row['images'] ?? []) as $image) {
-            $urls[$image['url']] = $image['alt'] ?: null;
+        // The live site's thumbnail is a clean product cut-out, while the first gallery image is
+        // usually a banner with large text: the thumbnail is the primary image (cards, tiles, feeds).
+        if (! empty($row['thumbnail'])) {
+            $urls[$row['thumbnail']] = $row['name'];
         }
 
-        if ($urls === [] && ! empty($row['thumbnail'])) {
-            $urls[$row['thumbnail']] = $row['name'];
+        foreach ((array) ($row['images'] ?? []) as $image) {
+            $urls[$image['url']] ??= $image['alt'] ?: null;
         }
 
         $position = 0;

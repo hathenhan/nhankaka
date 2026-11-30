@@ -23,7 +23,7 @@ class RobotsTxt
      * @var list<string>
      */
     public const DISALLOWED = [
-        '/backend/', '/livewire/', '/gio-hang', '/thanh-toan', '/don-hang', '/tra-cuu-don-hang', '/tai-khoan',
+        '/backend/', '/livewire', '/gio-hang', '/thanh-toan', '/don-hang', '/tra-cuu-don-hang', '/tai-khoan',
         '/payment/', '/webhooks/', '/search', '/so-sanh', '/feed/', '/api/',
     ];
 

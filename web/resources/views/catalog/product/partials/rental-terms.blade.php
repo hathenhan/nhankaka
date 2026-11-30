@@ -7,7 +7,7 @@
 @endphp
 
 <section id="dieu-kien-thue" class="mt-12 scroll-mt-20" aria-labelledby="bang-gia-thue-title">
-    <h2 id="bang-gia-thue-title" class="text-2xl sm:text-[2rem]">Bảng giá thuê {{ $product->name }}</h2>
+    <h2 id="bang-gia-thue-title" class="text-2xl sm:text-[2rem]">Bảng giá thuê {{ \App\Support\Vn::inSentence($product->name) }}</h2>
 
     <div class="mt-5 overflow-x-auto rounded-lg border border-line bg-white">
         <table class="w-full min-w-[640px] text-left text-[15px]">

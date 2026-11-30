@@ -100,10 +100,16 @@ class CartController extends Controller
         try {
             $coupon = $cart->applyCoupon((string) $request->validated('code'));
         } catch (CartException $e) {
-            return $this->failure($request, $e);
+            return $this->returnsToCheckout($request)
+                ? $this->backToCheckout($request, error: $e->getMessage())
+                : $this->failure($request, $e);
         }
 
         $message = "Đã áp dụng mã giảm giá {$coupon->code}.";
+
+        if ($this->returnsToCheckout($request)) {
+            return $this->backToCheckout($request, status: $message);
+        }
 
         return $request->expectsJson()
             ? $this->json($cart, $message, page: true)
@@ -116,9 +122,40 @@ class CartController extends Controller
 
         $message = 'Đã gỡ mã giảm giá.';
 
+        if ($this->returnsToCheckout($request)) {
+            return $this->backToCheckout($request, status: $message);
+        }
+
         return $request->expectsJson()
             ? $this->json($cart, $message, page: true)
             : redirect()->route('cart.show')->with('cart_status', $message);
+    }
+
+    /**
+     * The coupon box of the checkout page posts here with `return_to=checkout` (plain form posts only).
+     */
+    private function returnsToCheckout(Request $request): bool
+    {
+        return ! $request->expectsJson() && $request->input('return_to') === 'checkout';
+    }
+
+    /**
+     * Back to /thanh-toan with what the visitor had already typed there. One-time and technical
+     * fields are not flashed; a refused code is, so it can be corrected.
+     */
+    private function backToCheckout(Request $request, ?string $status = null, ?string $error = null): RedirectResponse
+    {
+        $skip = ['_token', '_method', 'checkout_token', 'return_to', 'website'];
+
+        if ($error === null) {
+            $skip[] = 'code';
+        }
+
+        $redirect = redirect()->route('checkout.show')->withInput($request->except($skip));
+
+        return $error === null
+            ? $redirect->with('cart_status', $status)
+            : $redirect->withErrors(['code' => $error]);
     }
 
     /**

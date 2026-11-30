@@ -5,6 +5,7 @@ namespace App\Filament\Resources\ProductQuestions;
 use App\Filament\Resources\ProductQuestions\Pages\ManageProductQuestions;
 use App\Filament\Resources\ProductQuestions\Schemas\ProductQuestionForm;
 use App\Filament\Resources\ProductQuestions\Tables\ProductQuestionsTable;
+use App\Filament\Support\SentenceCaseTitles;
 use App\Models\ProductQuestion;
 use App\Providers\Filament\AdminPanelProvider;
 use BackedEnum;
@@ -17,6 +18,8 @@ use UnitEnum;
 
 class ProductQuestionResource extends Resource
 {
+    use SentenceCaseTitles;
+
     protected static ?string $model = ProductQuestion::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedQuestionMarkCircle;

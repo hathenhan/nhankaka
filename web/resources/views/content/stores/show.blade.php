@@ -26,7 +26,7 @@
                 @if (filled($store->phone))
                     <div class="flex gap-3">
                         <x-heroicon-o-phone class="mt-0.5 size-6 shrink-0 text-brand" />
-                        <div><dt class="text-sm text-muted">Điện thoại</dt><dd><a href="tel:{{ $tel }}" class="font-display text-lg font-bold text-ink hover:text-brand">{{ $store->phone }}</a></dd></div>
+                        <div><dt class="text-sm text-muted">Điện thoại</dt><dd><a href="tel:{{ $tel }}" class="font-display text-lg font-bold text-ink hover:text-brand">{{ \App\Support\Vn::formatPhone($store->phone) }}</a></dd></div>
                     </div>
                 @endif
                 @if (filled($store->opening_hours))

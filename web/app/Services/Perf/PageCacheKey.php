@@ -31,6 +31,20 @@ final class PageCacheKey
     }
 
     /**
+     * Key of the counter of stored query-string variants of the request's path
+     * (page-cache version + scheme + host + path, without the query).
+     */
+    public static function variantCounter(Request $request, ?int $version = null): string
+    {
+        $version ??= PageCacheVersion::current();
+
+        $target = $request->getScheme().'://'.strtolower($request->getHost()).':'.$request->getPort()
+            .'/'.ltrim($request->path(), '/');
+
+        return self::PREFIX.'variants:'.$version.':'.hash('xxh128', $target);
+    }
+
+    /**
      * Sorted query string without the tracking parameters of config
      * `perf.page_cache.ignored_query`. `b=2&utm_source=x&a=1` → `a=1&b=2`.
      */

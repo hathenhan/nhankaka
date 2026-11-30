@@ -4,6 +4,7 @@ namespace App\Filament\Resources\System\Users;
 
 use App\Enums\UserRole;
 use App\Filament\Resources\System\Users\Pages\ManageUsers;
+use App\Filament\Support\SentenceCaseTitles;
 use App\Models\User;
 use App\Providers\Filament\AdminPanelProvider;
 use BackedEnum;
@@ -33,6 +34,8 @@ use UnitEnum;
  */
 class UserResource extends Resource
 {
+    use SentenceCaseTitles;
+
     protected static ?string $model = User::class;
 
     protected static ?string $slug = 'users';

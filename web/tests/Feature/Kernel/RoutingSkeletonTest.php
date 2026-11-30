@@ -92,10 +92,11 @@ class RoutingSkeletonTest extends TestCase
             $this->assertNotContains('page-cache', $middleware($name), $name);
         }
 
-        $this->assertContains('throttle:60,1', $middleware('catalog.suggest'));
+        // Each numeric throttle names its own bucket (third argument).
+        $this->assertContains('throttle:60,1,search-suggest', $middleware('catalog.suggest'));
         $this->assertContains('throttle:forms', $middleware('reviews.store'));
         $this->assertContains('throttle:forms', $middleware('questions.store'));
-        $this->assertContains('throttle:30,1', $middleware('products.view'));
+        $this->assertContains('throttle:30,1,product-view', $middleware('products.view'));
     }
 
     public function test_the_catch_alls_are_constrained_fallback_routes(): void
@@ -194,7 +195,7 @@ class RoutingSkeletonTest extends TestCase
         $this->assertContains('webhooks/*', $paths);
     }
 
-    public function test_forwarded_headers_of_the_proxy_are_trusted(): void
+    public function test_forwarded_headers_are_ignored_unless_the_sender_is_a_configured_proxy(): void
     {
         Route::middleware('web')->get('/_proxy', fn (Request $request) => response()->json([
             'secure' => $request->isSecure(),
@@ -204,11 +205,32 @@ class RoutingSkeletonTest extends TestCase
 
         $this->assertContains(TrustProxies::class, $this->app->make(Kernel::class)->getGlobalMiddleware());
 
-        $this->get('/_proxy', [
+        $forwarded = [
             'X-Forwarded-For' => '203.0.113.9',
             'X-Forwarded-Proto' => 'https',
             'X-Forwarded-Host' => 'toshiko.example',
-        ])->assertExactJson(['secure' => true, 'ip' => '203.0.113.9', 'host' => 'toshiko.example']);
+        ];
+
+        // Default: nobody is trusted, so a visitor cannot pick an IP (rate limits key on it) or a host.
+        $this->assertNull(config('trustedproxy.proxies'));
+        $this->get('/_proxy', $forwarded)->assertExactJson(['secure' => false, 'ip' => '127.0.0.1', 'host' => 'localhost']);
+
+        // Another machine than the configured proxy is still not believed.
+        config(['trustedproxy.proxies' => ['10.0.0.5']]);
+        $this->get('/_proxy', $forwarded)->assertExactJson(['secure' => false, 'ip' => '127.0.0.1', 'host' => 'localhost']);
+
+        // The configured proxy (here: the test client's own address) is.
+        config(['trustedproxy.proxies' => ['127.0.0.1']]);
+        $this->get('/_proxy', $forwarded)->assertExactJson(['secure' => true, 'ip' => '203.0.113.9', 'host' => 'toshiko.example']);
+    }
+
+    public function test_a_spoofed_forwarded_address_does_not_reset_a_rate_limit(): void
+    {
+        Route::middleware(['web', 'throttle:2,1,_spoof'])->get('/_limited', fn () => 'ok');
+
+        $this->get('/_limited', ['X-Forwarded-For' => '198.51.100.1'])->assertOk();
+        $this->get('/_limited', ['X-Forwarded-For' => '198.51.100.2'])->assertOk();
+        $this->get('/_limited', ['X-Forwarded-For' => '198.51.100.3'])->assertStatus(429);
     }
 
     public function test_errors_are_json_for_requests_that_expect_json(): void

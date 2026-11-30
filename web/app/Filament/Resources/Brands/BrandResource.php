@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Brands;
 use App\Filament\Resources\Brands\Pages\ManageBrands;
 use App\Filament\Resources\Brands\Schemas\BrandForm;
 use App\Filament\Resources\Brands\Tables\BrandsTable;
+use App\Filament\Support\SentenceCaseTitles;
 use App\Models\Brand;
 use App\Providers\Filament\AdminPanelProvider;
 use BackedEnum;
@@ -16,6 +17,8 @@ use UnitEnum;
 
 class BrandResource extends Resource
 {
+    use SentenceCaseTitles;
+
     protected static ?string $model = Brand::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBuildingStorefront;

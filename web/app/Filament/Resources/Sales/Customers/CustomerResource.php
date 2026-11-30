@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Sales\Customers;
 use App\Filament\Resources\Sales\Customers\Pages\ListCustomers;
 use App\Filament\Resources\Sales\Customers\Pages\ViewCustomer;
 use App\Filament\Resources\Sales\Customers\RelationManagers\OrdersRelationManager;
+use App\Filament\Support\SentenceCaseTitles;
 use App\Models\Customer;
 use App\Providers\Filament\AdminPanelProvider;
 use App\Support\Money;
@@ -28,6 +29,8 @@ use UnitEnum;
  */
 class CustomerResource extends Resource
 {
+    use SentenceCaseTitles;
+
     protected static ?string $model = Customer::class;
 
     protected static ?string $slug = 'customers';

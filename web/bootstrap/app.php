@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Controllers\Account\Middleware\EnsureCustomerIsActive;
 use App\Http\Middleware\ApplyRedirects;
 use App\Http\Middleware\CaptureAttribution;
+use App\Http\Middleware\NormalizeUrl;
 use App\Http\Middleware\PageCache;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
@@ -16,9 +18,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // The app runs behind a reverse proxy / CDN that terminates TLS.
+        // Which proxies are believed is configuration (config/trustedproxy.php, TRUSTED_PROXIES):
+        // none by default, or any visitor could choose their own IP and host with a header.
         $middleware->trustProxies(
-            at: '*',
             headers: Request::HEADER_X_FORWARDED_FOR
                 | Request::HEADER_X_FORWARDED_HOST
                 | Request::HEADER_X_FORWARDED_PORT
@@ -34,9 +36,16 @@ return Application::configure(basePath: dirname(__DIR__))
             'webhooks/*',
         ]);
 
+        // Trailing slash and upper-case URLs → one canonical path (301). Global: an upper-case
+        // path matches no route, so the web group never sees it.
+        $middleware->append(NormalizeUrl::class);
+
         $middleware->web(
-            // After the session has started.
+            // After the session has started. A customer session that was deactivated or whose
+            // password changed elsewhere is logged out on every page, not only under /tai-khoan:
+            // checkout shows the address book and the order page trusts the logged-in owner.
             append: [
+                EnsureCustomerIsActive::class,
                 CaptureAttribution::class,
             ],
             // Before cookies and the session: a redirect needs neither.

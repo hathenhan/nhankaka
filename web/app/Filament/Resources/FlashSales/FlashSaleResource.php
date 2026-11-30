@@ -8,6 +8,7 @@ use App\Filament\Resources\FlashSales\Pages\ListFlashSales;
 use App\Filament\Resources\FlashSales\RelationManagers\ItemsRelationManager;
 use App\Filament\Resources\FlashSales\Schemas\FlashSaleForm;
 use App\Filament\Resources\FlashSales\Tables\FlashSalesTable;
+use App\Filament\Support\SentenceCaseTitles;
 use App\Models\FlashSale;
 use App\Providers\Filament\AdminPanelProvider;
 use BackedEnum;
@@ -19,6 +20,8 @@ use UnitEnum;
 
 class FlashSaleResource extends Resource
 {
+    use SentenceCaseTitles;
+
     protected static ?string $model = FlashSale::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBolt;

@@ -2,10 +2,12 @@
 
 namespace App\Services\Seo;
 
+use App\Models\Category;
 use App\Models\Page;
 use App\Models\Post;
 use App\Models\PostCategory;
 use App\Models\Store;
+use App\Services\Catalog\ProductListing;
 use App\Support\Cache\PageCacheVersion;
 use App\Support\Media\ImageUrl;
 use App\Support\Routing\SlugResolver;
@@ -97,7 +99,7 @@ class SitemapBuilder
     {
         $files = ['pages'];
 
-        if ($this->categoryRows()->exists()) {
+        if ($this->categoryEntries() !== []) {
             $files[] = 'categories';
         }
 
@@ -203,13 +205,22 @@ class SitemapBuilder
     {
         $entries = [];
         $rental = [];
+        $rows = $this->categoryRows()->get();
+        $models = Category::query()->whereKey($rows->pluck('id')->all())->get()->keyBy('id');
+        $listing = app(ProductListing::class);
 
-        foreach ($this->categoryRows()->get() as $row) {
+        foreach ($rows as $row) {
             $lastmod = $this->date($row->updated_at);
+            $category = $models->get($row->id);
+
+            // An empty listing is served noindex: it must not be in the sitemap either.
+            if ($category === null || ! $listing->forCategory($category)->exists()) {
+                continue;
+            }
 
             $entries[] = ['path' => $row->parent_slug === null ? '/'.$row->slug : '/'.$row->parent_slug.'/'.$row->slug, 'lastmod' => $lastmod];
 
-            if ($row->parent_slug === null && filled($row->rental_slug)) {
+            if ($row->parent_slug === null && filled($row->rental_slug) && $listing->forCategory($category, ProductListing::MODE_RENTAL)->exists()) {
                 $rental[] = ['path' => '/'.$row->rental_slug, 'lastmod' => $lastmod];
             }
         }
@@ -302,7 +313,7 @@ class SitemapBuilder
 
     /**
      * Active categories under an active root: roots first (their rental landing
-     * follows), then children. Columns: slug, rental_slug, parent_slug, updated_at.
+     * follows), then children. Columns: id, slug, rental_slug, parent_slug, updated_at.
      */
     private function categoryRows(): Builder
     {
@@ -315,7 +326,7 @@ class SitemapBuilder
             ->orderByRaw('case when c.parent_id is null then 0 else 1 end')
             ->orderBy('c.sort_order')
             ->orderBy('c.id')
-            ->select(['c.slug', 'c.rental_slug', 'c.updated_at', 'r.slug as parent_slug']);
+            ->select(['c.id', 'c.slug', 'c.rental_slug', 'c.updated_at', 'r.slug as parent_slug']);
     }
 
     /**

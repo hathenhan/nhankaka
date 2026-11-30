@@ -19,7 +19,9 @@ use Throwable;
  * query string: `payment=success|failed|cancelled|pending`. The target is always
  * built here from our own order; nothing in the request can redirect elsewhere.
  * A request that cannot be authenticated changes nothing and ends on the order
- * lookup page with `payment=invalid`.
+ * lookup page with `payment=invalid`. An authentic return of a payment started more
+ * than a day ago (a URL replayed from a history or a log) is settled like any other
+ * but ends on the lookup page too: it no longer opens the order.
  */
 class GatewayReturnController extends Controller
 {
@@ -31,6 +33,11 @@ class GatewayReturnController extends Controller
     public const FLASH_KEY = 'payment_result';
 
     public const LOOKUP_PATH = '/tra-cuu-don-hang';
+
+    /**
+     * How long after a payment was started its return URL still opens the order page.
+     */
+    public const ACCESS_WINDOW_HOURS = 24;
 
     public function __invoke(Request $request, string $gateway, PaymentManager $payments, OrderAccess $access): RedirectResponse
     {
@@ -59,7 +66,17 @@ class GatewayReturnController extends Controller
             default => 'pending',
         };
 
-        // Only the payer's browser gets here with an authentic return.
+        // A signed return URL stays valid for ever and ends up in browser histories and access
+        // logs. It opens the order only while the payment is recent; replayed later it still
+        // reports the outcome, but through the lookup page (order code + phone number).
+        $created = $result->payment->created_at;
+
+        if ($created === null || $created->lt(now()->subHours(self::ACCESS_WINDOW_HOURS))) {
+            return redirect(self::LOOKUP_PATH.'?'.self::FLAG.'='.$flag)
+                ->with(self::FLASH_KEY, ['status' => $flag, 'message' => $result->message]);
+        }
+
+        // Only the payer's browser gets here with an authentic, recent return.
         $access->remember($request, $order);
 
         return redirect($order->signedUrl().'&'.self::FLAG.'='.$flag)

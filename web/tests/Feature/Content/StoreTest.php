@@ -64,7 +64,9 @@ class StoreTest extends TestCase
             ->assertSee('Toshiko Quận 7')
             ->assertDontSee('Toshiko Hải Phòng')
             ->assertSee('Ghế nổi bật trưng bày')
-            ->assertSee('Xem bản đồ');
+            ->assertSee('Xem bản đồ')
+            ->assertSee('0981 580 000')
+            ->assertSee('href="tel:0981580000"', false);
         $this->assertStringNotContainsString(' src="https://www.google.com/maps', $html);
         $this->assertStringContainsString('x-data="mapFacade(', $html);
 

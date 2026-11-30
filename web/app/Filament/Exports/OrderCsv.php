@@ -3,6 +3,7 @@
 namespace App\Filament\Exports;
 
 use App\Models\Order;
+use App\Services\Payment\PaymentManager;
 use Illuminate\Database\Eloquent\Builder;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -29,9 +30,9 @@ final class OrderCsv
                     $order->placed_at?->format('d/m/Y H:i'),
                     $order->status->label(),
                     $order->payment_status->label(),
-                    $order->payment_method,
+                    app(PaymentManager::class)->label((string) $order->payment_method),
                     $order->customer_name,
-                    $order->customer_phone,
+                    CsvExport::phone($order->customer_phone),
                     $order->customer_email,
                     $order->province_name,
                     $order->address_line,

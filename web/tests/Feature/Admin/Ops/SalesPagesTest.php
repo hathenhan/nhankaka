@@ -184,6 +184,9 @@ class SalesPagesTest extends TestCase
         $payment = $order->payments()->first();
         $this->assertSame('cash', $payment->gateway);
         $this->assertSame('succeeded', $payment->status->value);
+        $notes = $order->statusHistories()->pluck('note')->filter()->implode(' | ');
+        $this->assertStringContainsString('qua Tiền mặt', $notes, 'the timeline names the method in Vietnamese');
+        $this->assertStringNotContainsString('qua cash', $notes);
 
         Livewire::test(ViewOrder::class, ['record' => $order->getKey()])
             ->callAction('recordPayment', ['amount' => $total - 1000, 'method' => 'bank_transfer', 'note' => null]);

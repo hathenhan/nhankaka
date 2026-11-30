@@ -149,11 +149,32 @@ class SlugResolver
     }
 
     /**
-     * Reserved first segments: the built-in list plus config('site.reserved_slugs').
+     * First segments that are reserved whatever follows the prefix: Livewire 4 serves its endpoints
+     * under `/livewire-{hash}` and a private Vite build lives in `/build-{name}` (VITE_BUILD_DIRECTORY).
+     *
+     * @var list<string>
+     */
+    public const RESERVED_PREFIXES = ['livewire-', 'build-'];
+
+    /**
+     * Reserved first segments: the built-in list plus config('site.reserved_slugs'), and anything
+     * that starts with one of RESERVED_PREFIXES.
      */
     public function isReserved(string $slug): bool
     {
-        return in_array($this->normalize($slug), $this->reservedSlugs(), true);
+        $slug = $this->normalize($slug);
+
+        if (in_array($slug, $this->reservedSlugs(), true)) {
+            return true;
+        }
+
+        foreach (self::RESERVED_PREFIXES as $prefix) {
+            if (str_starts_with($slug, $prefix)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

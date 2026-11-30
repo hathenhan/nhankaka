@@ -7,6 +7,7 @@ use App\Filament\Resources\Sales\Orders\Pages\PrintOrder;
 use App\Filament\Resources\Sales\Orders\Pages\ViewOrder;
 use App\Filament\Resources\Sales\Orders\Schemas\OrderInfolist;
 use App\Filament\Resources\Sales\Orders\Tables\OrdersTable;
+use App\Filament\Support\SentenceCaseTitles;
 use App\Models\Order;
 use App\Providers\Filament\AdminPanelProvider;
 use BackedEnum;
@@ -22,6 +23,8 @@ use UnitEnum;
  */
 class OrderResource extends Resource
 {
+    use SentenceCaseTitles;
+
     protected static ?string $model = Order::class;
 
     protected static ?string $slug = 'orders';

@@ -199,15 +199,57 @@ export default function (Alpine, Shop) {
             this.$watch('option', () => this.syncMethods());
 
             // A page restored from the back/forward cache must be usable again.
+            const placeUrl = this.$el.getAttribute('action');
+
             window.addEventListener('pageshow', (event) => {
                 if (event.persisted) {
                     this.submitting = false;
+                    // Undo what sendCoupon() changed before the page was left.
+                    this.$el.setAttribute('action', placeUrl);
+                    this.$el.querySelectorAll('[data-coupon-field]').forEach((field) => field.remove());
                 }
             });
+
+            // The coupon box (form #checkout-coupon) is sent through this form, so the typed fields survive.
+            const couponForm = document.getElementById('checkout-coupon');
+
+            if (couponForm) {
+                couponForm.addEventListener('submit', (event) => {
+                    event.preventDefault();
+                    this.sendCoupon(couponForm);
+                });
+            }
 
             if (config.tracking && !this.$el.querySelector('[aria-invalid="true"]')) {
                 Shop.track('begin_checkout', { ecommerce: config.tracking });
             }
+        },
+
+        /** Post the checkout form to the coupon endpoint; the server sends the visitor back with the input. */
+        sendCoupon(couponForm) {
+            if (this.submitting) {
+                return;
+            }
+
+            const form = this.$el;
+
+            new FormData(couponForm).forEach((value, name) => {
+                if (name === '_token' || typeof value !== 'string') {
+                    return;
+                }
+
+                const field = document.createElement('input');
+
+                field.type = 'hidden';
+                field.dataset.couponField = '';
+                field.name = name;
+                field.value = value;
+                form.appendChild(field);
+            });
+
+            this.submitting = true;
+            form.action = couponForm.action;
+            HTMLFormElement.prototype.submit.call(form);
         },
 
         money(amount) {

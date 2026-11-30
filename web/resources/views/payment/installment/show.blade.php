@@ -76,7 +76,7 @@
         <x-ui.breadcrumb :items="$breadcrumb" />
 
         <header class="mt-2 max-w-3xl">
-            <h1 class="text-[1.75rem] leading-tight sm:text-4xl">Mua trả góp {{ $product->name }}</h1>
+            <h1 class="text-[1.75rem] leading-tight sm:text-4xl">Mua trả góp {{ \App\Support\Vn::inSentence($product->name) }}</h1>
             <p class="mt-3 text-base text-ink-2">
                 Chọn hình thức, kỳ hạn và mức trả trước để xem số tiền góp mỗi tháng. Sau khi bạn gửi đăng ký,
                 nhân viên Toshiko sẽ gọi lại để hoàn tất hồ sơ, bạn chưa cần thanh toán gì trên website.

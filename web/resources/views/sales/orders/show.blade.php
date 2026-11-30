@@ -50,6 +50,23 @@
 @endphp
 
 <x-layouts.minimal :seo="$seo" back-url="/" back-label="Tiếp tục mua sắm">
+    {{-- The guest link carries the order's access token (?t=…). From now on this browser opens the order from
+         its session, so the token leaves the address bar before any analytics script reads the page URL
+         (it would hand third parties a working link to the customer's name, phone and address). --}}
+    @push('head')
+        <script @if (Storefront::nonce()) nonce="{{ Storefront::nonce() }}" @endif>
+            (function () {
+                try {
+                    var url = new URL(window.location.href);
+                    if (navigator.cookieEnabled && url.searchParams.has('t')) {
+                        url.searchParams.delete('t');
+                        window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+                    }
+                } catch (e) {}
+            })();
+        </script>
+    @endpush
+
     <div class="site-container py-6 sm:py-10" @if ($purchase) data-purchase="{{ json_encode($purchase, JSON_UNESCAPED_UNICODE) }}" @endif>
         <div class="mx-auto max-w-5xl">
             @if ($banner)
@@ -75,7 +92,7 @@
                     <h1 class="mt-4 font-display text-[1.75rem] font-bold leading-tight text-ink sm:text-4xl">Cảm ơn bạn đã đặt hàng!</h1>
                     <p class="mx-auto mt-2 max-w-2xl text-[15px] leading-relaxed text-ink-2">
                         Toshiko đã nhận đơn hàng <strong class="font-semibold text-ink">{{ $order->code }}</strong>.
-                        Nhân viên sẽ gọi số <strong class="font-semibold text-ink">{{ $order->customer_phone }}</strong> để xác nhận trong thời gian sớm nhất.
+                        Nhân viên sẽ gọi số <strong class="font-semibold text-ink">{{ \App\Support\Vn::formatPhone($order->customer_phone) }}</strong> để xác nhận trong thời gian sớm nhất.
                         @if ($order->customer_email)
                             Thông tin đơn hàng cũng được gửi tới {{ $order->customer_email }}.
                         @endif
@@ -188,7 +205,7 @@
                     <section class="{{ $card }}" aria-labelledby="order-delivery">
                         <h2 id="order-delivery" class="font-display text-xl font-bold text-ink">Thông tin nhận hàng</h2>
                         <dl class="mt-3 space-y-2 text-[15px] text-ink-2">
-                            <div><dt class="text-[13px] text-muted">Người nhận</dt><dd class="font-semibold text-ink">{{ $order->customer_name }} · {{ $order->customer_phone }}</dd></div>
+                            <div><dt class="text-[13px] text-muted">Người nhận</dt><dd class="font-semibold text-ink">{{ $order->customer_name }} · {{ \App\Support\Vn::formatPhone($order->customer_phone) }}</dd></div>
                             @if ($order->customer_email)
                                 <div><dt class="text-[13px] text-muted">Email</dt><dd class="break-words">{{ $order->customer_email }}</dd></div>
                             @endif

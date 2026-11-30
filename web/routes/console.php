@@ -20,6 +20,9 @@ Schedule::command('rentals:remind-expiring')->dailyAt('08:07')->withoutOverlappi
 // Perf module: drop failed queue jobs older than a week (index failed_jobs.failed_at).
 Schedule::command('queue:prune-failed', ['--hours' => 168])->dailyAt('03:17')->withoutOverlapping();
 
+// Perf module: the database cache store never deletes expired rows itself (cached pages, counters, locks).
+Schedule::command('cache:prune-expired')->everyFifteenMinutes()->withoutOverlapping();
+
 // Account module: remove expired password-reset tokens (admin and customer brokers).
 Schedule::command('auth:clear-resets')->dailyAt('03:37')->withoutOverlapping();
 Schedule::command('auth:clear-resets', ['customers'])->dailyAt('03:41')->withoutOverlapping();

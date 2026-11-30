@@ -15,8 +15,8 @@ class AdminUserSeeder extends Seeder
 {
     public function run(): void
     {
-        $email = trim((string) env('ADMIN_EMAIL', '')) ?: 'admin@toshiko.local';
-        $configured = (string) env('ADMIN_PASSWORD', '');
+        $email = trim((string) config('site.seed.admin_email', '')) ?: 'admin@toshiko.local';
+        $configured = (string) config('site.seed.admin_password', '');
 
         $user = User::query()->firstWhere('email', $email);
 

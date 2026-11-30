@@ -84,7 +84,7 @@ class InstallmentPageTest extends PaymentTestCase
         $response->assertOk()
             ->assertViewIs('payment.installment.show')
             ->assertSee('<meta name="robots" content="noindex, follow">', false)
-            ->assertSeeText('Mua trả góp Ghế massage Toshiko T90')
+            ->assertSeeText('Mua trả góp ghế massage Toshiko T90')
             ->assertSeeText('Thẻ tín dụng VPBank')
             ->assertSeeText('HD SAISON')
             ->assertSeeText('Bảng tính trả góp')

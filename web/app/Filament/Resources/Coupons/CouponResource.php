@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Coupons;
 use App\Filament\Resources\Coupons\Pages\ManageCoupons;
 use App\Filament\Resources\Coupons\Schemas\CouponForm;
 use App\Filament\Resources\Coupons\Tables\CouponsTable;
+use App\Filament\Support\SentenceCaseTitles;
 use App\Models\Coupon;
 use App\Providers\Filament\AdminPanelProvider;
 use BackedEnum;
@@ -16,6 +17,8 @@ use UnitEnum;
 
 class CouponResource extends Resource
 {
+    use SentenceCaseTitles;
+
     protected static ?string $model = Coupon::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTicket;

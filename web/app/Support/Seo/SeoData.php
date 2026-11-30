@@ -19,7 +19,8 @@ use Illuminate\Contracts\Support\Arrayable;
  *         ->schema(Schema::breadcrumb($crumbs), Schema::product($product, $quote));
  *
  * Every getter returns a final value: absolute URLs, the title with its suffix,
- * a description of at most ~160 characters.
+ * a title of at most {@see self::TITLE_LIMIT} characters and a description of at most
+ * {@see self::DESCRIPTION_LIMIT} characters.
  *
  * @implements Arrayable<string, mixed>
  */
@@ -29,7 +30,13 @@ final class SeoData implements Arrayable
 
     public const ROBOTS_NOINDEX = 'noindex, follow';
 
-    public const DESCRIPTION_LIMIT = 160;
+    /** Share image used when neither the page nor setting `site.og_image_path` gives one (1200×630 JPEG). */
+    public const DEFAULT_IMAGE = '/images/og-default.jpg';
+
+    /** Longest title that search results show without cutting it (characters). */
+    public const TITLE_LIMIT = 60;
+
+    public const DESCRIPTION_LIMIT = 155;
 
     /**
      * Query parameters that never belong in a canonical URL (exact names).
@@ -200,10 +207,40 @@ final class SeoData implements Arrayable
         }
 
         if ($this->rawTitle || $suffix === '' || str_ends_with(mb_strtolower($this->title), mb_strtolower($suffix))) {
-            return $this->title;
+            return self::fitTitle($this->title);
         }
 
-        return $this->title.' | '.$suffix;
+        $full = $this->title.' | '.$suffix;
+
+        // The suffix is dropped rather than letting search results cut the page's own words.
+        return mb_strlen($full) <= self::TITLE_LIMIT ? $full : self::fitTitle($this->title);
+    }
+
+    /**
+     * A title of at most TITLE_LIMIT characters: trailing " | …" / " - …" parts are dropped first,
+     * then the text is cut at a word boundary (no ellipsis).
+     */
+    public static function fitTitle(string $title): string
+    {
+        if (mb_strlen($title) <= self::TITLE_LIMIT) {
+            return $title;
+        }
+
+        $min = intdiv(self::TITLE_LIMIT, 2);
+
+        foreach ([' | ', ' – ', ' — ', ' - '] as $separator) {
+            $at = mb_strrpos(mb_substr($title, 0, self::TITLE_LIMIT + 1), $separator);
+
+            if ($at !== false && $at >= $min) {
+                return rtrim(mb_substr($title, 0, $at), " \t,.;:!?|–—-");
+            }
+        }
+
+        $cut = mb_substr($title, 0, self::TITLE_LIMIT + 1);
+        $lastSpace = mb_strrpos($cut, ' ');
+        $cut = $lastSpace !== false && $lastSpace >= $min ? mb_substr($cut, 0, $lastSpace) : mb_substr($cut, 0, self::TITLE_LIMIT);
+
+        return rtrim($cut, " \t,.;:!?|–—-");
     }
 
     /**
@@ -225,13 +262,14 @@ final class SeoData implements Arrayable
     }
 
     /**
-     * Absolute URL of the social image; falls back to setting `site.og_image_path`. Null when neither exists.
+     * Absolute URL of the social image; falls back to setting `site.og_image_path`, then to the
+     * bundled {@see self::DEFAULT_IMAGE} (1200×630), so every page has a share image.
      */
     public function getImage(): ?string
     {
-        $image = $this->image ?? self::clean(self::setting('site.og_image_path'));
+        $image = $this->image ?? self::clean(self::setting('site.og_image_path')) ?? self::DEFAULT_IMAGE;
 
-        return $image === null ? null : Schema::url(ImageUrl::for($image, 1320));
+        return Schema::url(ImageUrl::for($image, 1320));
     }
 
     public function getType(): string

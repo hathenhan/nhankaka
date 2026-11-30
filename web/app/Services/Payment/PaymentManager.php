@@ -51,6 +51,17 @@ use Throwable;
 #[Singleton]
 class PaymentManager
 {
+    /**
+     * Ways staff book money that did not come through a gateway (admin "Ghi nhận thanh toán").
+     * They are not gateways, but their code is stored in `payments.gateway` and shown to people.
+     *
+     * @var array<string, string>
+     */
+    public const OFFLINE_METHOD_LABELS = [
+        'cash' => 'Tiền mặt',
+        'card' => 'Quẹt thẻ (POS)',
+    ];
+
     public const FAILED_VIEW = 'payment.failed';
 
     /**
@@ -148,7 +159,7 @@ class PaymentManager
      */
     public function label(string $code): string
     {
-        return $this->find($code)?->label() ?? $code;
+        return $this->find($code)?->label() ?? self::OFFLINE_METHOD_LABELS[$code] ?? $code;
     }
 
     // -----------------------------------------------------------------
@@ -524,6 +535,7 @@ class PaymentManager
             }
 
             if (! in_array($locked->status, self::CREDITABLE, true)) {
+                $this->flagSuccessOnClosedPayment($order, $locked, $paidAmount);
                 $this->syncModel($payment, $locked);
 
                 return SettlementOutcome::AlreadyFinal;
@@ -643,6 +655,40 @@ class PaymentManager
             $order->payment_status = PaymentStatus::Failed;
             $order->save();
         }
+    }
+
+    /**
+     * A verified "paid" for a payment we hold as failed or refunded is never credited
+     * automatically, but it must not vanish either: money may have been taken. It is
+     * written once to the order timeline and to the log for manual reconciliation.
+     */
+    private function flagSuccessOnClosedPayment(Order $order, Payment $payment, ?int $paidAmount): void
+    {
+        $note = sprintf(
+            'Cổng %s báo đã thu %s cho giao dịch %s đang ở trạng thái "%s". Chưa cộng vào đơn hàng, cần đối soát với cổng thanh toán.',
+            $this->label($payment->gateway),
+            Money::format($paidAmount !== null && $paidAmount > 0 ? $paidAmount : $payment->amount),
+            $payment->txn_ref,
+            $payment->status->label(),
+        );
+
+        // A replayed notification says nothing new.
+        if ($order->statusHistories()->where('note', $note)->exists()) {
+            return;
+        }
+
+        $order->statusHistories()->create([
+            'from_status' => $order->status,
+            'to_status' => $order->status,
+            'note' => $note,
+        ]);
+
+        Log::warning('payment.paid_closed_payment', [
+            'order' => $order->code,
+            'gateway' => $payment->gateway,
+            'txn_ref' => $payment->txn_ref,
+            'status' => $payment->status->value,
+        ]);
     }
 
     private function failInitiation(Payment $payment, string $reason): void

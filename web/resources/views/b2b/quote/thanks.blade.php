@@ -26,7 +26,7 @@
         <section class="mt-6 rounded-lg border border-line bg-white p-5 sm:p-7" aria-labelledby="next-steps">
             <h2 id="next-steps" class="font-display text-xl font-bold text-ink">Các bước tiếp theo</h2>
             <ol class="mt-4 space-y-4">
-                @foreach ([['Xác nhận nhu cầu', 'Trong vòng 30 phút làm việc, chuyên viên gọi để xác nhận tải trọng, thời gian sử dụng và địa điểm giao lắp.'], ['Gửi báo giá chi tiết', 'Báo giá có cấu hình đề xuất, giá thiết bị hoặc giá thuê, tiền cọc, vận chuyển và thuế VAT, gửi trong ngày làm việc.'], ['Ký hợp đồng, giao lắp', 'Sau khi bạn đồng ý, Toshiko ký hợp đồng, giao thiết bị, lắp đặt và hướng dẫn vận hành tận nơi.']] as $i => [$head, $text])
+                @foreach ([['Xác nhận nhu cầu', 'Trong giờ làm việc, chuyên viên gọi để xác nhận tải trọng, thời gian sử dụng và địa điểm giao lắp.'], ['Gửi báo giá chi tiết', 'Báo giá có cấu hình đề xuất, giá thiết bị hoặc giá thuê, tiền cọc, vận chuyển và thuế VAT, gửi sau khi xác nhận nhu cầu.'], ['Ký hợp đồng, giao lắp', 'Sau khi bạn đồng ý, Toshiko ký hợp đồng, giao thiết bị, lắp đặt và hướng dẫn vận hành tận nơi.']] as $i => [$head, $text])
                     <li class="flex gap-3.5"><span class="grid size-8 shrink-0 place-items-center rounded-full bg-brand text-sm font-bold text-white">{{ $i + 1 }}</span><span class="text-[15px] text-ink-2"><strong class="block text-ink">{{ $head }}</strong>{{ $text }}</span></li>
                 @endforeach
             </ol>

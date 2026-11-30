@@ -6,6 +6,7 @@ use App\Enums\InstallmentType;
 use App\Filament\Resources\System\InstallmentPlans\Pages\ManageInstallmentPlans;
 use App\Filament\Support\Columns;
 use App\Filament\Support\Fields;
+use App\Filament\Support\SentenceCaseTitles;
 use App\Models\InstallmentPlan;
 use App\Providers\Filament\AdminPanelProvider;
 use App\Support\Money;
@@ -31,6 +32,8 @@ use UnitEnum;
  */
 class InstallmentPlanResource extends Resource
 {
+    use SentenceCaseTitles;
+
     protected static ?string $model = InstallmentPlan::class;
 
     protected static ?string $slug = 'installment-plans';

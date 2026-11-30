@@ -7,6 +7,7 @@ use App\Enums\StoreType;
 use App\Filament\Resources\Content\Stores\Pages\ManageStores;
 use App\Filament\Support\Columns;
 use App\Filament\Support\Fields;
+use App\Filament\Support\SentenceCaseTitles;
 use App\Models\Store;
 use App\Providers\Filament\AdminPanelProvider;
 use App\Support\Provinces;
@@ -33,6 +34,8 @@ use UnitEnum;
  */
 class StoreResource extends Resource
 {
+    use SentenceCaseTitles;
+
     protected static ?string $model = Store::class;
 
     protected static ?string $slug = 'stores';

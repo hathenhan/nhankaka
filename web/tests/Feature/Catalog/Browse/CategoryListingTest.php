@@ -291,9 +291,9 @@ class CategoryListingTest extends TestCase
         $graph = $this->jsonLd($response);
         $list = collect($graph)->firstWhere('@type', 'ItemList');
         $this->assertSame(url('/thue-xe-nang-dien/'.$cheap->slug), $list['itemListElement'][0]['url']);
-        $rentalNodes = collect($graph)->where('@type', 'Product')->values();
-        $this->assertCount(2, $rentalNodes);
-        $this->assertSame('http://purl.org/goodrelations/v1#LeaseOut', $rentalNodes[0]['offers'][0]['businessFunction']);
+        // Product markup belongs on each rental page, not on the listing (Google guidelines).
+        $this->assertCount(0, collect($graph)->where('@type', 'Product'));
+        $this->assertCount(2, $list['itemListElement']);
     }
 
     public function test_listing_runs_without_lazy_loading_and_with_bounded_queries(): void

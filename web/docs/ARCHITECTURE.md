@@ -87,6 +87,9 @@ URL scheme (model accessors, absolute paths):
 `root` is the root of the product's **own** category (`products.category_id`), so a product filed under
 a child category still has a two-segment URL. Extra listing categories (`category_product`, §4) never
 change a URL. A product that is requested under another root is redirected (301) to its canonical URL.
+`App\Http\Middleware\NormalizeUrl` (global) sends a GET with a trailing slash to the path without it, and an
+upper-case path that would be a 404 under a content first segment (root category, rental landing, page,
+`tin-tuc`, `cua-hang`) to its lower-case form, both 301 with the query string kept.
 
 ### Route files
 
@@ -111,7 +114,9 @@ for catch-all URLs instead of `route()`.
 `App\Support\Routing\SlugResolver` resolves root slugs: `resolveRoot(string $slug): ?ResolvedSlug`
 (`type`: `category` | `rental` | `page`, `model`; an active root category by `slug`, then by
 `rental_slug`, then an active page). Reserved first segments are `SlugResolver::BUILT_IN_RESERVED` (the
-fixed routes of this table) plus `config('site.reserved_slugs')`; they never resolve. Admin forms must
+fixed routes of this table) plus `config('site.reserved_slugs')`, and every slug that starts with one of
+`SlugResolver::RESERVED_PREFIXES` (`livewire-`: Livewire 4 serves `/livewire-{hash}/…`; `build-`: private
+Vite builds); they never resolve. Admin forms must
 reject a root-level slug that is reserved or already used by another root-level entity, active or not
 (`isRootSlugTaken(string $slug, ?Model $ignore = null)`), and a child-category or product slug already
 used below the same root (`isChildSlugTaken(Category $root, string $slug, ?Model $ignore = null)`).
@@ -373,8 +378,8 @@ Behaviour the models guarantee (details in the class docblocks):
 
 ```php
 SeoData::make()
-    ->title('Ghế massage Toshiko T90')        // suffix " | {site.name}" added unless ->rawTitle()
-    ->description('…')                         // trimmed to ~160 chars
+    ->title('Ghế massage Toshiko T90')        // suffix " | {site.name}" added unless ->rawTitle() or > 60 chars
+    ->description('…')                         // trimmed to 155 chars
     ->canonical($product->url)                 // path or absolute URL; defaults to current URL without query
     ->image($url)                              // og:image
     ->type('product')                          // og:type
@@ -383,12 +388,13 @@ SeoData::make()
     ->schema(Schema::breadcrumb([...]))        // append JSON-LD nodes
 ```
 
-`SeoData` getters (what the layout head prints): `getTitle()`, `getDescription()` (falls back to
+`SeoData` getters (what the layout head prints): `getTitle()` (at most 60 characters: the suffix is
+dropped when it does not fit, then trailing " | …" parts, then a cut at a word), `getDescription()` (falls back to
 setting `seo.default_description`), `getCanonical()` (absolute, on `config('app.url')`, tracking
 parameters `utm_*`, `gclid`, `fbclid`… and the fragment removed, other query parameters kept),
 `getRobots()` (`index, follow, max-image-preview:large, max-snippet:-1` or `noindex, follow`),
 `isNoindex()` (also true for every page while setting `seo.index_site` is false), `getImage()` (absolute;
-falls back to `site.og_image_path`, else null), `getType()`, `getPrev()`, `getNext()`, `getSiteName()`,
+falls back to `site.og_image_path`, else the bundled 1200×630 `/images/og-default.jpg`), `getType()`, `getPrev()`, `getNext()`, `getSiteName()`,
 `getSchema()` (list of nodes), `toJsonLd()` (one `{"@context", "@graph"}` document, safe inside
 `<script type="application/ld+json">`, null without nodes) and `toArray()`. `->rawTitle('…')` sets a
 title without suffix; `->schema()` accepts several nodes and skips empty ones. `SeoData::excerpt($html,
@@ -443,19 +449,26 @@ HTTP kernel (`bootstrap/app.php`, `app/Providers/AppServiceProvider.php`, settin
 
 - Middleware alias `page-cache` (`App\Http\Middleware\PageCache`, pass-through until perf implements it).
   `web` group: `SecurityHeaders` (pass-through until perf implements it) and `ApplyRedirects` run first,
-  before cookies and session; `CaptureAttribution` runs last, after the session has started.
+  before cookies and session; `EnsureCustomerIsActive` (a customer who was deactivated, or whose password
+  changed in another browser, is logged out on every storefront page, not only under `/tai-khoan`) and
+  `CaptureAttribution` run last, after the session has started. The admin panel does not use the `web`
+  group; it lists `SecurityHeaders` in its own middleware. Routes that answer `Cache-Control: public`
+  (`/img`, sitemaps, robots, llms, feeds) run without session, cookies and CSRF, so they never set a cookie.
 - `ApplyRedirects`: GET/HEAD only; active `redirects` rows from a map cached per `PageCacheVersion`; sends
   301 or 302 (any other stored code becomes 301); keeps the query string for internal targets; ignores a
   rule that points to the requested path or to a non-http(s) scheme; counts `hits` with a query-builder
   increment (no page-cache bump); a missing table means no redirects.
 - `CaptureAttribution`: page views only (GET, not XHR / JSON / prefetch, not `/backend`, `/livewire`,
   `/img`, `/storage`); writes the session only when the click changed; never throws.
-- CSRF is not checked for `payment/*/ipn` and `webhooks/*`. All proxies are trusted for `X-Forwarded-*`.
+- CSRF is not checked for `payment/*/ipn` and `webhooks/*`. `X-Forwarded-*` headers are believed only from
+  the proxies listed in `TRUSTED_PROXIES` (`config/trustedproxy.php`; none by default, `*` = whatever
+  connects): every per-IP rate limit keys on `$request->ip()`, so an untrusted sender must not choose it.
   Errors are rendered as JSON when the request `expectsJson()`. Guests of an `auth` route are sent to
   `/tai-khoan/dang-nhap`. `/up` is the health route.
 - Named rate limiters (`throttle:<name>`): `forms` 6/min per IP, `leads` 5/min per IP, `login` 5/min per
   IP + identifier (`login` / `email` / `phone` input), `payment-ipn` 120/min per IP. A throttled JSON
-  request gets 429 `{ok: false, message}`.
+  request gets 429 `{ok: false, message}`. A numeric throttle always names its bucket
+  (`throttle:60,1,search-suggest`): without the third argument every such route shares one counter per IP.
 - Eloquent is strict outside production (`Model::shouldBeStrict()`); app and Carbon locale `vi`;
   `Password::defaults()` is min 8; https is forced when `APP_URL` is https; `$paginator->links()` uses
   `components.ui.pagination` once that view exists.
@@ -517,9 +530,14 @@ interface PaymentGateway {
 `App\Services\Payment\PaymentManager`: `gateways()`, `enabled()`, `gateway($code)`,
 `start(Order, string $gateway, ?PaymentPurpose): PaymentInitResult` (creates the `payments` row with a
 unique `txn_ref`), `markSucceeded(Payment, array $payload, ?string $gatewayTxnId)`,
-`markFailed(Payment, string $reason, array $payload)`. `markSucceeded` is **idempotent** (row lock,
+`markFailed(Payment, string $reason, array $payload)`, `label($code)` (Vietnamese name of a gateway, or of
+an offline method staff book by hand: `PaymentManager::OFFLINE_METHOD_LABELS`, `cash` / `card`).
+`markSucceeded` is **idempotent** (row lock,
 no double counting), verifies the amount, updates `orders.paid_total` / `payment_status`, and fires
-`OrderPaid`. Signature verification failures never change state. IPN endpoints answer in the exact
+`OrderPaid`. A verified success for a payment row that is already `failed` or `refunded` is not
+credited; it is written once to the order timeline (and logged as `payment.paid_closed_payment`) for manual
+reconciliation. A verified browser return opens the order page (remembers the order in the session) only
+within 24 hours of the payment being started; replayed later it reports the outcome on the lookup page. Signature verification failures never change state. IPN endpoints answer in the exact
 format each gateway expects.
 
 Credentials: `config/payment.php` (from `.env`), one top-level entry per gateway code with an `enabled`
@@ -602,7 +620,10 @@ the HTML (no cart contents, no customer name, no flash messages, no `old()` inpu
 (the middleware swaps the token); the cart badge, compare count and "recently viewed" are filled by JS.
 The layouts themselves follow this rule (tested); the form components read `old()` and the error bag
 and therefore belong on pages that are not cached. Cart, checkout, order, account and payment pages
-are never cached.
+are never cached. At most `perf.page_cache.max_variants_per_path` (100) query-string variants of one path are
+stored per page-cache version (a made-up query string would otherwise be a new entry of a few hundred
+kilobytes each time); further variants are served uncached. The `database` cache store never deletes expired
+rows itself: `cache:prune-expired` (scheduled every 15 minutes) does.
 
 Accessibility and performance budget: one `<h1>` per page, labelled controls, visible focus, 44px touch
 targets, images with `width`/`height` + `alt`, LCP image `fetchpriority="high"` and not lazy,
@@ -658,10 +679,14 @@ Route-model binding uses slugs for public URLs (`{product:slug}`, `{order:code}`
 
 **Cart (sales)**
 - `POST /gio-hang/them` (`cart.add`): `product_id` (required), `variant_id?`, `quantity` (1–20, default 1), `mode` (`sale`|`rental`, default `sale`), `rental_plan_id` + `rental_duration` (required for rental), `rental_start_date?` (Y-m-d, default tomorrow), `buy_now` (0|1). JSON 200 `{ok: true, message, cart: {count, total, total_text}}`, 422 `{ok: false, message, errors}`. HTML: redirect to `/gio-hang`, or `/thanh-toan` when `buy_now=1`.
-- `PATCH /gio-hang/{line}` (`quantity`, `rental_duration?`), `DELETE /gio-hang/{line}`, `POST /gio-hang/ma-giam-gia` (`code`), `DELETE /gio-hang/ma-giam-gia`: same JSON envelope plus `totals`.
+- `PATCH /gio-hang/{line}` (`quantity`, `rental_duration?`), `DELETE /gio-hang/{line}`, `POST /gio-hang/ma-giam-gia` (`code`), `DELETE /gio-hang/ma-giam-gia`: same JSON envelope plus `totals`. A plain form post of the two coupon endpoints with `return_to=checkout` (the coupon box of the checkout page, which posts the whole checkout form) redirects to `/thanh-toan` instead of `/gio-hang`, with the other posted fields as old input and a refused code as the error of `code`.
 - `GET /gio-hang/tom-tat` (`cart.summary`): `{count, total, total_text}`, `Cache-Control: no-store`.
 
 **Leads (content)**: `POST /yeu-cau-goi-lai` (`leads.callback`): `phone` (required), `name?`, `message?`, `product_id?`, `source?` (≤ 50 chars, e.g. `product-page`, `home`, `post`), `page_url?`, `website` (honeypot, must stay empty). 200 `{ok: true, message}`, 422 `{ok: false, message, errors}`, 429 when throttled.
+
+**Checkout (sales)**: `POST /thanh-toan` also carries `expected_total`, the order total (`grand_total`) the page
+showed. It is never used as a price: when the total computed at placement differs (a flash-sale quota that ran
+out, a price edit), no order is placed and the checkout page is shown again with the new total.
 
 **Search (catalog)**: `GET /search/goi-y?q=` → `{query, products: [{name, url, image, price_text}], categories: [{name, url}]}` (≤ 6 products, ≤ 4 categories).
 

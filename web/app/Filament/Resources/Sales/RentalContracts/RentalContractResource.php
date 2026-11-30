@@ -6,6 +6,7 @@ use App\Enums\DepositStatus;
 use App\Enums\RentalContractStatus;
 use App\Filament\Resources\Sales\Orders\OrderResource;
 use App\Filament\Resources\Sales\RentalContracts\Pages\ManageRentalContracts;
+use App\Filament\Support\SentenceCaseTitles;
 use App\Models\RentalContract;
 use App\Providers\Filament\AdminPanelProvider;
 use App\Support\Money;
@@ -33,6 +34,8 @@ use UnitEnum;
 
 class RentalContractResource extends Resource
 {
+    use SentenceCaseTitles;
+
     protected static ?string $model = RentalContract::class;
 
     protected static ?string $slug = 'rental-contracts';

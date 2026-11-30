@@ -117,7 +117,7 @@ class UiComponentsTest extends TestCase
         $this->assertMatchesRegularExpression('#<a href="/"[^>]*>Trang chủ</a>#', $html);
         $this->assertMatchesRegularExpression('#<a href="/ghe-massage"[^>]*>Ghế massage</a>#', $html);
         $this->assertStringNotContainsString('href="/ghe-massage/t90"', $html);
-        $this->assertMatchesRegularExpression('#<span class="text-muted"\s+aria-current="page"\s*>Ghế massage &lt;T90&gt;</span>#', $html);
+        $this->assertMatchesRegularExpression('#<span class="text-muted truncate"\s+aria-current="page"\s*>Ghế massage &lt;T90&gt;</span>#', $html);
         $this->assertSame(3, substr_count($html, '<li'));
     }
 

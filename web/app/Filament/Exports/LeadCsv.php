@@ -28,7 +28,7 @@ final class LeadCsv
                     $lead->type->label(),
                     $lead->status->label(),
                     $lead->name,
-                    $lead->phone,
+                    CsvExport::phone($lead->phone),
                     $lead->email,
                     $lead->message,
                     $lead->product?->name,

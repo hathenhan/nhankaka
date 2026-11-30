@@ -30,6 +30,16 @@ class CsvExportTest extends TestCase
         ];
     }
 
+    public function test_phone_is_written_as_a_text_formula_so_excel_keeps_the_leading_zero(): void
+    {
+        $this->assertSame('="0981580000"', CsvExport::cell(CsvExport::phone('0981580000')));
+        $this->assertSame('="+84 981 580 000"', CsvExport::cell(CsvExport::phone('+84 981 580 000')));
+        $this->assertSame('', CsvExport::phone(null));
+        // Anything that is not phone-like is neutralised as before, never emitted as a formula.
+        $this->assertSame("'=1+1", CsvExport::cell(CsvExport::phone('=1+1')));
+        $this->assertSame("'=cmd|' /C calc'!A0", CsvExport::cell(CsvExport::phone("=cmd|' /C calc'!A0")));
+    }
+
     #[DataProvider('cells')]
     public function test_cell_is_neutralised(mixed $value, string|int|float $expected): void
     {

@@ -4,6 +4,7 @@ namespace Tests\Feature\Admin;
 
 use App\Filament\Resources\Products\Pages\EditProduct;
 use App\Filament\Resources\Products\Pages\ListProducts;
+use App\Filament\Support\SentenceCaseTitles;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Coupon;
@@ -20,6 +21,7 @@ use Filament\Actions\Testing\TestAction;
 use Filament\Auth\Pages\Login;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -113,6 +115,26 @@ class PanelTest extends TestCase
         $this->actingAsAdmin();
 
         $this->get('/backend')->assertOk()->assertSee('Toshiko Việt Nam Admin');
+    }
+
+    public function test_page_titles_are_sentence_case_not_title_case(): void
+    {
+        $this->actingAsAdmin();
+
+        $this->get('/backend/products')->assertOk()->assertSee('Sản phẩm')->assertDontSee('Sản Phẩm')->assertDontSee('>sản phẩm<', false);
+        $this->get('/backend/categories/create')->assertOk()->assertSee('Tạo danh mục')->assertDontSee('Tạo Danh Mục');
+        $this->get('/backend/leads')->assertOk()->assertDontSee('Khách Tiềm Năng');
+    }
+
+    public function test_every_resource_uses_sentence_case_titles(): void
+    {
+        foreach (Filament::getPanel('admin')->getResources() as $resource) {
+            $this->assertContains(SentenceCaseTitles::class, class_uses($resource), $resource.' must use SentenceCaseTitles');
+            $this->assertSame(
+                Str::ucfirst($resource::getPluralModelLabel()),
+                $resource::getTitleCasePluralModelLabel(),
+            );
+        }
     }
 
     public function test_every_catalog_list_page_renders_for_admin(): void

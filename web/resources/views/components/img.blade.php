@@ -47,7 +47,20 @@
     }
 
     $eager = $loading === 'eager' || $fetchpriority === 'high';
+
+    // The LCP image on another host (an image not yet copied from the old site): open that
+    // connection while the CSS is still loading.
+    $preconnect = null;
+
+    if ($fetchpriority === 'high' && $src !== null && preg_match('#^(https?:)?//([^/]+)#i', $src, $origin) === 1 && strcasecmp($origin[2], request()->getHttpHost()) !== 0) {
+        $preconnect = ($origin[1] ?: 'https:').'//'.$origin[2];
+    }
 @endphp
+@if ($preconnect)
+    @pushOnce('head', 'preconnect:'.$preconnect)
+        <link rel="preconnect" href="{{ $preconnect }}">
+    @endPushOnce
+@endif
 
 <img
     src="{{ ImageUrl::for($src, $width) }}"

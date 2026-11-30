@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Content\Redirects;
 use App\Filament\Resources\Content\Redirects\Pages\ManageRedirects;
 use App\Filament\Support\Columns;
 use App\Filament\Support\Fields;
+use App\Filament\Support\SentenceCaseTitles;
 use App\Models\Redirect;
 use App\Providers\Filament\AdminPanelProvider;
 use BackedEnum;
@@ -26,6 +27,8 @@ use UnitEnum;
 
 class RedirectResource extends Resource
 {
+    use SentenceCaseTitles;
+
     protected static ?string $model = Redirect::class;
 
     protected static ?string $slug = 'redirects';

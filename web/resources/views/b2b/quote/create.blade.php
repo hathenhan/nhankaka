@@ -24,10 +24,10 @@
                 <div>
                     <p class="text-xs font-bold uppercase tracking-[0.14em] text-cta">Dành cho doanh nghiệp, kho xưởng, nhà hàng</p>
                     <h1 class="mt-2 text-white font-display text-[1.75rem] font-bold leading-tight sm:text-4xl lg:text-[2.75rem]">Yêu cầu báo giá xe nâng điện, pin xe nâng, máy làm đá</h1>
-                    <p class="mt-3 max-w-2xl text-[15px] leading-relaxed text-white/80 sm:text-base">Mua mới hoặc thuê theo ngày, tuần, tháng. Điền nhu cầu, chuyên viên Toshiko gọi lại xác nhận trong 30 phút làm việc và gửi báo giá chi tiết trong ngày.</p>
+                    <p class="mt-3 max-w-2xl text-[15px] leading-relaxed text-white/80 sm:text-base">Mua mới hoặc thuê theo ngày, tuần, tháng. Điền nhu cầu, chuyên viên Toshiko gọi lại xác nhận trong giờ làm việc và gửi báo giá chi tiết.</p>
                 </div>
                 <ul class="grid gap-2 text-sm sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
-                    @foreach ([['heroicon-o-clock', '30 phút', 'gọi lại trong giờ làm việc'], ['heroicon-o-document-check', 'Miễn phí', 'báo giá và tư vấn cấu hình'], ['heroicon-o-truck', 'Toàn quốc', 'giao, lắp và hướng dẫn vận hành']] as [$icon, $big, $small])
+                    @foreach ([['heroicon-o-clock', 'Gọi lại sớm', 'trong giờ làm việc'], ['heroicon-o-document-check', 'Miễn phí', 'báo giá và tư vấn cấu hình'], ['heroicon-o-truck', 'Toàn quốc', 'giao, lắp và hướng dẫn vận hành']] as [$icon, $big, $small])
                         <li class="flex items-center gap-3 rounded-md bg-white/10 px-3.5 py-3 xl:block">
                             <span class="grid size-9 shrink-0 place-items-center rounded-full bg-cta text-ink xl:mb-2">{!! \App\View\Storefront::icon($icon, 'size-5') !!}</span>
                             <span><span class="block font-display text-lg font-bold leading-tight">{{ $big }}</span><span class="block text-white/75">{{ $small }}</span></span>

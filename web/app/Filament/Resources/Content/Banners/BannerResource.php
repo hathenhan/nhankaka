@@ -6,6 +6,7 @@ use App\Enums\BannerPlacement;
 use App\Filament\Resources\Content\Banners\Pages\ManageBanners;
 use App\Filament\Support\Columns;
 use App\Filament\Support\Fields;
+use App\Filament\Support\SentenceCaseTitles;
 use App\Models\Banner;
 use App\Models\Category;
 use App\Providers\Filament\AdminPanelProvider;
@@ -29,6 +30,8 @@ use UnitEnum;
 
 class BannerResource extends Resource
 {
+    use SentenceCaseTitles;
+
     protected static ?string $model = Banner::class;
 
     protected static ?string $slug = 'banners';

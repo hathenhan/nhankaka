@@ -73,7 +73,7 @@ class ViewOrder extends ViewRecord
                     OrderStatus::Processing => 'Bắt đầu xử lý',
                     OrderStatus::Shipping => 'Giao hàng',
                     OrderStatus::Completed => 'Hoàn thành',
-                    default => 'Đã hoàn tiền',
+                    default => 'Đánh dấu đã hoàn tiền',
                 })
                 ->icon(Heroicon::OutlinedArrowRight)
                 ->color($to === OrderStatus::Refunded ? 'gray' : 'primary')

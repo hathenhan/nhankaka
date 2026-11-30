@@ -126,6 +126,16 @@ return [
         'vendor', 'favicon.ico', 'favicon.svg', '__styleguide',
     ],
 
+    /*
+    | Seeding (database/seeders). Read here, never with env() inside a seeder: after
+    | `config:cache` env() no longer sees .env, so SEED_DEMO=false and ADMIN_* would be ignored.
+    */
+    'seed' => [
+        'demo' => filter_var(env('SEED_DEMO', true), FILTER_VALIDATE_BOOLEAN),
+        'admin_email' => env('ADMIN_EMAIL'),
+        'admin_password' => env('ADMIN_PASSWORD'),
+    ],
+
     'admin' => [
         // First path segment of the Filament panel. Keep it in reserved_slugs when changed.
         'path' => env('ADMIN_PATH', 'backend'),

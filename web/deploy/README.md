@@ -60,8 +60,17 @@ DB_PASSWORD=...
 SESSION_SECURE_COOKIE=true
 PAGE_CACHE_ENABLED=true
 PAGE_CACHE_TTL=900
+SEED_DEMO=false                     # không nạp sản phẩm mẫu (đánh dấu "Sản phẩm mẫu") vào dữ liệu thật
+LOG_STACK=daily                     # mỗi ngày một tệp log, giữ 14 ngày (LOG_DAILY_DAYS); `single` không bao giờ xoay vòng
+LOG_LEVEL=warning
 # CSP_ENABLED=true + CSP_REPORT_ONLY=true để thử chính sách bảo mật nội dung (xem config/perf.php)
+# TRUSTED_PROXIES=            # để trống khi nginx + PHP-FPM cùng máy (cấu hình mẫu này)
 ```
+
+`TRUSTED_PROXIES`: mặc định ứng dụng **không tin** header `X-Forwarded-For/Host/Proto` của bất kỳ ai, vì
+giới hạn tần suất (đăng nhập, tra cứu đơn hàng, form) tính theo IP của khách. Chỉ khi đặt một bộ cân
+bằng tải hoặc CDN phía trước mới khai báo địa chỉ của nó (IP hoặc dải CIDR, cách nhau bằng dấu phẩy);
+dùng `*` khi máy chủ chỉ nhận kết nối từ proxy đó và proxy ghi đè `X-Forwarded-For`.
 
 Thông tin cổng thanh toán (VNPay, MoMo, ZaloPay, PayOS…), CRM, mail: xem `config/payment.php`,
 `config/crm.php` – có thể nhập trong trang quản trị (lưu mã hoá).
@@ -84,6 +93,10 @@ REPO=git@github.com:CHU_SO_HUU/KHO_MA.git web/deploy/deploy.sh
 
 # 7. Dữ liệu ban đầu và tài khoản quản trị (chỉ lần đầu)
 cd /var/www/toshiko/current/web
+# Tải ảnh sản phẩm, bài viết, cửa hàng từ toshiko.vn về ổ `public` TRƯỚC khi seed (khoảng 1 ảnh/giây):
+# ảnh đã tải được phục vụ qua /img/{rộng}/… (WebP, đúng kích thước). Ảnh còn nằm ở toshiko.vn được tải
+# nguyên bản 1200–1500px cho ô 80–330px: trang chủ trên di động tải ~2 MB ảnh thay vì vài trăm KB.
+php artisan toshiko:download-images
 ADMIN_EMAIL=quantri@toshiko.vn php artisan db:seed --force   # tạo tài khoản admin; mật khẩu ngẫu nhiên được in ra một lần
                                                             # (hoặc đặt ADMIN_PASSWORD=... khi chạy lệnh)
 
@@ -163,5 +176,11 @@ Job đang chờ trong bảng `jobs` cũ cần chạy hết trước khi đổi (
   **Early Hints** để trình duyệt tải trước từ phản hồi 103.
 - Header bảo mật (HSTS, nosniff, Referrer-Policy, X-Frame-Options, Permissions-Policy, COOP) do
   Laravel gửi; kiểm tra: `curl -sI https://toshiko.vn/ | grep -iE 'strict|x-frame|permissions'`.
-- Theo dõi: `/var/log/php8.3-fpm-toshiko.slow.log` (request > 3 s), `storage/logs/laravel.log`,
+- Sức khoẻ: `GET /up` trả 200 khi ứng dụng khởi động được (không kiểm tra cơ sở dữ liệu); giám sát thêm một
+  trang thật, ví dụ `curl -fsS https://toshiko.vn/lien-he >/dev/null`. Khi `APP_DEBUG=false` mọi lỗi 500 hiện trang
+  "Lỗi máy chủ" thân thiện, chi tiết chỉ nằm trong `storage/logs/`.
+- Hàng đợi: job lỗi (đã hết số lần thử) nằm ở bảng `failed_jobs`: `php artisan queue:failed`, chạy lại bằng
+  `php artisan queue:retry all`, dọn tự động sau 7 ngày. Một đơn chưa đẩy được sang CRM hiện biểu tượng lỗi kèm nội dung
+  ở cột CRM của danh sách đơn trong trang quản trị (thao tác "Đẩy lại CRM" trên trang đơn). Nếu `queue:work` không chạy, mail đơn hàng và CRM không được gửi.
+- Theo dõi: `/var/log/php8.3-fpm-toshiko.slow.log` (request > 3 s), `storage/logs/laravel-NGÀY.log`,
   `supervisorctl status`.

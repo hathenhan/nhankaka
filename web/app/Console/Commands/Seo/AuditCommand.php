@@ -32,17 +32,13 @@ class AuditCommand extends Command
         $json = (bool) $this->option('json');
         $reports = $auditor->run($limit, $json ? null : fn (PageReport $report) => $this->line($this->summaryLine($report)));
 
-        $inspected = array_filter($reports, static fn (PageReport $r): bool => ! $r->isSkipped());
         $errors = array_sum(array_map(static fn (PageReport $r): int => count($r->errors), $reports));
         $warnings = array_sum(array_map(static fn (PageReport $r): int => count($r->warnings), $reports));
-        $skipped = count($reports) - count($inspected);
 
         if ($json) {
             $this->line((string) json_encode([
                 'summary' => [
                     'pages' => count($reports),
-                    'inspected' => count($inspected),
-                    'skipped' => $skipped,
                     'errors' => $errors,
                     'warnings' => $warnings,
                 ],
@@ -61,7 +57,7 @@ class AuditCommand extends Command
                 }
             }
 
-            $this->components->info(sprintf('%d trang: %d đã kiểm tra, %d bỏ qua; %d lỗi, %d cảnh báo.', count($reports), count($inspected), $skipped, $errors, $warnings));
+            $this->components->info(sprintf('%d trang đã kiểm tra: %d lỗi, %d cảnh báo.', count($reports), $errors, $warnings));
         }
 
         return $errors > 0 ? self::FAILURE : self::SUCCESS;
@@ -69,10 +65,6 @@ class AuditCommand extends Command
 
     private function summaryLine(PageReport $report): string
     {
-        if ($report->isSkipped()) {
-            return sprintf('<fg=gray>BỎ QUA</>  %s  %s', $report->url, $report->skipped);
-        }
-
         $state = $report->errors !== [] ? '<fg=red>LỖI</>' : ($report->warnings !== [] ? '<fg=yellow>CẢNH BÁO</>' : '<fg=green>OK</>');
 
         return sprintf('%s  %s  [%d]  title %d, mô tả %d, %d KB', $state, $report->url, $report->status, mb_strlen((string) $report->title), mb_strlen((string) $report->description), (int) round($report->bytes / 1024));

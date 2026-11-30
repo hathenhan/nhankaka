@@ -12,6 +12,7 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Support\Cache\PageCacheVersion;
+use App\Support\Money;
 use App\Support\Provinces;
 use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Support\Facades\Cache;
@@ -81,6 +82,15 @@ class OrderService
 
             $coupon = $this->lockCoupon($cart, $lines);
             $totals = $this->calculator->totals($lines, $coupon, $data->paymentOption);
+
+            // A flash-sale quota that just ran out, a price edited by staff… The customer agreed to
+            // the total on the page, not to this one: show the new total instead of charging it.
+            if ($data->expectedTotal !== null && $data->expectedTotal !== $totals->grandTotal) {
+                throw new CheckoutException(sprintf(
+                    'Giá hoặc khuyến mãi của sản phẩm trong giỏ hàng vừa thay đổi: tổng đơn hàng hiện là %s. Vui lòng kiểm tra lại rồi bấm Đặt hàng lần nữa.',
+                    Money::format($totals->grandTotal),
+                ));
+            }
 
             if ($data->paymentOption === PaymentOption::Deposit && ! $totals->depositAvailable) {
                 throw new CheckoutException('Đơn hàng này không áp dụng hình thức đặt cọc. Vui lòng chọn thanh toán toàn bộ.');

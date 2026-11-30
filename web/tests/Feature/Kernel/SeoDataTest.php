@@ -51,22 +51,22 @@ class SeoDataTest extends TestCase
         $long = str_repeat('Ghế massage toàn thân công nghệ Nhật Bản. ', 10);
         $description = SeoData::make()->description($long)->getDescription();
 
-        $this->assertLessThanOrEqual(160, mb_strlen($description));
+        $this->assertLessThanOrEqual(155, mb_strlen($description));
         $this->assertGreaterThan(120, mb_strlen($description));
         $this->assertStringEndsWith('…', $description);
         $this->assertStringStartsWith('Ghế massage toàn thân công nghệ Nhật Bản. Ghế massage', $description);
         // Cut between words: what precedes the ellipsis is a whole word of the source.
         $this->assertMatchesRegularExpression('/ (Ghế|massage|toàn|thân|công|nghệ|Nhật|Bản)…$/u', $description);
 
-        $exact = str_repeat('a', 160);
+        $exact = str_repeat('a', 155);
         $this->assertSame($exact, SeoData::make()->description($exact)->getDescription());
-        $this->assertSame(160, mb_strlen(SeoData::make()->description(str_repeat('a', 400))->getDescription()));
+        $this->assertSame(155, mb_strlen(SeoData::make()->description(str_repeat('a', 400))->getDescription()));
     }
 
     public function test_description_falls_back_to_the_default(): void
     {
         $this->assertStringStartsWith('Toshiko – ghế massage', SeoData::make()->getDescription());
-        $this->assertLessThanOrEqual(160, mb_strlen(SeoData::make()->description('   ')->getDescription()));
+        $this->assertLessThanOrEqual(155, mb_strlen(SeoData::make()->description('   ')->getDescription()));
 
         Settings::set('seo.default_description', 'Mô tả mặc định.');
         $this->assertSame('Mô tả mặc định.', SeoData::make()->description(null)->getDescription());
@@ -116,7 +116,7 @@ class SeoDataTest extends TestCase
     public function test_image_type_and_pagination_links(): void
     {
         $seo = SeoData::make();
-        $this->assertNull($seo->getImage());
+        $this->assertSame('https://shop.test/images/og-default.jpg', $seo->getImage());
         $this->assertSame('website', $seo->getType());
         $this->assertNull($seo->getPrev());
         $this->assertNull($seo->getNext());
@@ -172,12 +172,28 @@ class SeoDataTest extends TestCase
             'canonical' => 'https://shop.test/tin-tuc',
             'robots' => SeoData::ROBOTS_INDEX,
             'noindex' => false,
-            'image' => null,
+            'image' => 'https://shop.test/images/og-default.jpg',
             'type' => 'article',
             'site_name' => 'Toshiko',
             'prev' => null,
             'next' => null,
             'schema' => [],
         ], $array);
+    }
+
+    public function test_long_titles_are_kept_within_sixty_characters(): void
+    {
+        // Fits with the suffix: unchanged.
+        $this->assertSame('Ghế massage Toshiko T63 chính hãng | Toshiko', SeoData::make('Ghế massage Toshiko T63 chính hãng')->getTitle());
+
+        // Fits only without the suffix: the suffix is dropped, the page's words are kept.
+        $title = 'Ghế massage Toshiko T81 chính hãng giá tốt, trả góp 0%';
+        $this->assertSame($title, SeoData::make($title)->getTitle());
+
+        // Too long on its own: trailing " | …" parts go first, then a cut at a word.
+        $this->assertSame('Ghế Massage Toshiko T96 Chính Hãng, BH 20 Năm | Trả Góp 0%', SeoData::make('Ghế Massage Toshiko T96 Chính Hãng, BH 20 Năm | Trả Góp 0% | Ưu đãi lớn')->getTitle());
+        $cut = SeoData::make('Ghế massage Toshiko T65 New chính hãng con lăn 3D chuyên sâu thư giãn toàn thân')->getTitle();
+        $this->assertSame('Ghế massage Toshiko T65 New chính hãng con lăn 3D chuyên sâu', $cut);
+        $this->assertLessThanOrEqual(SeoData::TITLE_LIMIT, mb_strlen(SeoData::make()->rawTitle(str_repeat('Toshiko ', 20))->getTitle()));
     }
 }

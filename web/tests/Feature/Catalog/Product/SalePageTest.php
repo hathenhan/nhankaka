@@ -155,6 +155,19 @@ class SalePageTest extends ProductPageTestCase
         $response->assertDontSee('0đ<', false);
     }
 
+    public function test_a_demo_product_is_clearly_marked_as_a_sample(): void
+    {
+        $root = $this->industrialRoot('Xe nâng điện', 'xe-nang-dien', 'thue-xe-nang-dien');
+        Product::factory()->create([
+            'category_id' => $root->getKey(),
+            'name' => 'Xe nâng stacker 1 tấn',
+            'slug' => 'xe-nang-stacker-1-tan',
+            'is_demo' => true,
+        ]);
+
+        $this->get('/xe-nang-dien/xe-nang-stacker-1-tan')->assertOk()->assertSee('Sản phẩm mẫu – thông số minh họa');
+    }
+
     public function test_an_out_of_stock_product_disables_purchase_and_offers_the_callback_form(): void
     {
         $this->fullProduct($this->healthRoot(), ['stock_status' => StockStatus::OutOfStock]);

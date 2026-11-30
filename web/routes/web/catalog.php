@@ -22,10 +22,10 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', HomeController::class)->middleware('page-cache')->name('catalog.home');
 
 Route::get('/search', [SearchController::class, 'index'])->middleware('page-cache')->name('catalog.search');
-Route::get('/search/goi-y', [SearchController::class, 'suggest'])->middleware('throttle:60,1')->name('catalog.suggest');
+Route::get('/search/goi-y', [SearchController::class, 'suggest'])->middleware('throttle:60,1,search-suggest')->name('catalog.suggest');
 
 Route::get('/so-sanh', [CompareController::class, 'show'])->name('compare.show');
-Route::middleware('throttle:60,1')->group(function (): void {
+Route::middleware('throttle:60,1,compare')->group(function (): void {
     Route::post('/so-sanh/them', [CompareController::class, 'add'])->name('compare.add');
     Route::post('/so-sanh/xoa', [CompareController::class, 'remove'])->name('compare.remove');
     Route::post('/so-sanh/xoa-tat-ca', [CompareController::class, 'clear'])->name('compare.clear');
@@ -39,7 +39,7 @@ Route::post('/san-pham/{product:slug}/hoi-dap', [QuestionController::class, 'sto
     ->middleware('throttle:forms')
     ->name('questions.store');
 Route::post('/san-pham/{product:slug}/luot-xem', ProductViewController::class)
-    ->middleware('throttle:30,1')
+    ->middleware('throttle:30,1,product-view')
     ->name('products.view');
 
 // Catch-alls: root category | rental landing | CMS page, then child category | product.

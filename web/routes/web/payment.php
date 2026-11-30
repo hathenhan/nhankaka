@@ -13,15 +13,18 @@ use App\Http\Controllers\Payment\InstallmentController;
 use App\Http\Controllers\Payment\StartPaymentController;
 use Illuminate\Support\Facades\Route;
 
+// Every throttle carries its own prefix (third argument): un-prefixed `throttle:x,y` routes share one
+// counter per IP, so a few search suggestions or compare clicks would lock a customer out of paying.
+
 // Start (or restart) a payment of an order. The amount always comes from the order.
 Route::post('/don-hang/{order:code}/thanh-toan', StartPaymentController::class)
-    ->middleware('throttle:20,1')
+    ->middleware('throttle:20,1,payment-start')
     ->name('payment.start');
 
 // The customer's browser coming back from a gateway.
 Route::get('/payment/{gateway}/return', GatewayReturnController::class)
     ->where('gateway', '[a-z_]+')
-    ->middleware('throttle:60,1')
+    ->middleware('throttle:60,1,payment-return')
     ->name('payment.return');
 
 // Server-to-server notifications: no session, no cookies, no CSRF token; authenticated by signature.

@@ -8,6 +8,7 @@ use App\Enums\UserRole;
 use App\Filament\Resources\Products\ProductResource;
 use App\Filament\Resources\Sales\QuoteRequests\Pages\ManageQuoteRequests;
 use App\Filament\Support\Fields;
+use App\Filament\Support\SentenceCaseTitles;
 use App\Models\QuoteRequest;
 use App\Models\User;
 use App\Providers\Filament\AdminPanelProvider;
@@ -36,6 +37,8 @@ use UnitEnum;
  */
 class QuoteRequestResource extends Resource
 {
+    use SentenceCaseTitles;
+
     protected static ?string $model = QuoteRequest::class;
 
     protected static ?string $slug = 'quote-requests';

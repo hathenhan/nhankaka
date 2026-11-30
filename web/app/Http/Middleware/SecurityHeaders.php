@@ -10,7 +10,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Security response headers for the `web` group (registered in bootstrap/app.php,
- * first in the group), plus the asset preload `Link` header of HTML responses.
+ * first in the group) and for the admin panel (AdminPanelProvider), plus the asset
+ * preload `Link` header of storefront HTML responses.
  *
  * - Strict-Transport-Security on https requests only (config `perf.security.hsts`);
  * - X-Content-Type-Options, Referrer-Policy, X-Frame-Options, Permissions-Policy and
@@ -50,7 +51,8 @@ class SecurityHeaders
             $this->setDefault($response, $name, $csp);
         }
 
-        if ($this->isHtml($response) && ! $headers->has('Link')) {
+        // The preloads are storefront assets: the admin panel and Livewire load their own.
+        if ($this->isHtml($response) && ! $headers->has('Link') && ! $this->isExcluded($request)) {
             $link = AssetPreloads::header();
 
             if ($link !== '') {
@@ -72,9 +74,7 @@ class SecurityHeaders
             return null;
         }
 
-        $except = (array) config('perf.csp.except', []);
-
-        if ($except !== [] && $request->is(...$except)) {
+        if ($this->isExcluded($request)) {
             return null;
         }
 
@@ -89,6 +89,17 @@ class SecurityHeaders
         $policy = str_replace('{nonce}', $nonce !== null ? "'nonce-{$nonce}'" : '', $policy);
 
         return trim((string) preg_replace('/\s+/', ' ', $policy));
+    }
+
+    /**
+     * Paths with assets and inline scripts of their own (config `perf.csp.except`:
+     * the admin panel, Livewire): no CSP and no storefront preloads there.
+     */
+    private function isExcluded(Request $request): bool
+    {
+        $except = (array) config('perf.csp.except', []);
+
+        return $except !== [] && $request->is(...$except);
     }
 
     /**

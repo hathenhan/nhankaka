@@ -92,7 +92,7 @@ class QuoteController extends Controller
     private function faqs(): array
     {
         return [
-            ['q' => 'Bao lâu tôi nhận được báo giá?', 'a' => 'Chuyên viên liên hệ trong vòng 30 phút làm việc để xác nhận nhu cầu, báo giá chi tiết gửi trong ngày làm việc. Yêu cầu gửi ngoài giờ được xử lý đầu giờ sáng hôm sau.'],
+            ['q' => 'Bao lâu tôi nhận được báo giá?', 'a' => 'Chuyên viên liên hệ trong giờ làm việc để xác nhận nhu cầu, rồi gửi báo giá chi tiết qua điện thoại, Zalo hoặc email. Yêu cầu gửi ngoài giờ được xử lý vào đầu ngày làm việc tiếp theo.'],
             ['q' => 'Yêu cầu báo giá có mất phí không?', 'a' => 'Không. Báo giá và tư vấn cấu hình hoàn toàn miễn phí, bạn không bắt buộc phải mua hoặc thuê sau khi nhận báo giá.'],
             ['q' => 'Tôi muốn thuê xe nâng hoặc pin ngắn hạn thì sao?', 'a' => 'Chọn nhu cầu "Thuê thiết bị" hoặc "Thuê pin xe nâng" và cho biết thời gian dự kiến. Toshiko có gói thuê theo ngày, tuần và tháng, tiền cọc hoàn lại khi trả thiết bị.'],
             ['q' => 'Báo giá đã gồm vận chuyển và xuất hóa đơn chưa?', 'a' => 'Báo giá ghi rõ từng khoản: thiết bị, vận chuyển, lắp đặt, hướng dẫn vận hành và thuế VAT. Doanh nghiệp được xuất hóa đơn đầy đủ khi cung cấp mã số thuế.'],

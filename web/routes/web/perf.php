@@ -6,6 +6,7 @@
  | Routes of this file match before the catalog catch-alls.
  */
 
+use App\Http\Controllers\Account\Middleware\EnsureCustomerIsActive;
 use App\Http\Controllers\Perf\ImageController;
 use App\Http\Middleware\CaptureAttribution;
 use App\View\Styleguide\StyleguideData;
@@ -29,6 +30,7 @@ Route::get('/img/{width}/{path}', ImageController::class)
         StartSession::class,
         ShareErrorsFromSession::class,
         PreventRequestForgery::class,
+        EnsureCustomerIsActive::class,
         CaptureAttribution::class,
     ])
     ->name('perf.image');

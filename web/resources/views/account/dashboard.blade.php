@@ -54,7 +54,7 @@
         </div>
         @if ($address)
             <div class="mt-3 rounded-lg border border-line bg-white p-4 text-[15px] leading-relaxed text-ink-2 sm:p-5">
-                <p class="font-semibold text-ink">{{ $address->recipient_name }} <span class="font-normal text-muted">· {{ $address->phone }}</span></p>
+                <p class="font-semibold text-ink">{{ $address->recipient_name }} <span class="font-normal text-muted">· {{ \App\Support\Vn::formatPhone($address->phone) }}</span></p>
                 <p class="mt-1">{{ collect([$address->address_line, $address->ward, Provinces::name($address->province_code)])->filter()->implode(', ') }}</p>
             </div>
         @else

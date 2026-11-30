@@ -65,7 +65,8 @@ class QuoteRequestTest extends TestCase
         $response->assertSee('Yêu cầu báo giá xe nâng điện, pin xe nâng, máy làm đá')
             ->assertSee('name="website"', false)
             ->assertSee('Xe nâng stacker 1 tấn')
-            ->assertSee('30 phút');
+            ->assertSee('Gọi lại sớm')
+            ->assertDontSee('30 phút');
     }
 
     public function test_valid_post_stores_request_with_code_and_attribution_and_redirects(): void

@@ -8,6 +8,7 @@ use App\Filament\Resources\Sales\Orders\OrderResource;
 use App\Filament\Resources\Sales\Payments\Pages\ListPayments;
 use App\Filament\Resources\Sales\Payments\Pages\ViewPayment;
 use App\Filament\Support\Columns;
+use App\Filament\Support\SentenceCaseTitles;
 use App\Models\Payment;
 use App\Providers\Filament\AdminPanelProvider;
 use App\Support\Money;
@@ -32,6 +33,8 @@ use UnitEnum;
  */
 class PaymentResource extends Resource
 {
+    use SentenceCaseTitles;
+
     protected static ?string $model = Payment::class;
 
     protected static ?string $slug = 'payments';

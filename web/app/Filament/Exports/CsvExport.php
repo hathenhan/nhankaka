@@ -37,6 +37,19 @@ final class CsvExport
     }
 
     /**
+     * A phone number (or any digits with a leading zero) that Excel must keep as text: opened
+     * as a plain cell, 0912345678 becomes 912345678. The cell is written as ="0912345678", a
+     * constant formula that shows the digits unchanged. Anything that is not a phone-like string
+     * goes through {@see self::cell()} as usual, so it cannot smuggle in a formula.
+     */
+    public static function phone(?string $value): string
+    {
+        $value = trim((string) $value);
+
+        return preg_match('/^\+?[0-9][0-9 .\-]{5,19}$/', $value) === 1 ? '="'.$value.'"' : self::cell($value);
+    }
+
+    /**
      * Text starting with = + - @ (or a tab / carriage return that some programs
      * skip before the sign) is prefixed with a single quote so it stays text.
      */
@@ -55,6 +68,10 @@ final class CsvExport
         }
 
         $text = (string) $value;
+
+        if (preg_match('/^="\+?[0-9][0-9 .\-]{5,19}"$/', $text) === 1) {
+            return $text; // produced by phone()
+        }
 
         return $text !== '' && in_array($text[0], ['=', '+', '-', '@', "\t", "\r"], true) ? "'".$text : $text;
     }

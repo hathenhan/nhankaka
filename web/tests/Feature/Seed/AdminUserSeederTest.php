@@ -13,14 +13,6 @@ class AdminUserSeederTest extends TestCase
 {
     use RefreshDatabase;
 
-    protected function tearDown(): void
-    {
-        $this->setEnv('ADMIN_EMAIL', null);
-        $this->setEnv('ADMIN_PASSWORD', null);
-
-        parent::tearDown();
-    }
-
     public function test_creates_an_admin_with_the_configured_credentials(): void
     {
         $this->setEnv('ADMIN_EMAIL', 'boss@example.test');
@@ -66,16 +58,11 @@ class AdminUserSeederTest extends TestCase
         $this->assertSame(UserRole::Admin, User::query()->where('email', 'editor@example.test')->firstOrFail()->role);
     }
 
+    /** The seeder reads config('site.seed.*'), never env(): env() is empty after config:cache. */
     private function setEnv(string $key, ?string $value): void
     {
-        if ($value === null) {
-            putenv($key);
-            unset($_ENV[$key], $_SERVER[$key]);
+        $map = ['ADMIN_EMAIL' => 'site.seed.admin_email', 'ADMIN_PASSWORD' => 'site.seed.admin_password'];
 
-            return;
-        }
-
-        putenv("{$key}={$value}");
-        $_ENV[$key] = $_SERVER[$key] = $value;
+        config([$map[$key] => $value]);
     }
 }

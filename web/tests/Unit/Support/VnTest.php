@@ -131,4 +131,24 @@ class VnTest extends TestCase
         $this->assertSame(Vn::searchText('may chay bo'), Vn::searchText('Máy Chạy Bộ'));
         $this->assertSame(Vn::searchText('PHONG XONG HOI'), Vn::searchText('phòng xông hơi'));
     }
+
+    public function test_in_sentence_lowers_only_a_common_noun(): void
+    {
+        $this->assertSame('xe nâng stacker điện 1 tấn FLT-ST10', Vn::inSentence('Xe nâng stacker điện 1 tấn FLT-ST10'));
+        $this->assertSame('máy làm đá viên 30 kg/ngày', Vn::inSentence('Máy làm đá viên 30 kg/ngày'));
+        $this->assertSame('Toshiko T21 Pro', Vn::inSentence('Toshiko T21 Pro'));
+        $this->assertSame('LED cảm ứng', Vn::inSentence('LED cảm ứng'));
+        $this->assertSame('T63 bản đặc biệt', Vn::inSentence('T63 bản đặc biệt'));
+        $this->assertSame('', Vn::inSentence('  '));
+    }
+
+    public function test_format_phone_groups_digits_for_reading(): void
+    {
+        $this->assertSame('0981 580 000', Vn::formatPhone('0981580000'));
+        $this->assertSame('0981 580 000', Vn::formatPhone('+84 981.580.000'));
+        $this->assertSame('028 3812 3456', Vn::formatPhone('02838123456'));
+        $this->assertSame('1900 123 456', Vn::formatPhone('1900123456'));
+        $this->assertSame('Liên hệ', Vn::formatPhone(' Liên hệ '));
+        $this->assertSame('', Vn::formatPhone(null));
+    }
 }

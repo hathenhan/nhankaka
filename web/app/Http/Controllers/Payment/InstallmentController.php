@@ -64,7 +64,7 @@ class InstallmentController extends Controller
         [$selectedPlan, $selectedPercent] = $this->selection($request, $plans);
 
         $seo = SeoData::make()
-            ->title('Mua trả góp '.$product->name)
+            ->title('Mua trả góp '.Vn::inSentence($product->name))
             ->description('Tính số tiền trả góp hằng tháng cho '.$product->name.' qua thẻ tín dụng hoặc công ty tài chính và đăng ký để Toshiko gọi lại hoàn tất hồ sơ.')
             ->canonical(route('installment.show', $product, false))
             ->noindex();

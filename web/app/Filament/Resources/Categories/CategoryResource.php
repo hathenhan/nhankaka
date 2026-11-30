@@ -8,6 +8,7 @@ use App\Filament\Resources\Categories\Pages\ListCategories;
 use App\Filament\Resources\Categories\RelationManagers\FilterGroupsRelationManager;
 use App\Filament\Resources\Categories\Schemas\CategoryForm;
 use App\Filament\Resources\Categories\Tables\CategoriesTable;
+use App\Filament\Support\SentenceCaseTitles;
 use App\Models\Category;
 use App\Providers\Filament\AdminPanelProvider;
 use BackedEnum;
@@ -20,6 +21,8 @@ use UnitEnum;
 
 class CategoryResource extends Resource
 {
+    use SentenceCaseTitles;
+
     protected static ?string $model = Category::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleGroup;

@@ -5,6 +5,7 @@ namespace App\Filament\Resources\FilterGroups;
 use App\Filament\Resources\FilterGroups\Pages\ManageFilterGroups;
 use App\Filament\Resources\FilterGroups\Schemas\FilterGroupForm;
 use App\Filament\Resources\FilterGroups\Tables\FilterGroupsTable;
+use App\Filament\Support\SentenceCaseTitles;
 use App\Models\FilterGroup;
 use App\Providers\Filament\AdminPanelProvider;
 use BackedEnum;
@@ -17,6 +18,8 @@ use UnitEnum;
 
 class FilterGroupResource extends Resource
 {
+    use SentenceCaseTitles;
+
     protected static ?string $model = FilterGroup::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedFunnel;

@@ -77,7 +77,7 @@ final class Navigation
      *
      *     [
      *         'groups' => [                      // only groups that have items
-     *             ['key' => 'health', 'label' => 'Chăm sóc sức khoẻ', 'icon' => 'heroicon-o-heart', 'items' => [
+     *             ['key' => 'health', 'label' => 'Chăm sóc sức khỏe', 'icon' => 'heroicon-o-heart', 'items' => [
      *                 ['name' => 'Ghế massage', 'url' => '/ghe-massage', 'icon' => 'heroicon-o-…', 'children' => [
      *                     ['name' => 'Ghế massage cao cấp', 'url' => '/ghe-massage/ghe-massage-cao-cap'],
      *                 ]],

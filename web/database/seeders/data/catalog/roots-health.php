@@ -10,6 +10,8 @@ return [
         'slug' => 'ghe-massage',
         'name' => 'Ghế massage',
         'icon' => 'heart',
+        // Home tile artwork: a product cut-out on a white background (shown with mix-blend-multiply).
+        'image' => 'https://toshiko.vn/storage/files/Images_product_2025/ghe-massage-toshiko-t9-600x600-le-50px.jpg',
         'is_featured' => true,
         'short_description' => 'Ghế massage toàn thân Toshiko chính hãng: con lăn 3D, 4D, 5D, nhiệt hồng ngoại, túi khí và trả góp 0%. Miễn phí giao lắp toàn quốc, bảo hành động cơ dài hạn.',
         'meta_title' => 'Ghế massage toàn thân chính hãng, giá tốt',
@@ -58,6 +60,8 @@ HTML,
         'slug' => 'may-chay-bo',
         'name' => 'Máy chạy bộ',
         'icon' => 'bolt',
+        // Home tile artwork: a product cut-out on a white background (shown with mix-blend-multiply).
+        'image' => 'https://toshiko.vn/storage/files/Images_product_2025/web%202-23.jpg',
         'is_featured' => true,
         'short_description' => 'Máy chạy bộ điện Toshiko đa năng, đơn năng và gấp gọn cho gia đình: động cơ êm, tải trọng cao, bảo hành dài, miễn phí giao lắp.',
         'meta_title' => 'Máy chạy bộ điện tại nhà chính hãng, giá tốt',
@@ -97,6 +101,8 @@ HTML,
         'slug' => 'xe-dap-tap',
         'name' => 'Xe đạp tập',
         'icon' => 'arrow-path',
+        // Home tile artwork: a product cut-out on a white background (shown with mix-blend-multiply).
+        'image' => 'https://toshiko.vn/storage/files/%E1%BA%A2nh%20s%E1%BA%A3n%20ph%E1%BA%A9m/X12(1).jpg',
         'is_featured' => true,
         'short_description' => 'Xe đạp tập thể dục tại nhà Toshiko: khung chắc, chạy êm, kháng lực đa cấp, màn hình LCD. Phù hợp cả người cao tuổi và người phục hồi chức năng.',
         'meta_title' => 'Xe đạp tập thể dục tại nhà chính hãng, giá tốt',
@@ -138,6 +144,8 @@ HTML,
         'slug' => 'may-massage',
         'name' => 'Máy massage',
         'icon' => 'hand-raised',
+        // Home tile artwork: a product cut-out on a white background (shown with mix-blend-multiply).
+        'image' => 'https://toshiko.vn/storage/files/%E1%BA%A2nh%20s%E1%BA%A3n%20ph%E1%BA%A9m/May-massage-mat-toshiko-m3-8.jpg',
         'is_featured' => true,
         'short_description' => 'Máy massage cổ vai gáy, mắt, lưng, chân, súng massage, gối và đai massage hồng ngoại: nhỏ gọn, dùng tại nhà hoặc văn phòng, giá từ 499.000đ.',
         'meta_title' => 'Máy massage cổ vai gáy, mắt, lưng, chân chính hãng',
@@ -178,12 +186,14 @@ HTML,
         'slug' => 'phong-xong-hoi',
         'name' => 'Phòng xông hơi',
         'icon' => 'fire',
+        // Home tile artwork: a product cut-out on a white background (shown with mix-blend-multiply).
+        'image' => 'https://toshiko.vn/storage/files/Images_product_2025/phong-xong-hoi-sauna-box-Toshiko-S2-1.jpeg',
         'is_featured' => false,
         'short_description' => 'Phòng xông hơi khô, hồng ngoại và sauna box gỗ cao cấp cho gia đình, spa, phòng gym: lắp đặt nhanh, tiết kiệm điện, an toàn.',
         'meta_title' => 'Phòng xông hơi gia đình, sauna box chính hãng',
         'meta_description' => 'Phòng xông hơi khô, hồng ngoại, sauna box gỗ cao cấp cho gia đình và spa. Lắp đặt tận nơi, bảo hành chính hãng, trả góp 0%.',
         'content' => <<<'HTML'
-<h2>Xông hơi tại nhà: thư giãn và chăm sóc sức khoẻ</h2>
+<h2>Xông hơi tại nhà: thư giãn và chăm sóc sức khỏe</h2>
 <p>Phòng xông hơi giúp cơ thể đổ mồ hôi, làm ấm cơ khớp, giảm căng thẳng và hỗ trợ ngủ ngon. Đặt sauna ngay tại nhà giúp bạn tiết kiệm thời gian đến spa, riêng tư và chủ động lịch trình. Với những người hay tập thể thao, xông hơi sau buổi tập còn giúp cơ thư giãn nhanh hơn.</p>
 <h2>Các loại phòng xông hơi</h2>
 <ul>
@@ -218,6 +228,8 @@ HTML,
         'slug' => 'thiet-bi-ho-tro',
         'name' => 'Thiết bị hỗ trợ chức năng',
         'icon' => 'lifebuoy',
+        // Home tile artwork: a product cut-out on a white background (shown with mix-blend-multiply).
+        'image' => 'https://toshiko.vn/storage/files/Images_product_2025/Toshiko-P9-4.jpg',
         'is_featured' => false,
         'short_description' => 'Dòng P1–P9 hỗ trợ người cao tuổi, người sau tai biến và người khuyết tật: ghế nâng hạ, xe lăn đa năng, giường chăm sóc tại nhà.',
         'meta_title' => 'Thiết bị hỗ trợ người cao tuổi, ghế nâng hạ, xe lăn',
@@ -256,13 +268,15 @@ HTML,
         'slug' => 'dung-cu-the-thao',
         'name' => 'Dụng cụ thể thao',
         'icon' => 'trophy',
+        // Home tile artwork: a product cut-out on a white background (shown with mix-blend-multiply).
+        'image' => 'https://toshiko.vn/storage/files/Images_product_2025/may-gap-bung-gb-01.jpg',
         'is_featured' => false,
         'short_description' => 'Máy gập bụng, máy tập cơ bụng và dụng cụ thể thao nhỏ gọn để tập tại nhà: bền, dễ cất giữ, giá hợp lý.',
         'meta_title' => 'Dụng cụ thể thao, máy gập bụng, tập cơ bụng tại nhà',
         'meta_description' => 'Máy gập bụng, máy tập cơ bụng và dụng cụ thể thao Toshiko nhỏ gọn, bền chắc, dễ cất giữ. Giao nhanh, bảo hành chính hãng.',
         'content' => <<<'HTML'
 <h2>Dụng cụ thể thao nhỏ gọn cho góc tập tại nhà</h2>
-<p>Không cần phòng gym rộng, chỉ với vài dụng cụ thể thao gọn nhẹ bạn cũng có thể duy trì vóc dáng và sức khoẻ. Máy gập bụng, máy tập cơ bụng, dây kháng lực, con lăn tập bụng hay tạ tay chiếm ít diện tích, giá hợp lý và có thể tập xen kẽ với các thiết bị lớn như máy chạy bộ, xe đạp tập.</p>
+<p>Không cần phòng gym rộng, chỉ với vài dụng cụ thể thao gọn nhẹ bạn cũng có thể duy trì vóc dáng và sức khỏe. Máy gập bụng, máy tập cơ bụng, dây kháng lực, con lăn tập bụng hay tạ tay chiếm ít diện tích, giá hợp lý và có thể tập xen kẽ với các thiết bị lớn như máy chạy bộ, xe đạp tập.</p>
 <h2>Máy gập bụng và máy tập cơ bụng</h2>
 <p>Máy gập bụng giúp giữ đúng tư thế, giảm áp lực lên cổ và lưng dưới so với gập bụng tay không. Khi chọn nên ưu tiên khung thép chắc, đệm lưng dày, có nhiều mức điều chỉnh độ khó và chân xếp gọn. Máy tập cơ bụng điện kích thích cơ bằng xung nhẹ, phù hợp làm thêm cùng bài tập chủ động, không thay thế hoàn toàn vận động.</p>
 <h2>Gợi ý kết hợp bài tập</h2>

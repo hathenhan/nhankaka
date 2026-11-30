@@ -11,6 +11,12 @@
         <p class="mb-1.5 text-xs font-bold uppercase tracking-[0.14em] text-brand">{{ $product->brand->name }}</p>
     @endif
 
+    @if ($product->is_demo)
+        <p class="mb-2">
+            <x-ui.badge tone="neutral" title="Thông số và giá minh họa, cập nhật trước khi mở bán">Sản phẩm mẫu – thông số minh họa</x-ui.badge>
+        </p>
+    @endif
+
     <h1 class="text-[1.625rem] leading-tight sm:text-3xl lg:text-[2rem]">{{ $page->heading }}</h1>
 
     @if ($chips !== [])

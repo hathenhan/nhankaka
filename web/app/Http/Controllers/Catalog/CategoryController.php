@@ -199,11 +199,8 @@ class CategoryController extends Controller
             Schema::faq($faqs),
         );
 
-        if ($rental) {
-            foreach ($items as $product) {
-                $seo->schema(Schema::rentalService($product));
-            }
-        }
+        // No Product nodes here: Google takes Product markup from the product's own page only, a
+        // listing carries the ItemList. Each rental page has its own rental Product node.
 
         return $seo;
     }

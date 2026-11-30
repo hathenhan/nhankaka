@@ -3,6 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Support\InitialsAvatarProvider;
+use App\Http\Middleware\SecurityHeaders;
 use App\Support\Settings;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -67,6 +68,9 @@ class AdminPanelProvider extends PanelProvider
             ->pages([Dashboard::class])
             ->widgets([AccountWidget::class])
             ->middleware([
+                // The panel does not use the `web` group: without this it has no X-Frame-Options
+                // (clickjacking), nosniff, Referrer-Policy or HSTS. CSP already skips backend/*.
+                SecurityHeaders::class,
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,
                 StartSession::class,

@@ -78,7 +78,7 @@
         @else
             <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
                 @foreach ($posts as $post)
-                    <li>@include('content.blog.partials.card', ['post' => $post, 'loading' => $loop->index < 3 && ! $featured ? 'eager' : 'lazy'])</li>
+                    <li>@include('content.blog.partials.card', ['post' => $post, 'loading' => $loop->index < 3 && ! $featured ? 'eager' : 'lazy', 'heading' => $featured ? 'h3' : 'h2'])</li>
                 @endforeach
             </ul>
             <x-ui.pagination :paginator="$posts" />

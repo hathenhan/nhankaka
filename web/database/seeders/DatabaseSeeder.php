@@ -21,7 +21,7 @@ class DatabaseSeeder extends Seeder
             ToshikoCatalogSeeder::class,
         ]);
 
-        if (filter_var(env('SEED_DEMO', true), FILTER_VALIDATE_BOOLEAN)) {
+        if (config('site.seed.demo', true)) {
             $this->call(DemoIndustrialSeeder::class);
         }
 

@@ -71,6 +71,8 @@ class CheckoutRequest extends SalesRequest
             'payment_option' => ['required', Rule::enum(PaymentOption::class)],
             'payment_method' => ['required', 'string', Rule::in($gateways)],
             'agree' => ['accepted'],
+            // What the page showed as the order total: compared with the real total, never used as a price.
+            'expected_total' => ['nullable', 'integer', 'min:0'],
             'website' => ['nullable', 'string', 'max:255'],
         ];
     }
@@ -97,6 +99,7 @@ class CheckoutRequest extends SalesRequest
             'payment_method.required' => 'Vui lòng chọn phương thức thanh toán.',
             'payment_method.in' => 'Phương thức thanh toán không hợp lệ hoặc đang tạm ngưng.',
             'agree.accepted' => 'Vui lòng đồng ý với điều khoản mua hàng để tiếp tục.',
+            'expected_total.*' => 'Phiên đặt hàng đã hết hạn. Vui lòng kiểm tra lại thông tin và bấm Đặt hàng lần nữa.',
         ];
     }
 
@@ -137,6 +140,7 @@ class CheckoutRequest extends SalesRequest
             paymentOption: PaymentOption::from($data['payment_option']),
             customerId: $customerId === null ? null : (int) $customerId,
             attribution: Attribution::for($this)->toArray(),
+            expectedTotal: isset($data['expected_total']) ? (int) $data['expected_total'] : null,
         );
     }
 }

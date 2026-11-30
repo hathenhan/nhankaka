@@ -156,8 +156,8 @@ class ContentSeeder extends Seeder
         foreach ($banners as $index => [$placement, $title, $subtitle, $file, $link]) {
             Banner::query()->updateOrCreate(['placement' => $placement->value, 'title' => $title], [
                 'subtitle' => $subtitle,
-                'image_path' => "/images/demo/banners/{$file}.svg",
-                'mobile_image_path' => "/images/demo/banners/{$file}-mobile.svg",
+                'image_path' => "/images/demo/banners/{$file}.webp",
+                'mobile_image_path' => "/images/demo/banners/{$file}-mobile.webp",
                 'link_url' => $link,
                 'is_active' => true,
                 'sort_order' => ($index + 1) * 10,

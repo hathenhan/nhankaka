@@ -84,12 +84,12 @@ HTML,
         'footer_group' => 'about',
         'sort_order' => 10,
         'meta_title' => 'Giới thiệu Toshiko',
-        'meta_description' => 'Toshiko cung cấp thiết bị chăm sóc sức khoẻ, thiết bị công nghiệp bán và cho thuê: ghế massage, máy chạy bộ, máy làm đá, xe nâng điện, pin xe nâng.',
+        'meta_description' => 'Toshiko cung cấp thiết bị chăm sóc sức khỏe, thiết bị công nghiệp bán và cho thuê: ghế massage, máy chạy bộ, máy làm đá, xe nâng điện, pin xe nâng.',
         'content' => <<<'HTML'
 <h2>Toshiko là ai?</h2>
-<p>Toshiko là thương hiệu Việt Nam chuyên thiết bị chăm sóc sức khoẻ và phục hồi chức năng cho gia đình: ghế massage, máy chạy bộ, xe đạp tập, máy massage, phòng xông hơi và thiết bị hỗ trợ người cao tuổi.</p>
+<p>Toshiko là thương hiệu Việt Nam chuyên thiết bị chăm sóc sức khỏe và phục hồi chức năng cho gia đình: ghế massage, máy chạy bộ, xe đạp tập, máy massage, phòng xông hơi và thiết bị hỗ trợ người cao tuổi.</p>
 <h2>Mở rộng sang thiết bị công nghiệp</h2>
-<p>Bên cạnh nhóm sản phẩm sức khoẻ, Toshiko cung cấp máy làm đá, xe nâng điện và pin xe nâng cho doanh nghiệp, theo hình thức bán, cho thuê hoặc báo giá riêng cho từng dự án.</p>
+<p>Bên cạnh nhóm sản phẩm sức khỏe, Toshiko cung cấp máy làm đá, xe nâng điện và pin xe nâng cho doanh nghiệp, theo hình thức bán, cho thuê hoặc báo giá riêng cho từng dự án.</p>
 <h2>Cam kết</h2>
 <ul>
 <li>Sản phẩm chính hãng, thông tin minh bạch.</li>

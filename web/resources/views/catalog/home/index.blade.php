@@ -136,7 +136,7 @@
                             <li>
                                 <a href="{{ $category->url }}" class="group/tile flex h-full flex-col items-center overflow-hidden rounded-md border border-line bg-linear-to-b from-white to-lav p-2 text-center transition-[border-color,box-shadow] hover:border-brand/40 hover:shadow-card sm:p-3">
                                     <span class="block aspect-square w-full">
-                                        <x-img :src="$tile['image']" :alt="$category->name" width="240" height="240" sizes="(min-width: 1024px) 170px, 30vw" class="size-full object-contain transition-transform duration-300 group-hover/tile:scale-105" />
+                                        <x-img :src="$tile['image']" :alt="$category->name" width="240" height="240" sizes="(min-width: 1024px) 170px, 30vw" class="size-full object-contain mix-blend-multiply transition-transform duration-300 group-hover/tile:scale-105" />
                                     </span>
                                     <span class="mt-1.5 line-clamp-2 text-[13px] font-semibold leading-snug text-ink group-hover/tile:text-brand sm:text-[15px]">{{ $category->name }}</span>
                                 </a>
@@ -169,7 +169,7 @@
                         </div>
                     </div>
                     @if ($flash['name'])
-                        <p class="text-sm font-semibold text-cta">{{ $flash['name'] }} · Số lượng có hạn</p>
+                        <p class="text-sm font-semibold text-white">{{ $flash['name'] }} · Số lượng có hạn</p>
                     @endif
                 </div>
                 @include('catalog.partials.listing.rail', ['products' => $flash['products']->take(5), 'cols' => 5])

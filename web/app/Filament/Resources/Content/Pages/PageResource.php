@@ -9,6 +9,7 @@ use App\Filament\Resources\Content\Pages\Pages\EditPage;
 use App\Filament\Resources\Content\Pages\Pages\ListPages;
 use App\Filament\Support\Columns;
 use App\Filament\Support\Fields;
+use App\Filament\Support\SentenceCaseTitles;
 use App\Filament\Support\SeoFields;
 use App\Models\Page;
 use App\Providers\Filament\AdminPanelProvider;
@@ -36,6 +37,8 @@ use UnitEnum;
  */
 class PageResource extends Resource
 {
+    use SentenceCaseTitles;
+
     protected static ?string $model = Page::class;
 
     protected static ?string $slug = 'pages';

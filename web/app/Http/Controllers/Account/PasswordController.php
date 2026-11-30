@@ -33,15 +33,21 @@ class PasswordController extends Controller
     public function sendLink(ForgotPasswordRequest $request): RedirectResponse
     {
         if (! $request->isSpam()) {
-            // Whatever the outcome (no account, deactivated, throttled) is not shown.
-            Password::broker('customers')->sendResetLink(
-                ['email' => (string) $request->validated('email')],
-                static function (Customer $customer, string $token): void {
-                    if ($customer->is_active) {
-                        $customer->notify(new ResetPasswordNotification($token));
-                    }
-                },
-            );
+            $email = (string) $request->validated('email');
+
+            // Whatever the outcome (no account, deactivated, throttled) is not shown, and it is
+            // worked out after the response has gone: hashing a token for an account that exists
+            // takes measurably longer than finding none, which would tell the two apart.
+            defer(static function () use ($email): void {
+                Password::broker('customers')->sendResetLink(
+                    ['email' => $email],
+                    static function (Customer $customer, string $token): void {
+                        if ($customer->is_active) {
+                            $customer->notify(new ResetPasswordNotification($token));
+                        }
+                    },
+                );
+            });
         }
 
         return back()->with('status', self::SENT);

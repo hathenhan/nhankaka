@@ -6,6 +6,7 @@ use App\Enums\LeadStatus;
 use App\Enums\LeadType;
 use App\Filament\Resources\Products\ProductResource;
 use App\Filament\Resources\Sales\Leads\Pages\ManageLeads;
+use App\Filament\Support\SentenceCaseTitles;
 use App\Models\Lead;
 use App\Providers\Filament\AdminPanelProvider;
 use BackedEnum;
@@ -30,6 +31,8 @@ use UnitEnum;
  */
 class LeadResource extends Resource
 {
+    use SentenceCaseTitles;
+
     protected static ?string $model = Lead::class;
 
     protected static ?string $slug = 'leads';

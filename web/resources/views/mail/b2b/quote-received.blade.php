@@ -15,7 +15,7 @@
             <p style="margin:0 0 6px;"><strong>Nhu cầu:</strong> {{ $quote->need->label() }}</p>
             @if ($quote->product)<p style="margin:0 0 6px;"><strong>Sản phẩm:</strong> {{ $quote->product->name }}</p>@endif
             <p style="margin:0 0 12px;"><strong>Số lượng:</strong> {{ $quote->quantity }}</p>
-            <p style="margin:0 0 12px;">Chuyên viên sẽ gọi cho bạn trong vòng 30 phút làm việc{{ filled($hours) ? ' ('.$hours.')' : '' }} và gửi báo giá chi tiết trong ngày làm việc.</p>
+            <p style="margin:0 0 12px;">Chuyên viên sẽ gọi cho bạn trong giờ làm việc{{ filled($hours) ? ' ('.$hours.')' : '' }} và gửi báo giá chi tiết sau khi xác nhận nhu cầu.</p>
             @if (filled($hotline))<p style="margin:0;">Cần gấp, gọi hotline <a href="tel:{{ preg_replace('/\D+/', '', $hotline) }}" style="color:#4c2a92;font-weight:bold;">{{ $hotline }}</a>.</p>@endif
         </td></tr>
     </table>

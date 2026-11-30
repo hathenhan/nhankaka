@@ -63,7 +63,7 @@
         <h1 class="font-display text-[1.75rem] font-bold leading-tight text-ink sm:text-4xl">Thanh toán</h1>
         <p class="mt-1 text-[15px] text-muted">Điền thông tin nhận hàng, chọn cách thanh toán và hoàn tất đơn hàng.</p>
 
-        @if ($errors->any())
+        @if ($errors->any() && $errors->keys() !== ['code'])
             <x-ui.alert type="error" class="mt-5" title="Chưa đặt được hàng">
                 @if ($errors->has('checkout'))
                     {{ $errors->first('checkout') }}
@@ -72,6 +72,17 @@
                 @endif
             </x-ui.alert>
         @endif
+
+        {{-- Coupon box of the summary: its controls belong to this form through the `form` attribute.
+             With JavaScript the checkout form itself is posted (checkoutForm.sendCoupon), so everything
+             already typed comes back; without it only the code is sent. --}}
+        <form id="checkout-coupon" method="post" action="{{ $coupon ? route('cart.coupon.remove') : route('cart.coupon.apply') }}" class="hidden">
+            @csrf
+            @if ($coupon)
+                @method('DELETE')
+            @endif
+            <input type="hidden" name="return_to" value="checkout">
+        </form>
 
         <form
             method="post"
@@ -83,6 +94,8 @@
         >
             @csrf
             <input type="hidden" name="checkout_token" value="{{ $token }}">
+            {{-- The total shown on this page. The server only compares it with the real total (a price that changed meanwhile is shown again instead of charged); it is never used as a price. --}}
+            <input type="hidden" name="expected_total" value="{{ $totals->grandTotal }}">
 
             {{-- Honeypot: people never see or fill this field. --}}
             <div class="hidden" aria-hidden="true">
@@ -202,6 +215,46 @@
                         </li>
                     @endforeach
                 </ul>
+
+                {{-- Coupon --}}
+                <div class="mt-1 border-t border-line pt-4">
+                    @if ($coupon)
+                        <div class="flex items-center justify-between gap-3 rounded-md border border-dashed border-ok/50 bg-ok-soft px-3.5 py-2">
+                            <p class="min-w-0 text-sm text-ink">
+                                <span class="flex items-center gap-1.5 font-semibold text-ok"><x-heroicon-o-ticket class="size-5 shrink-0" /> <span class="truncate">{{ $coupon->code }}</span></span>
+                                @if ($coupon->description)
+                                    <span class="mt-0.5 block text-[13px] text-ink-2">{{ $coupon->description }}</span>
+                                @endif
+                            </p>
+                            <button type="submit" form="checkout-coupon" class="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-sm px-2 text-sm font-semibold text-brand hover:text-ink">Gỡ mã</button>
+                        </div>
+                    @else
+                        <label for="checkout-coupon-code" class="text-sm font-semibold text-ink">Mã giảm giá</label>
+                        <div class="mt-1.5 flex gap-2">
+                            <input
+                                id="checkout-coupon-code"
+                                type="text"
+                                name="code"
+                                form="checkout-coupon"
+                                value="{{ old('code') }}"
+                                maxlength="50"
+                                autocomplete="off"
+                                autocapitalize="characters"
+                                placeholder="Nhập mã giảm giá"
+                                @error('code') aria-invalid="true" aria-describedby="checkout-coupon-error" @enderror
+                                class="block min-h-12 w-full min-w-0 rounded-sm border border-line-2 bg-white px-3.5 text-[15px] uppercase text-ink placeholder:normal-case placeholder:text-muted hover:border-brand/60 focus-visible:border-brand"
+                            >
+                            <x-ui.button type="submit" form="checkout-coupon" variant="outline" size="md" class="shrink-0">Áp dụng</x-ui.button>
+                        </div>
+                        @error('code')
+                            <p id="checkout-coupon-error" class="mt-1.5 text-[13px] font-medium text-sale" role="alert">{{ $message }}</p>
+                        @enderror
+                    @endif
+
+                    @if (session('cart_status'))
+                        <p class="mt-1.5 text-[13px] font-medium text-ok" role="status">{{ session('cart_status') }}</p>
+                    @endif
+                </div>
 
                 @include('sales.cart.partials.totals', ['totals' => $totals, 'payNow' => false])
 

@@ -18,6 +18,7 @@ class SchedulerTest extends TestCase
         'rentals:sync-status' => 1,
         'rentals:remind-expiring' => 1,
         'queue:prune-failed' => 1,
+        'cache:prune-expired' => 1,
         'auth:clear-resets' => 2, // admin broker + customer broker
     ];
 

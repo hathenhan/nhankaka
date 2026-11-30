@@ -66,7 +66,6 @@ class AuditCommandTest extends SeoTestCase
         $this->assertSame(200, $report->status);
         $this->assertSame([], $report->errors);
         $this->assertSame([], $report->warnings);
-        $this->assertFalse($report->isSkipped());
         $this->assertSame(1, $report->h1Count);
         $this->assertSame(['BreadcrumbList'], $report->schemaTypes);
         $this->assertSame('https://shop.test/seo-fake/ok', $report->canonical);
@@ -164,19 +163,17 @@ class AuditCommandTest extends SeoTestCase
         ], $this->report('/seo-fake/crumbs')->errors);
     }
 
-    public function test_status_handling_not_built_pages_are_skipped_not_failed(): void
+    public function test_every_page_that_does_not_answer_200_is_a_finding(): void
     {
+        // All modules exist now: a stub, a missing controller or an unrouted prefix is a defect, never "skipped".
         Route::get('/seo-fake/stub', fn () => abort(501, 'Not implemented yet'));
         Route::get('/seo-fake/missing-class', fn () => app('App\\Http\\Controllers\\Nope\\DoesNotExist'));
         Route::get('/seo-fake/moved', fn () => redirect('/seo-fake/ok', 301));
         Route::get('/seo-fake/error', fn () => abort(500));
         Route::get('/seo-fake/ok', fn () => response($this->html('/seo-fake/ok')));
 
-        $stub = $this->report('/seo-fake/stub');
-        $this->assertSame('chưa triển khai (HTTP 501)', $stub->skipped);
-        $this->assertSame([], $stub->errors);
-
-        $this->assertNotNull($this->report('/seo-fake/missing-class')->skipped);
+        $this->assertSame(['HTTP 501'], $this->report('/seo-fake/stub')->errors);
+        $this->assertSame(['HTTP 500'], $this->report('/seo-fake/missing-class')->errors);
 
         $moved = $this->report('/seo-fake/moved');
         $this->assertSame(301, $moved->status);
@@ -184,12 +181,25 @@ class AuditCommandTest extends SeoTestCase
         $this->assertCount(1, $moved->warnings);
 
         config(['site.reserved_slugs' => [...config('site.reserved_slugs'), 'seo-pending']]);
-        $unrouted = $this->report('/seo-pending/abc');
-        $this->assertSame('chưa có route (module chưa triển khai)', $unrouted->skipped);
-        $this->assertSame([], $unrouted->errors);
+        $this->assertSame(['HTTP 404'], $this->report('/seo-pending/abc')->errors);
 
         $this->assertSame(['HTTP 500'], $this->report('/seo-fake/error')->errors);
         $this->assertSame(['HTTP 404'], $this->report('/seo-fake/never-defined')->errors);
+    }
+
+    public function test_images_of_alpine_templates_are_not_judged_before_they_are_rendered(): void
+    {
+        $this->page('/seo-fake/alpine', ['body' => implode('', [
+            '<img src="/a.jpg" alt="" width="10" height="10">',
+            '<template x-for="item in items"><a :href="item.url"><img :src="item.image" :alt="item.name" width="240" height="240"></a></template>',
+            '<img x-bind:src="photo" x-bind:alt="caption" width="10" height="10">',
+            '<img src="/no-alt.jpg" width="10" height="10">',
+        ])]);
+
+        $report = $this->report('/seo-fake/alpine');
+
+        $this->assertSame(['1 ảnh thiếu thuộc tính alt'], $report->errors);
+        $this->assertSame([], $report->warnings);
     }
 
     public function test_internal_links_are_checked_and_broken_ones_reported(): void
@@ -208,9 +218,10 @@ class AuditCommandTest extends SeoTestCase
 
         $report = $this->report('/seo-fake/links');
 
-        $this->assertSame(['/seo-fake/gone', '/seo-fake/gone2?x=1'], $report->brokenLinks);
+        $this->assertSame(['/seo-fake/gone', '/seo-fake/gone2?x=1', '/seo-fake/stub'], $report->brokenLinks);
         $this->assertContains('Liên kết nội bộ lỗi 404: /seo-fake/gone', $report->errors);
-        $this->assertCount(2, $report->errors);
+        $this->assertContains('Liên kết nội bộ lỗi 501: /seo-fake/stub', $report->errors);
+        $this->assertCount(3, $report->errors);
     }
 
     public function test_duplicate_titles_and_descriptions_are_flagged_by_a_run(): void
@@ -232,15 +243,15 @@ class AuditCommandTest extends SeoTestCase
     {
         $this->page('/seo-fake/ok');
         $this->page('/seo-fake/bad', ['title' => '']);
-        Route::get('/seo-fake/stub', fn () => abort(501));
-        $this->fakeTargets([['url' => '/seo-fake/ok', 'kind' => 'page'], ['url' => '/seo-fake/stub', 'kind' => 'category']]);
+        $this->page('/seo-fake/ok2');
+        $this->fakeTargets([['url' => '/seo-fake/ok', 'kind' => 'page'], ['url' => '/seo-fake/ok2', 'kind' => 'category']]);
 
         $this->assertSame(0, Artisan::call('seo:audit', ['--json' => true]));
         $clean = json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR);
-        $this->assertSame(['pages' => 2, 'inspected' => 1, 'skipped' => 1, 'errors' => 0, 'warnings' => 0], $clean['summary']);
+        $this->assertSame(['pages' => 2, 'errors' => 0, 'warnings' => 0], $clean['summary']);
         $this->assertSame('/seo-fake/ok', $clean['pages'][0]['url']);
         $this->assertSame(1, $clean['pages'][0]['h1_count']);
-        $this->assertNotNull($clean['pages'][1]['skipped']);
+        $this->assertArrayNotHasKey('skipped', $clean['pages'][1]);
 
         $this->fakeTargets([['url' => '/seo-fake/ok', 'kind' => 'page'], ['url' => '/seo-fake/bad', 'kind' => 'page']]);
 
@@ -252,7 +263,7 @@ class AuditCommandTest extends SeoTestCase
         $this->assertSame(1, Artisan::call('seo:audit'));
         $text = Artisan::output();
         $this->assertStringContainsString('LỖI  /seo-fake/bad: Thiếu thẻ title', $text);
-        $this->assertStringContainsString('2 trang: 2 đã kiểm tra, 0 bỏ qua; 1 lỗi', $text);
+        $this->assertStringContainsString('2 trang đã kiểm tra: 1 lỗi', $text);
     }
 
     public function test_limit_option_is_validated_and_applied(): void

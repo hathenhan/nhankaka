@@ -11,6 +11,7 @@ use App\Services\Catalog\PriceQuote;
 use App\Support\Money;
 use App\Support\Seo\SeoData;
 use App\Support\Settings;
+use App\Support\Vn;
 
 /**
  * Fallback titles and descriptions for pages whose editors left the meta fields
@@ -90,7 +91,7 @@ final class MetaDefaults
     public static function forRentalProduct(Product $product): MetaText
     {
         $product->loadMissing('minRentalPlan');
-        $name = self::plain($product->name);
+        $name = Vn::inSentence(self::plain($product->name));
         $plan = $product->minRentalPlan;
 
         if ($plan === null) {

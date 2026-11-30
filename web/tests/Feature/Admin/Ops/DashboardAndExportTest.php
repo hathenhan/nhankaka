@@ -120,6 +120,9 @@ class DashboardAndExportTest extends TestCase
         $this->assertStringContainsString("'@cmd", $content);
         $this->assertStringNotContainsString(',=HYPERLINK', $content);
         $this->assertStringContainsString('Chờ xác nhận', $content);
+        // Excel would turn 0981580000 into 981580000: the phone is written as a text formula.
+        $this->assertStringContainsString('"=""0981580000"""', $content);
+        $this->assertStringNotContainsString(',cod,', $content);
     }
 
     public function test_orders_csv_respects_the_date_range(): void

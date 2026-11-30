@@ -243,11 +243,31 @@ class StoreSeedTest extends TestCase
             }
         }
 
+        // Home tiles: every health root has its own cut-out artwork (not a product's banner image).
+        foreach (Category::query()->roots()->where('nav_group', 'health')->get() as $root) {
+            $this->assertNotEmpty($root->image_path, "{$root->slug} has no tile image");
+        }
+
+        // Cards use the live site's thumbnail (a clean cut-out), not the first gallery banner.
+        $t63 = Product::query()->where('slug', 'ghe-massage-toshiko-t63')->firstOrFail();
+        $this->assertStringContainsString('ghe-massage-toshiko-t63.jpg', $this->sourceOf((string) $t63->primaryImagePath()));
+
         foreach (Category::query()->whereNotNull('parent_id')->get() as $child) {
             $this->assertNotEmpty($child->short_description, $child->slug);
             $this->assertLessThanOrEqual(60, mb_strlen((string) $child->meta_title), $child->slug);
             $this->assertLessThanOrEqual(155, mb_strlen((string) $child->meta_description), $child->slug);
         }
+    }
+
+    public function test_production_seed_without_demo_products(): void
+    {
+        // Read from config('site.seed.demo'), not env(): env() is blind to .env after config:cache.
+        config(['site.seed.demo' => false]);
+
+        $this->seed(DatabaseSeeder::class);
+
+        $this->assertSame(0, Product::query()->where('is_demo', true)->count());
+        $this->assertGreaterThan(50, Product::query()->count());
     }
 
     public function test_demo_products_are_marked_and_complete(): void
@@ -363,6 +383,14 @@ class StoreSeedTest extends TestCase
         $text = trim((string) preg_replace('/\s+/u', ' ', strip_tags((string) preg_replace('#</?(p|li|ul|h\d)>#', ' ', (string) $html))));
 
         return count(explode(' ', $text));
+    }
+
+    /** The remote URL of a stored image path (downloaded files are mapped back through image-map.json). */
+    private function sourceOf(string $path): string
+    {
+        $map = json_decode((string) file_get_contents(database_path('seeders/data/toshiko/image-map.json')), true);
+
+        return (string) (array_search($path, (array) $map, true) ?: $path);
     }
 
     private function assertBetween(int $min, int $max, int $actual, string $message = ''): void

@@ -75,6 +75,29 @@ final class Vn
     }
 
     /**
+     * A phone number grouped for reading: mobile "0981580000" => "0981 580 000", landline
+     * "02838123456" => "028 3812 3456", hotline "1900123456" => "1900 123 456". Anything that is
+     * not a recognised Vietnamese number is returned trimmed and unchanged.
+     */
+    public static function formatPhone(?string $phone): string
+    {
+        $raw = trim((string) $phone);
+        $digits = self::normalizePhone($raw);
+
+        if ($digits === null || preg_match('/^\d+$/', $digits) !== 1) {
+            return $raw;
+        }
+
+        return match (true) {
+            preg_match('/^(1[89]00)(\d{3})(\d{3})$/', $digits, $m) === 1 => "{$m[1]} {$m[2]} {$m[3]}",
+            preg_match('/^(1[89]00)(\d{4})$/', $digits, $m) === 1 => "{$m[1]} {$m[2]}",
+            preg_match('/^(02\d)(\d{4})(\d{4})$/', $digits, $m) === 1 => "{$m[1]} {$m[2]} {$m[3]}",
+            preg_match('/^(0[35789]\d{2})(\d{3})(\d{3})$/', $digits, $m) === 1 => "{$m[1]} {$m[2]} {$m[3]}",
+            default => $raw,
+        };
+    }
+
+    /**
      * Whether the value is a Vietnamese mobile (10 digits, 03/05/07/08/09) or
      * landline (02 + 8–9 digits) number. Accepts any format normalizePhone() understands.
      */
@@ -106,6 +129,30 @@ final class Vn
     public static function slug(string $value): string
     {
         return Str::slug(self::unaccent($value));
+    }
+
+    /**
+     * A name used inside a sentence ("Cho thuê {name}"): the capital of a common noun is lowered
+     * ("Xe nâng điện 1,5 tấn" => "xe nâng điện 1,5 tấn"), while a proper name, an acronym or a
+     * model code keeps its case ("Toshiko T21", "LED", "FLT-ST10").
+     *
+     * @param  list<string>  $properNames  first words that are proper names (brands)
+     */
+    public static function inSentence(string $name, array $properNames = ['Toshiko', 'Kagawa']): string
+    {
+        $name = trim($name);
+        $first = (string) strtok($name, " \t");
+
+        if ($first === '' || in_array(mb_strtolower($first), array_map('mb_strtolower', $properNames), true)) {
+            return $name;
+        }
+
+        // Only "Xxxx": one capital followed by lower-case letters (no digits, no other capitals).
+        if (preg_match('/^\p{Lu}\p{Ll}+$/u', $first) !== 1) {
+            return $name;
+        }
+
+        return mb_strtolower(mb_substr($name, 0, 1)).mb_substr($name, 1);
     }
 
     /**

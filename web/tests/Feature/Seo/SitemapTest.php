@@ -11,6 +11,7 @@ use App\Models\ProductImage;
 use App\Models\RentalPlan;
 use App\Models\Store;
 use App\Services\Seo\SitemapBuilder;
+use App\Support\Cache\PageCacheVersion;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
@@ -101,7 +102,9 @@ class SitemapTest extends SeoTestCase
 
     public function test_categories_sitemap(): void
     {
-        ['root' => $root, 'child' => $child] = $this->catalog();
+        ['root' => $root, 'child' => $child, 'plain' => $plain] = $this->catalog();
+        Product::factory()->rentable()->create(['category_id' => $child->id]);
+        Product::factory()->create(['category_id' => $plain->id]);
         $inactiveRoot = Category::factory()->inactive()->create(['slug' => 'dang-an', 'rental_slug' => null]);
         Category::factory()->childOf($inactiveRoot)->create(['slug' => 'con-cua-an']);
         Category::factory()->childOf($root)->inactive()->create(['slug' => 'con-an']);
@@ -114,7 +117,26 @@ class SitemapTest extends SeoTestCase
             'https://shop.test/xe-nang-dien/xe-nang-ngoi-lai',
             'https://shop.test/thue-xe-nang-dien',
         ], $locs);
-        $this->assertNotNull($child->id);
+    }
+
+    public function test_empty_listings_are_left_out_because_they_are_served_noindex(): void
+    {
+        ['root' => $root, 'child' => $child, 'plain' => $plain] = $this->catalog();
+        $this->assertContains('https://shop.test/sitemap/pages.xml', $this->indexLocs());
+        $this->assertNotContains('https://shop.test/sitemap/categories.xml', $this->indexLocs());
+
+        // Sale-only products: the root and the child are listed, the rental landing is still empty.
+        Product::factory()->create(['category_id' => $child->id]);
+        PageCacheVersion::bump();
+
+        $this->assertEqualsCanonicalizing([
+            'https://shop.test/xe-nang-dien',
+            'https://shop.test/xe-nang-dien/xe-nang-ngoi-lai',
+        ], $this->locs('categories'));
+        $this->get('/thue-xe-nang-dien')->assertOk()->assertSee('<meta name="robots" content="noindex, follow">', false);
+        $this->get('/ghe-massage')->assertOk()->assertSee('<meta name="robots" content="noindex, follow">', false);
+        $this->assertNotNull($plain->id);
+        $this->assertNotNull($root->id);
     }
 
     public function test_products_sitemap_includes_and_excludes_the_right_products(): void
