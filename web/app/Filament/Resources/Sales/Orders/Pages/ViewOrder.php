@@ -206,7 +206,7 @@ class ViewOrder extends ViewRecord
             ->label('Đẩy lại CRM')
             ->icon(Heroicon::OutlinedArrowPath)
             ->authorize('update')
-            ->visible(fn (): bool => class_exists(PushOrderToCrm::class) && ! $this->getRecord()->isSyncedToCrm())
+            ->visible(fn (): bool => ! $this->getRecord()->isSyncedToCrm())
             ->requiresConfirmation()
             ->modalDescription('Đưa đơn vào hàng đợi để đồng bộ lại sang CRM Toshiko.')
             ->action(function (): void {

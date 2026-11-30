@@ -203,15 +203,15 @@ class SalesPagesTest extends TestCase
         OrderOperations::recordPayment($order, $order->grand_total + $order->deposit_total + 1, 'cash', null, null);
     }
 
-    public function test_direct_fallback_keeps_totals_consistent(): void
+    public function test_partial_manual_payments_keep_totals_consistent(): void
     {
         $order = Order::factory()->withItems(1)->create();
         $due = $order->amountOutstanding();
 
-        OrderOperations::recordDirectly($order, 1000, 'cash', null, null);
+        OrderOperations::recordPayment($order, 1000, 'cash', null, null);
         $this->assertSame(PaymentStatus::DepositPaid, $order->fresh()->payment_status);
 
-        OrderOperations::recordDirectly($order->fresh(), $due - 1000, 'card', 'POS', null);
+        OrderOperations::recordPayment($order->fresh(), $due - 1000, 'card', 'POS', null);
         $order->refresh();
         $this->assertSame($due, $order->paid_total);
         $this->assertSame(PaymentStatus::Paid, $order->payment_status);

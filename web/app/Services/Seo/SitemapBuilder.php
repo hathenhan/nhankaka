@@ -14,7 +14,6 @@ use Carbon\Carbon;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Route;
 use XMLWriter;
 
 /**
@@ -50,7 +49,7 @@ class SitemapBuilder
     private const NS_IMAGE = 'http://www.google.com/schemas/sitemap-image/1.1';
 
     /**
-     * Named routes of static pages, listed when the route exists.
+     * Named routes of the static pages.
      *
      * @var list<string>
      */
@@ -183,9 +182,7 @@ class SitemapBuilder
         $entries = [['path' => '/', 'lastmod' => null]];
 
         foreach (self::STATIC_ROUTES as $route) {
-            if (Route::has($route)) {
-                $entries[] = ['path' => route($route, [], false), 'lastmod' => null];
-            }
+            $entries[] = ['path' => route($route, [], false), 'lastmod' => null];
         }
 
         $slugs = app(SlugResolver::class);

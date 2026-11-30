@@ -1,20 +1,25 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
-use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+/*
+ | Scheduled tasks (cron: `* * * * * php artisan schedule:run`, see deploy/crontab).
+ | One line per command, each command exactly once (tests/Feature/Integration/SchedulerTest.php).
+ */
 
 // Payment module: close online payments that were never finished.
-Illuminate\Support\Facades\Schedule::command('payments:expire-pending')->everyTenMinutes()->withoutOverlapping();
+Schedule::command('payments:expire-pending')->everyTenMinutes()->withoutOverlapping();
 
-// Perf module: drop failed queue jobs older than a week (index failed_jobs.failed_at).
-Illuminate\Support\Facades\Schedule::command('queue:prune-failed', ['--hours' => 168])->dailyAt('03:17')->withoutOverlapping();
-
-// Scheduled tasks of other modules: add one line each below, prefixed with a comment naming the module.
+// CRM module: push again the orders, leads and quote requests whose sync failed (a no-op while CRM is off).
+Schedule::command('crm:retry-failed')->hourlyAt(23)->withoutOverlapping();
 
 // b2b module: rental contracts become active on their start date; admin digest of contracts about to end.
-Illuminate\Support\Facades\Schedule::command('rentals:sync-status')->dailyAt('00:20')->withoutOverlapping();
-Illuminate\Support\Facades\Schedule::command('rentals:remind-expiring')->dailyAt('08:07')->withoutOverlapping();
+Schedule::command('rentals:sync-status')->dailyAt('00:20')->withoutOverlapping();
+Schedule::command('rentals:remind-expiring')->dailyAt('08:07')->withoutOverlapping();
+
+// Perf module: drop failed queue jobs older than a week (index failed_jobs.failed_at).
+Schedule::command('queue:prune-failed', ['--hours' => 168])->dailyAt('03:17')->withoutOverlapping();
+
+// Account module: remove expired password-reset tokens (admin and customer brokers).
+Schedule::command('auth:clear-resets')->dailyAt('03:37')->withoutOverlapping();
+Schedule::command('auth:clear-resets', ['customers'])->dailyAt('03:41')->withoutOverlapping();

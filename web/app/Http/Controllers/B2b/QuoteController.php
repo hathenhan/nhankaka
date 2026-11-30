@@ -13,6 +13,7 @@ use App\Support\Seo\SeoData;
 use App\Support\Settings;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Response;
 
 /**
  * /bao-gia: quote request landing page + form, and the thank-you page /bao-gia/cam-on/{code}.
@@ -53,7 +54,7 @@ class QuoteController extends Controller
         return redirect()->route('quote.thanks', ['quote' => $quote->code]);
     }
 
-    public function thanks(QuoteRequest $quote): View
+    public function thanks(QuoteRequest $quote): Response
     {
         $quote->loadMissing('product');
 
@@ -63,11 +64,14 @@ class QuoteController extends Controller
             ->canonical('/bao-gia')
             ->noindex();
 
-        return view('b2b.quote.thanks', [
-            'seo' => $seo,
-            'quote' => $quote,
-            'site' => $this->site(),
-        ])->withHeaders(['Cache-Control' => 'no-store, private']);
+        // Not `view()->withHeaders()`: on a View that is the magic `with*()` and sets a variable.
+        return response()
+            ->view('b2b.quote.thanks', [
+                'seo' => $seo,
+                'quote' => $quote,
+                'site' => $this->site(),
+            ])
+            ->header('Cache-Control', 'no-store, private');
     }
 
     /**

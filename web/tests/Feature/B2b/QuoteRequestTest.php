@@ -208,6 +208,7 @@ class QuoteRequestTest extends TestCase
             ->assertDontSee('Người Bí Mật')->assertDontSee('0911222333');
         $this->assertStringContainsString('noindex', $response->getContent());
         $this->assertSame(1, substr_count($response->getContent(), '<h1'));
+        $response->assertHeader('Cache-Control', 'no-store, private');
 
         $this->get('/bao-gia/cam-on/'.$quote->id)->assertNotFound();
         $this->get('/bao-gia/cam-on/BG-000000-AAAAA')->assertNotFound();
