@@ -221,10 +221,12 @@ shipping_fee), `amount_due_now` (what must be paid to confirm the order, see §6
 `utm_source?`, `utm_medium?`, `utm_campaign?`, `utm_content?`, `utm_term?`, `gclid?`, `fbclid?`,
 `referrer?`, `landing_page?`, `ip?`, `user_agent?`; CRM: `crm_order_id?`, `crm_synced_at?`,
 `crm_sync_error?` (text), `crm_sync_attempts` (0); lifecycle: `placed_at`, `confirmed_at?`,
-`completed_at?`, `cancelled_at?`, `cancel_reason?`. Indexes: `customer_phone`, `(status, placed_at)`.
+`completed_at?`, `cancelled_at?`, `cancel_reason?`, `reservations_released_at?` (set once the stock, flash
+quota and coupon use taken at placement were given back, §6). Indexes: `customer_phone`, `(status, placed_at)`.
 
 **order_items**: `order_id` (cascade), `product_id?` (null on delete), `variant_id?` (null on delete),
-snapshot: `product_name`, `variant_name?`, `sku?`, `image_path?`; `line_type` (enum `LineType`:
+reservation of a sale line: `stock_source?` (`variant` | `product`: whose tracked stock placement took; null =
+untracked), `flash_sale_item_id?` (null on delete; the flash-sale quota the line counted), snapshot: `product_name`, `variant_name?`, `sku?`, `image_path?`; `line_type` (enum `LineType`:
 sale|rental), `unit_price` (uint; sale: price each; rental: price per unit of time), `quantity`,
 `line_total` (uint; sale: unit_price×qty; rental: unit_price×duration×qty), rental fields:
 `rental_plan_id?` (null on delete), `rental_unit?`, `rental_duration?`, `rental_start_date?` (date),
@@ -508,6 +510,27 @@ amounts, for the cart, the checkout page and `OrderService::place()` alike):
 - `Order::transitionTo()` does not write the first history row and the model does not fill
   `amount_due_now`: `OrderService::place()` does both.
 
+**Reservations and cancellation.** `OrderService::place()` takes, in its transaction, the tracked stock of
+each sale line (the variant's when tracked, else the product's: `order_items.stock_source`), the flash-sale quota
+(`flash_sale_items.sold_count`, `order_items.flash_sale_item_id`), `products.sold_count` and one coupon use
+(`coupons.used_count`). Rental lines reserve nothing. `App\Services\Sales\OrderReservations::release(Order)`
+gives exactly that back; `Order::transitionTo(Cancelled)` calls it **inside the cancel transaction, under the
+order row lock**, whoever cancels (admin, customer, `orders:cancel-stale`), so the release commits or rolls back
+with the status change and never runs twice (`orders.reservations_released_at` is checked and set under the
+lock). Counters stop at zero; an untracked stock stays untracked. Placement never changes `stock_status` (staff
+manage it), so neither does the release; the page cache is bumped when a sold-out stock or a full flash quota
+becomes available again. A refund releases nothing: after a cancellation it was already done, and the goods of
+a refunded completed order are physically out (staff restock by hand when they come back).
+
+**Stale unpaid orders.** `orders:cancel-stale` (every 10 minutes) cancels orders still `pending` with
+`paid_total = 0` whose `payment_method` is an online gateway (`PaymentGateway::isOnline()`: VNPay, MoMo, ZaloPay,
+payOS), placed more than `payment.stale_order_cancel_minutes` ago (120, env `PAYMENT_STALE_ORDER_CANCEL_MINUTES`,
+admin setting of the same key), skipping orders with a pending payment that has not expired yet. Note and
+cancel reason: "Tự động huỷ do chưa thanh toán sau N phút." COD, bank transfer and instalment orders are never
+auto-cancelled (staff confirm them by phone). A success notification that arrives later is still booked (§7):
+the order stays cancelled with `paid_total` / `payment_status` updated, the timeline says a refund is needed and
+that the reserved stock went back, and the customer's "payment received" mail says the order was cancelled.
+
 `payment_status`: `paid` when `paid_total ≥ grand_total + deposit_total` (for month rentals: when
 `paid_total ≥ amount_due_now` and `payment_option = full`), `deposit_paid` when `0 < paid_total` below
 that, else `unpaid`.
@@ -543,7 +566,7 @@ format each gateway expects.
 Credentials: `config/payment.php` (from `.env`), one top-level entry per gateway code with an `enabled`
 flag, its credentials and its endpoint (sandbox by default): `config('payment.vnpay.hash_secret')`,
 `config('payment.momo.endpoint')`, `config('payment.bank_transfer.webhook_secret')`, plus
-`payment.pending_expire_minutes` (30). Each value is overridable in admin settings under the same dotted
+`payment.pending_expire_minutes` (30) and `payment.stale_order_cancel_minutes` (120, §6). Each value is overridable in admin settings under the same dotted
 key, e.g. `Settings::get('payment.vnpay.hash_secret')` (stored encrypted). Never log secrets or full
 card data.
 

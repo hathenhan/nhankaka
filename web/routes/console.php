@@ -10,6 +10,10 @@ use Illuminate\Support\Facades\Schedule;
 // Payment module: close online payments that were never finished.
 Schedule::command('payments:expire-pending')->everyTenMinutes()->withoutOverlapping();
 
+// Sales module: cancel orders still unpaid through an online gateway after payment.stale_order_cancel_minutes
+// (120), giving back their stock, flash-sale quota and coupon use. COD / bank transfer / instalment are never touched.
+Schedule::command('orders:cancel-stale')->everyTenMinutes()->withoutOverlapping();
+
 // CRM module: push again the orders, leads and quote requests whose sync failed (a no-op while CRM is off).
 Schedule::command('crm:retry-failed')->hourlyAt(23)->withoutOverlapping();
 

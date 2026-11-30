@@ -99,10 +99,10 @@ class SchemaTest extends ModelTestCase
                 'note', 'wants_vat_invoice', 'company_name', 'company_tax_code', 'company_address', 'subtotal',
                 'rental_total', 'discount_total', 'shipping_fee', 'deposit_total', 'grand_total', 'amount_due_now',
                 'paid_total', 'coupon_code', 'installment', ...$attribution, ...$crm, 'placed_at', 'confirmed_at',
-                'completed_at', 'cancelled_at', 'cancel_reason',
+                'completed_at', 'cancelled_at', 'cancel_reason', 'reservations_released_at',
             ]],
             'order_items' => ['order_items', [
-                'order_id', 'product_id', 'variant_id', 'product_name', 'variant_name', 'sku', 'image_path', 'line_type',
+                'order_id', 'product_id', 'variant_id', 'stock_source', 'flash_sale_item_id', 'product_name', 'variant_name', 'sku', 'image_path', 'line_type',
                 'unit_price', 'quantity', 'line_total', 'rental_plan_id', 'rental_unit', 'rental_duration',
                 'rental_start_date', 'rental_end_date', 'rental_deposit', 'meta',
             ]],
@@ -267,6 +267,7 @@ class SchemaTest extends ModelTestCase
         $this->assertSame('set null', $rule('order_items', 'product_id'));
         $this->assertSame('set null', $rule('order_items', 'variant_id'));
         $this->assertSame('set null', $rule('order_items', 'rental_plan_id'));
+        $this->assertSame('set null', $rule('order_items', 'flash_sale_item_id'));
         $this->assertSame('set null', $rule('order_status_histories', 'user_id'));
         $this->assertSame('cascade', $rule('payments', 'order_id'));
         $this->assertSame('cascade', $rule('rental_contracts', 'order_item_id'));

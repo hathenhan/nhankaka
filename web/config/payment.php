@@ -19,6 +19,11 @@ return [
     // Minutes a pending online payment stays valid before it is marked expired.
     'pending_expire_minutes' => (int) env('PAYMENT_PENDING_EXPIRE_MINUTES', 30),
 
+    // Minutes after which an order still unpaid through an online gateway (VNPay, MoMo, ZaloPay, payOS)
+    // is cancelled by `orders:cancel-stale`, giving its stock, flash-sale quota and coupon use back.
+    // COD, bank transfer and instalment orders are never auto-cancelled (staff confirm them by phone).
+    'stale_order_cancel_minutes' => (int) env('PAYMENT_STALE_ORDER_CANCEL_MINUTES', 120),
+
     // Thanh toán khi nhận hàng.
     'cod' => [
         'enabled' => (bool) env('PAYMENT_COD_ENABLED', true),

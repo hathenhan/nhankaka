@@ -89,6 +89,16 @@ final class PaymentConfig
     }
 
     /**
+     * Minutes an order unpaid through an online gateway is kept before `orders:cancel-stale` cancels it.
+     */
+    public function staleOrderCancelMinutes(): int
+    {
+        $minutes = Settings::get('payment.stale_order_cancel_minutes') ?? config('payment.stale_order_cancel_minutes');
+
+        return is_numeric($minutes) && (int) $minutes > 0 ? (int) $minutes : 120;
+    }
+
+    /**
      * Total timeout (seconds) of a server-to-server call.
      */
     public function timeout(): int

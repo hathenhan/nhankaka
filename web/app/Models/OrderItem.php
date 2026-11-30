@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\LineType;
 use App\Enums\RentalUnit;
+use App\Services\Sales\OrderReservations;
 use Database\Factories\OrderItemFactory;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -19,7 +20,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  *              rental_deposit = total refundable deposit of the line.
  *
  * `stock_source` ("variant" | "product" | null) and `flash_sale_item_id` record what placement
- * reserved for a sale line; {@see \App\Services\Sales\OrderReservations} gives exactly that back.
+ * reserved for a sale line; {@see OrderReservations} gives exactly that back.
  *
  * @property-read string $display_name
  */

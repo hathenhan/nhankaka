@@ -14,6 +14,7 @@ class SchedulerTest extends TestCase
      */
     private const EXPECTED = [
         'payments:expire-pending' => 1,
+        'orders:cancel-stale' => 1,
         'crm:retry-failed' => 1,
         'rentals:sync-status' => 1,
         'rentals:remind-expiring' => 1,

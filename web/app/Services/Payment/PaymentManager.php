@@ -792,6 +792,11 @@ class PaymentManager
 
         if (in_array($order->status, [OrderStatus::Cancelled, OrderStatus::Refunded], true)) {
             $note .= ' Đơn hàng đã đóng nhưng vẫn nhận được tiền, cần liên hệ hoàn tiền cho khách.';
+
+            // A cancellation gave the reserved stock back: whoever reopens or refunds the order must know.
+            if ($order->reservations_released_at !== null) {
+                $note .= ' Hàng giữ cho đơn đã được trả lại kho khi huỷ: kiểm tra tồn kho trước khi giao.';
+            }
             Log::warning('payment.paid_closed_order', ['order' => $order->code, 'txn_ref' => $payment->txn_ref]);
         }
 

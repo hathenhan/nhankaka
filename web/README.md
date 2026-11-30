@@ -149,6 +149,7 @@ Nguyên tắc chung (đọc từ `config/payment.php`, `App\Services\Payment`):
 - Một cổng chỉ hiện ở trang thanh toán khi **được bật và đủ thông tin cấu hình**.
 - Nơi nhập thông tin: **Admin → Cấu hình → Thanh toán** (`/backend/settings/payments`) hoặc biến `.env`. Mặc định các URL là **sandbox**; khi lên production phải đổi sang URL thật.
 - Giao dịch online treo quá `PAYMENT_PENDING_EXPIRE_MINUTES` (30 phút) bị lệnh `payments:expire-pending` (mỗi 10 phút) đánh dấu hết hạn.
+- Đơn chọn cổng online (VNPay, MoMo, ZaloPay, payOS) vẫn chưa thanh toán sau `PAYMENT_STALE_ORDER_CANCEL_MINUTES` (120 phút) bị lệnh `orders:cancel-stale` (mỗi 10 phút) tự động huỷ, trả lại tồn kho, suất flash sale và lượt dùng mã giảm giá. Đơn COD, chuyển khoản, trả góp **không** bị tự huỷ (nhân viên gọi xác nhận). Tiền về muộn cho đơn đã huỷ vẫn được ghi nhận; lịch sử đơn ghi rõ cần hoàn tiền cho khách.
 - Mọi URL dưới đây dùng `APP_URL` làm gốc (phải đúng `https://tên-miền`), ví dụ `https://toshiko.vn`.
 
 | Cổng | Bật / khoá trong `.env` | Return URL (trình duyệt khách) | IPN / webhook URL (máy chủ gọi máy chủ) | Sandbox (mặc định) → production |
@@ -223,6 +224,7 @@ Tracking (GTM, GA4, Meta Pixel, TikTok Pixel) cấu hình bằng `TRACKING_*` ho
 | Lệnh | Khi nào | Việc |
 | --- | --- | --- |
 | `payments:expire-pending` | 10 phút/lần | Đóng giao dịch online chưa hoàn tất |
+| `orders:cancel-stale` | 10 phút/lần | Huỷ đơn thanh toán online chưa trả tiền quá `PAYMENT_STALE_ORDER_CANCEL_MINUTES` (120 phút), trả lại tồn kho, suất flash sale, lượt mã giảm giá |
 | `crm:retry-failed` | hằng giờ (phút 23) | Đẩy lại bản ghi CRM lỗi |
 | `rentals:sync-status` | 00:20 | Kích hoạt hợp đồng thuê tới ngày bắt đầu, tính kỳ thanh toán kế tiếp |
 | `rentals:remind-expiring` | 08:07 | Mail tổng hợp hợp đồng sắp hết hạn / quá hạn cho quản trị (`--days=7`) |
@@ -320,6 +322,7 @@ Các đoạn đầu đường dẫn trên là **slug dành riêng** (`config/sit
 | `toshiko:snapshot`, `toshiko:download-images`, `toshiko:import` | Nhập dữ liệu từ toshiko.vn (mục 4) |
 | `crm:ping`, `crm:push`, `crm:retry-failed` | CRM (mục 7) |
 | `payments:expire-pending` | Hết hạn giao dịch online treo |
+| `orders:cancel-stale` | Tự huỷ đơn thanh toán online chưa trả tiền quá hạn, trả lại hàng giữ chỗ |
 | `rentals:sync-status`, `rentals:remind-expiring` | Hợp đồng thuê |
 | `seo:audit` | Kiểm tra SEO (mục 8) |
 | `page-cache:clear`, `page-cache:warm`, `cache:prune-expired` | Cache (mục 9) |
