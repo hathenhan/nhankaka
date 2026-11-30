@@ -2,7 +2,7 @@
 
 /*
  | Vietnamese lines that the bundled Filament translation does not have yet
- | (merged over vendor/filament/*/resources/lang/vi; checked by tests/Feature/Admin/TranslationCoverageTest.php).
+ | (merged over vendor/filament/{package}/resources/lang/vi; checked by tests/Feature/Admin/TranslationCoverageTest.php).
  */
 
 return [
