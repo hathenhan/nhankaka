@@ -15,10 +15,11 @@ use App\Support\Cache\PageCacheVersion;
 use App\Support\Media\ImageUrl;
 use App\Support\Seo\Schema;
 use App\Support\Seo\SeoData;
+use App\Support\Seo\TitleText;
 use App\Support\Settings;
-use App\Support\Vn;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 use Throwable;
 
 /**
@@ -71,7 +72,9 @@ class ProductPage
         $product->setRelation('approvedReviews', $reviews);
 
         $root = $product->rootCategory();
-        $heading = $rentalFirst ? 'Cho thuê '.Vn::inSentence($product->name) : $product->name;
+        $heading = $rentalFirst
+            ? TitleText::rental($product->name, 'Cho thuê', $root !== null ? [Str::before((string) $root->name, ' ')] : [])
+            : $product->name;
         $breadcrumb = $this->breadcrumb($product, $root, $rentalFirst, $heading);
         $faqs = $this->faqs($product);
 
