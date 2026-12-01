@@ -221,7 +221,9 @@ class ProductCardTest extends TestCase
         $this->assertStringContainsString('21.990.000đ', $fromQuote);
         $this->assertStringContainsString('27.990.000đ</del>', $fromQuote);
         $this->assertStringContainsString('-21%', $fromQuote);
-        $this->assertStringContainsString('text-sale', $fromQuote);
+        // Sale colour from the component class (resources/css/app.css), the size utility on the element.
+        $this->assertStringContainsString('<span class="p-price-now text-2xl sm:text-[1.75rem]">21.990.000đ</span>', $fromQuote);
+        $this->assertMatchesRegularExpression('/\.p-price-now \{\s*@apply font-display font-bold tracking-tight text-sale;/', (string) file_get_contents(resource_path('css/app.css')));
 
         $product = Product::query()->withCardData()->findOrFail($this->chair(['list_price' => 30_000_000])->id);
         $fromProduct = Blade::render('<x-product.price :product="$product" />', ['product' => $product]);

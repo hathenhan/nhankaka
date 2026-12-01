@@ -10,35 +10,31 @@ use App\Models\Store;
 use App\Services\Catalog\PriceQuote;
 use App\Support\Money;
 use App\Support\Seo\SeoData;
+use App\Support\Seo\TitleText;
 use App\Support\Settings;
-use App\Support\Vn;
 
 /**
  * Fallback titles and descriptions for pages whose editors left the meta fields
  * empty. The text is natural Vietnamese that follows search intent ("giá",
- * "chính hãng", "thuê") and fits the snippet: the title plus the " | {site}"
- * suffix that `SeoData` appends stays within {@see self::TITLE_LIMIT} characters,
- * the description within {@see self::DESCRIPTION_LIMIT}.
+ * "chính hãng", "thuê") and fits the snippet:
+ *
+ * - title: the first candidate that fits with the " | {site}" suffix `SeoData` appends
+ *   ({@see self::TITLE_LIMIT} characters in all); else the first that fits alone (the suffix is
+ *   dropped); else the full name, untouched: `SeoData` shortens only the `<title>`
+ *   ({@see TitleText::fit()}) and og:title keeps the whole name. A paginated title keeps its
+ *   " – Trang N" tail, so it is shortened here.
+ * - description: within {@see self::DESCRIPTION_LIMIT} characters.
  *
  * Text that does not fit is cut at a word boundary; a cut never leaves a number
  * without its unit or a dangling connector ("và", "của", "–"…) at the end.
- * Everything returned is plain text (the views escape it).
+ * Rental titles lower-case a generic first word only ("Cho thuê xe nâng điện…", but
+ * "Cho thuê Toshiko T90"). Everything returned is plain text (the views escape it).
  */
 final class MetaDefaults
 {
     public const TITLE_LIMIT = 60;
 
     public const DESCRIPTION_LIMIT = 155;
-
-    /**
-     * Words that cannot end a sentence.
-     *
-     * @var list<string>
-     */
-    private const CONNECTORS = [
-        'và', 'của', 'cho', 'với', 'để', 'là', 'có', 'tại', 'từ', 'trong', 'theo', 'hoặc', 'các', 'những', 'một',
-        'the', 'and', 'for', 'of', 'to', 'in', '&', '-', '–', '—', '|', '/', ',', ':', ';',
-    ];
 
     // -----------------------------------------------------------------
     // Pages
@@ -90,8 +86,10 @@ final class MetaDefaults
      */
     public static function forRentalProduct(Product $product): MetaText
     {
-        $product->loadMissing('minRentalPlan');
-        $name = Vn::inSentence(self::plain($product->name));
+        $product->loadMissing(['minRentalPlan', 'category']);
+        // "Xe nâng tay điện 2 tấn" → "xe nâng tay điện 2 tấn"; a brand or model keeps its capital.
+        $generic = array_filter([strtok((string) $product->category?->name, ' ') ?: null]);
+        $name = TitleText::lowerGeneric((string) self::plain($product->name), array_values($generic));
         $plan = $product->minRentalPlan;
 
         if ($plan === null) {
@@ -139,7 +137,7 @@ final class MetaDefaults
 
     public static function forRentalCategory(Category $category, int $page = 1): MetaText
     {
-        $name = self::plain($category->rental_name ?: 'Thuê '.mb_strtolower((string) $category->name));
+        $name = self::plain(TitleText::rental((string) ($category->rental_name ?: $category->name)));
         $page = max(1, $page);
 
         return new MetaText(
@@ -226,22 +224,35 @@ final class MetaDefaults
     }
 
     /**
-     * First candidate that fits (most descriptive first); else the last one cut at a word boundary.
+     * The first candidate that fits with the site suffix (most descriptive first); else the first
+     * that fits without it; else the last one in full (SeoData shortens the `<title>` only). With a
+     * tail (" – Trang 2") the result always fits, so the tail is never cut away.
      *
      * @param  list<string|null>  $candidates
      */
     private static function title(array $candidates, string $tail = ''): string
     {
         $candidates = array_values(array_filter($candidates, static fn (?string $text): bool => $text !== null && $text !== ''));
-        $budget = self::titleBudget() - mb_strlen($tail);
 
-        foreach ($candidates as $candidate) {
-            if (mb_strlen($candidate) <= $budget) {
-                return $candidate.$tail;
+        if ($candidates === []) {
+            return self::siteName().$tail;
+        }
+
+        foreach ([self::titleBudget(), self::TITLE_LIMIT] as $budget) {
+            foreach ($candidates as $candidate) {
+                if (mb_strlen($candidate.$tail) <= $budget) {
+                    return $candidate.$tail;
+                }
             }
         }
 
-        $fallback = self::truncate((string) end($candidates), $budget);
+        $last = (string) end($candidates);
+
+        if ($tail === '') {
+            return $last;
+        }
+
+        $fallback = self::truncate($last, self::TITLE_LIMIT - mb_strlen($tail));
 
         return ($fallback === '' ? self::siteName() : $fallback).$tail;
     }
@@ -290,34 +301,12 @@ final class MetaDefaults
     }
 
     /**
-     * Cut at a word boundary within $limit characters; drop a trailing number
-     * (its unit was cut off) and trailing connectors.
+     * Cut at a word boundary within $limit characters; drop a number whose unit was cut off and
+     * trailing connectors ({@see TitleText::truncate()}).
      */
     public static function truncate(string $text, int $limit): string
     {
-        $text = trim($text);
-
-        if ($limit <= 0) {
-            return '';
-        }
-
-        if (mb_strlen($text) <= $limit) {
-            return $text;
-        }
-
-        $cut = mb_substr($text, 0, $limit + 1);
-        $space = mb_strrpos($cut, ' ');
-        $cut = $space === false ? mb_substr($text, 0, $limit) : mb_substr($cut, 0, $space);
-        $words = preg_split('/\s+/u', trim($cut), -1, PREG_SPLIT_NO_EMPTY) ?: [];
-
-        while ($words !== [] && (
-            in_array(mb_strtolower(end($words)), self::CONNECTORS, true)
-            || preg_match('/^[\d.,]+$/u', (string) end($words)) === 1
-        )) {
-            array_pop($words);
-        }
-
-        return rtrim(implode(' ', $words), " \t,.;:!?–—-");
+        return TitleText::truncate($text, $limit);
     }
 
     private static function endSentence(string $sentence): string

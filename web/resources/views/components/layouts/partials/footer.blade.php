@@ -183,12 +183,11 @@
                 @if ($popular !== [])
                     <nav aria-label="Được tìm kiếm nhiều nhất">
                         <p class="font-display text-lg font-bold text-white">Được tìm kiếm nhiều nhất</p>
-                        <ul class="mt-3 flex flex-wrap gap-2">
-                            @foreach ($popular as $item)
-                                <li>
-                                    <a href="{{ $item['url'] }}" class="inline-flex min-h-11 items-center rounded-full border border-white/20 px-3.5 text-sm text-white/85 transition-colors hover:border-cta hover:text-cta lg:min-h-9">{{ $item['name'] }}</a>
-                                </li>
-                            @endforeach
+                        {{-- Chip style: .foot-chips in resources/css/app.css (printed on every page). --}}
+                        <ul class="foot-chips mt-3 flex flex-wrap gap-2">
+@foreach ($popular as $item)
+<li><a href="{{ $item['url'] }}">{{ $item['name'] }}</a></li>
+@endforeach
                         </ul>
                     </nav>
                 @endif

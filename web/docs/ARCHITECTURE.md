@@ -591,7 +591,14 @@ when no `seo` is given). Both layouts offer the stacks `head`, `modals` and `scr
 (`@push('head') <link rel="preload" as="image" …> @endpush`). The layout renders `<x-seo.head>`: title,
 description, robots, canonical, prev / next, Open Graph + Twitter tags, icons and **one** JSON-LD
 `@graph` (Organization + WebSite + the nodes of `SeoData::schema()`), so views never print these
-themselves. A page has exactly one `<h1>`, inside the slot.
+themselves. A page has exactly one `<h1>`, inside the slot. Only `<title>` is held to 60 characters
+(" | Toshiko" is dropped first, then `App\Support\Seo\TitleText::fit()` cuts a trailing " – …" part or
+", …" clause, else at a word, never inside a model code, never leaving a number without its unit, a
+half bracket or a connector such as "và", "cho", "của", "-", ":"); `og:title` / `twitter:title`
+(`SeoData::getSocialTitle()`) and the h1 keep the full name. Rental names: `TitleText::rental($name,
+'Thuê'|'Cho thuê')` lower-cases only a generic first word ("Thuê xe nâng tay điện 2 tấn", but "Thuê
+Toshiko T90"; a name in Title Case is left as written); `SeoData::title()` applies the same to a title
+that starts with "Thuê" / "Cho thuê".
 
 Components (every file under `resources/views/components` starts with a `@props` comment):
 
@@ -610,10 +617,19 @@ pairs, the same array as `Schema::breadcrumb()`), `<x-ui.rating :value :count st
 payment-method / plan cards), `<x-form.qty name :value :min :max>`, `<x-lead.callback-form :product
 source button layout="inline|stacked" tone with-name with-message modal>`, `<x-img :src :alt :width
 :height sizes loading fetchpriority>` (`width` / `height` required; `src` is a stored path in any form
-`ImageUrl` knows), `<x-brand.logo variant="color|white">`, heroicons via `<x-heroicon-o-*>` (they are
-`aria-hidden` already; do not add the attribute again). An icon name that comes from the database
-(`categories.icon`) is rendered with `App\View\Storefront::icon($name, $class)`, which falls back
-instead of failing. `/__styleguide` (local and testing only) shows every component in all its states.
+`ImageUrl` knows), `<x-brand.logo variant="color|white">`, heroicons via `<x-ui.icon name="o-phone"
+class="size-5" />` (`o-` outline, `s-` solid, `m-` mini, `c-` micro; `title="…"` for an icon that means
+something on its own, else `aria-hidden` is added; other attributes such as `x-bind:class` go onto the
+`<svg>`). It prints `<svg …><use href="/images/icons.svg?v={hash}#o-phone"/></svg>`: the paths live once
+in the cached sprite `public/images/icons.svg` (`App\View\Icons`; `?v=` is the file's hash), the
+presentation attributes stay on the outer `<svg>` so utility classes still apply. Do not use
+`<x-heroicon-*>` / `@svg` in storefront views (they inline ~0.5–1.5 KB per icon). After adding an icon name,
+regenerate the sprite: `php artisan tinker --execute "App\View\Icons::writeSprite()"` (a test fails while
+it is out of date; names are collected from `<x-ui.icon name>`, `heroicon-*` and quoted `'o-…'` strings
+in `resources/views`, `app/View`, `Navigation` and the seed data). An icon name that comes from the
+database (`categories.icon`) is rendered with `App\View\Storefront::icon($name, $class)`: sprite when
+the icon is in it, inline SVG when not, the fallback icon for an unknown name.
+`/__styleguide` (local and testing only) shows every component in all its states.
 
 Design tokens (Tailwind theme, `resources/css/app.css`): `brand` #4C2A92, `brand-dark` #1E1140,
 `ink` #2A1657, `ink-2` #3D3654, `muted` #5B5670, `lav` #F1ECFC, `line` #E3DCF3, `ground` #F7F6FA,
@@ -624,7 +640,14 @@ subsets, two files preloaded); radius 10/14/20px = `rounded-sm` / `rounded-md` /
 whole scale is redefined: `xs` 6, `xl` 28, `2xl` 36); container 1320px = class `site-container`
 (content width + gutters; `max-w-site` for the bare width); shadows `shadow-card` / `shadow-pop` /
 `shadow-float`. Dark surfaces carry the class `on-dark` (yellow focus ring). The yellow CTA always has
-`text-ink` on it, never white. Tailwind only scans `resources/views`, `resources/js` and `app/View`: a
+`text-ink` on it, never white. Markup that a page repeats dozens of times uses short component classes
+from `resources/css/app.css` (`@layer components`, written with `@apply`) instead of long utility lists:
+`p-card*` (product card), `p-price*` (`<x-product.price>`), `badge badge-{tone} badge-{sm|md}`
+(`<x-ui.badge>`), `mega-*` / `drawer-*` (category rows of the mega menu and the menu drawer),
+`foot-chips`. Utilities on the same element still win (later layer); keep the `group/card` /
+`group/cmp` / `group/item` markers in the HTML. These templates are also written compactly (little
+indentation in loops): the card, price, `<x-img>` and menu rows are printed up to ~70 times per page
+(home ≈ 290 KB raw, product pages ≤ 270 KB). Tailwind only scans `resources/views`, `resources/js` and `app/View`: a
 class name that is built anywhere else (controller, enum, config) is not generated, so pass colours as
 component props or keep the class strings in a view.
 

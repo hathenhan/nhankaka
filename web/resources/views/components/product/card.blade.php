@@ -55,12 +55,12 @@
 <div class="p-card-media">
 <x-img :src="$product->primaryImagePath()" :alt="$product->name" width="480" height="480" :sizes="$sizes ?? '(min-width: 1280px) 304px, (min-width: 1024px) 23vw, (min-width: 768px) 31vw, 46vw'" :loading="$loading" :fetchpriority="$fetchpriority" class="p-card-img" />
 <div class="p-card-badges">
-<div class="flex flex-col items-start gap-1">
+<div>
 @if ($showDiscount)<x-ui.badge tone="sale">-{{ $quote->discountPercent }}%</x-ui.badge>@endif
 @if ($product->is_demo)<x-ui.badge tone="neutral" size="sm">Sản phẩm mẫu</x-ui.badge>@endif
 @if (! $rental && $quote->isFlashSale)<x-ui.badge tone="cta" size="sm"><x-ui.icon name="s-bolt" class="size-3" />Flash sale</x-ui.badge>@endif
 </div>
-<div class="flex flex-col items-end gap-1">
+<div>
 @if ($product->is_hot_sale)<x-ui.badge tone="brand">Hot Sale</x-ui.badge>@endif
 {{-- Narrow phone cards keep one perk badge next to the discount. --}}
 @if (! $rental && $product->installment_available)<x-ui.badge tone="brand" @class(['max-sm:hidden' => $product->is_hot_sale])>Trả góp 0%</x-ui.badge>@endif

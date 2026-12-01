@@ -27,6 +27,8 @@
         $seo = $seo instanceof SeoData ? $seo : SeoData::make();
         $siteName = $seo->getSiteName();
         $pageTitle = $seo->getTitle();
+        // Only <title> is shortened to 60 characters; shared links show the whole name.
+        $socialTitle = $seo->getSocialTitle();
         $description = $seo->getDescription();
         $canonical = $seo->getCanonical();
         $image = $seo->getImage();
@@ -63,7 +65,7 @@
     <meta property="og:type" content="{{ $seo->getType() }}">
     <meta property="og:site_name" content="{{ $siteName }}">
     <meta property="og:locale" content="vi_VN">
-    <meta property="og:title" content="{{ $pageTitle }}">
+    <meta property="og:title" content="{{ $socialTitle }}">
     @if ($description)
         <meta property="og:description" content="{{ $description }}">
     @endif
@@ -72,7 +74,7 @@
         <meta property="og:image" content="{{ $image }}">
     @endif
     <meta name="twitter:card" content="{{ $image ? 'summary_large_image' : 'summary' }}">
-    <meta name="twitter:title" content="{{ $pageTitle }}">
+    <meta name="twitter:title" content="{{ $socialTitle }}">
     @if ($description)
         <meta name="twitter:description" content="{{ $description }}">
     @endif

@@ -199,7 +199,7 @@
                         @php $category = $rental['category']; @endphp
                         <li class="flex flex-col rounded-md bg-white p-5 text-ink">
                             <h3 class="font-display text-xl font-bold text-ink">
-                                <a href="{{ $category->rental_url }}" class="hover:text-brand">{{ $category->rental_name ?: 'Thuê '.mb_strtolower($category->name) }}</a>
+                                <a href="{{ $category->rental_url }}" class="hover:text-brand">{{ $category->rental_name ?: App\Support\Seo\TitleText::rental($category->name) }}</a>
                             </h3>
                             @if (filled($category->rental_short_description))
                                 <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-ink-2">{{ $category->rental_short_description }}</p>

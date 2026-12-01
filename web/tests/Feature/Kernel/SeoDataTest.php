@@ -196,4 +196,30 @@ class SeoDataTest extends TestCase
         $this->assertSame('Ghế massage Toshiko T65 New chính hãng con lăn 3D chuyên sâu', $cut);
         $this->assertLessThanOrEqual(SeoData::TITLE_LIMIT, mb_strlen(SeoData::make()->rawTitle(str_repeat('Toshiko ', 20))->getTitle()));
     }
+
+    public function test_only_the_html_title_is_shortened_the_social_title_keeps_the_full_name(): void
+    {
+        $short = SeoData::make('Ghế massage Toshiko T90');
+        $this->assertSame('Ghế massage Toshiko T90 | Toshiko', $short->getSocialTitle());
+
+        // 55 characters: the suffix is dropped, nothing is cut, both titles agree.
+        $fits = SeoData::make('Xe nâng điện ngồi lái Toshiko CPD20 tải trọng 2 tấn mới');
+        $this->assertSame('Xe nâng điện ngồi lái Toshiko CPD20 tải trọng 2 tấn mới', $fits->getTitle());
+        $this->assertSame($fits->getTitle(), $fits->getSocialTitle());
+
+        $name = 'Bộ pin lithium 48V 560Ah cho xe nâng điện ngồi lái 3 tấn và 2,5 tấn dùng cho kho lạnh';
+        $long = SeoData::make($name);
+        $this->assertSame('Bộ pin lithium 48V 560Ah cho xe nâng điện ngồi lái 3 tấn', $long->getTitle());
+        $this->assertSame($name, $long->getSocialTitle());
+        $this->assertSame($name, $long->getBaseTitle());
+
+        $this->assertSame('Toshiko', SeoData::make()->getSocialTitle());
+    }
+
+    public function test_a_rental_title_lower_cases_only_a_generic_word(): void
+    {
+        $this->assertSame('Cho thuê xe nâng điện 1,5 tấn | Toshiko', SeoData::make('Cho thuê Xe nâng điện 1,5 tấn')->getTitle());
+        $this->assertSame('Thuê Toshiko T90 giá rẻ | Toshiko', SeoData::make('Thuê Toshiko T90 giá rẻ')->getTitle());
+        $this->assertSame('Xe nâng điện | Toshiko', SeoData::make('Xe nâng điện')->getTitle());
+    }
 }

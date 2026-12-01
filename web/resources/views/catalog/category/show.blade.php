@@ -88,7 +88,7 @@
                         <x-ui.icon name="o-arrow-path-rounded-square" class="size-6" />
                     </span>
                     <div>
-                        <h2 id="rental-cta-title" class="font-display text-xl font-bold text-ink sm:text-2xl">Cần dùng ngắn hạn? {{ $root->rental_name ?: 'Thuê '.mb_strtolower($root->name) }}</h2>
+                        <h2 id="rental-cta-title" class="font-display text-xl font-bold text-ink sm:text-2xl">Cần dùng ngắn hạn? {{ $root->rental_name ?: App\Support\Seo\TitleText::rental($root->name) }}</h2>
                         <p class="mt-1 text-[15px] text-ink-2">Thuê theo ngày, tuần hoặc tháng, giao tận nơi, bảo trì trong suốt thời gian thuê. Doanh nghiệp cần số lượng lớn nhận báo giá riêng.</p>
                     </div>
                 </div>

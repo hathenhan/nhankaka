@@ -178,4 +178,49 @@ class MetaDefaultsTest extends TestCase
         $this->assertFits($home);
         $this->assertSame('Ghế massage, máy chạy bộ, xe nâng điện chính hãng', $home->title);
     }
+
+    public function test_a_name_too_long_for_the_suffix_drops_the_suffix_instead_of_words(): void
+    {
+        // 54 characters: no candidate fits with " | Toshiko", the name alone fits in 60.
+        $name = 'Ghế massage toàn thân Toshiko Imperial 4D Premium 2025';
+        $meta = MetaDefaults::forProduct($this->product($name), new PriceQuote(price: 89_000_000));
+
+        $this->assertSame($name, $meta->title);
+        $this->assertSame($name, SeoData::make($meta->title)->getTitle());
+
+        // Longer than 60 on its own: the full name is kept for og:title, the <title> is cut cleanly.
+        $long = 'Bộ pin lithium 48V 560Ah cho xe nâng điện ngồi lái 3 tấn và 2,5 tấn dùng cho kho lạnh';
+        $meta = MetaDefaults::forProduct($this->product($long), PriceQuote::onRequest());
+        $seo = SeoData::make($meta->title);
+
+        $this->assertSame($long, $meta->title);
+        $this->assertSame('Bộ pin lithium 48V 560Ah cho xe nâng điện ngồi lái 3 tấn', $seo->getTitle());
+        $this->assertSame($long, $seo->getSocialTitle());
+
+        // A long post title: same rule.
+        $post = Post::make(['title' => 'Nghỉ ngơi giữa các buổi tập: Cách xếp lịch và nhận biết tập quá sức', 'excerpt' => 'Nội dung.']);
+        $this->assertSame('Nghỉ ngơi giữa các buổi tập: Cách xếp lịch', SeoData::make(MetaDefaults::forPost($post)->title)->getTitle());
+    }
+
+    public function test_rental_titles_keep_brands_and_models_capitalised(): void
+    {
+        $plan = RentalPlan::make(['name' => 'Tháng', 'unit' => RentalUnit::Month, 'price_per_unit' => 9_500_000]);
+
+        $generic = $this->product('Xe nâng tay điện 2 tấn');
+        $generic->setRelation('minRentalPlan', $plan);
+        $this->assertMatchesRegularExpression('/^(Cho t|T)huê xe nâng tay điện 2 tấn/u', MetaDefaults::forRentalProduct($generic)->title);
+
+        $brand = $this->product('Heli CPD20 xe nâng điện');
+        $brand->setRelation('minRentalPlan', $plan);
+        $this->assertMatchesRegularExpression('/^(Cho t|T)huê Heli CPD20/u', MetaDefaults::forRentalProduct($brand)->title);
+
+        // The category's first word counts as generic too.
+        $robot = $this->product('Robot vệ sinh sàn công nghiệp');
+        $robot->setRelation('category', Category::make(['name' => 'Robot vệ sinh']));
+        $robot->setRelation('minRentalPlan', $plan);
+        $this->assertMatchesRegularExpression('/^(Cho t|T)huê robot vệ sinh sàn/u', MetaDefaults::forRentalProduct($robot)->title);
+
+        $category = Category::make(['name' => 'Xe nâng Toshiko']);
+        $this->assertStringStartsWith('Thuê xe nâng Toshiko', MetaDefaults::forRentalCategory($category)->title);
+    }
 }

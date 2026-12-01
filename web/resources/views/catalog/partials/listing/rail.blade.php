@@ -25,17 +25,9 @@
             'lg:grid-cols-4' => ! $scroll && (int) $cols === 4,
             'lg:grid-cols-4 xl:grid-cols-5' => ! $scroll && (int) $cols === 5,
         ])>
-            @foreach ($products as $product)
-                <li class="snap-start">
-                    <x-product.card
-                        :product="$product"
-                        :mode="$mode"
-                        :loading="$loop->index < $eager ? 'eager' : 'lazy'"
-                        :fetchpriority="$eager > 0 && $loop->first ? 'high' : null"
-                        sizes="(min-width: 1280px) 304px, (min-width: 1024px) 23vw, (min-width: 640px) 31vw, 46vw"
-                    />
-                </li>
-            @endforeach
+@foreach ($products as $product)
+<li class="snap-start"><x-product.card :product="$product" :mode="$mode" :loading="$loop->index < $eager ? 'eager' : 'lazy'" :fetchpriority="$eager > 0 && $loop->first ? 'high' : null" sizes="(min-width: 1280px) 304px, (min-width: 1024px) 23vw, (min-width: 640px) 31vw, 46vw" /></li>
+@endforeach
         </ul>
     </div>
 

@@ -6,7 +6,7 @@
     use App\Support\Money;
     use App\View\Storefront;
 
-    $name = $category->rental_name ?: 'Thuê '.mb_strtolower($category->name);
+    $name = $category->rental_name ?: App\Support\Seo\TitleText::rental($category->name);
     $hasFacets = $facets['groups'] !== [] || $facets['brands'] !== [] || $facets['prices'] !== [];
     $plain = $filters->page === 1 && ! $filters->isFiltered() && $filters->isDefaultSort();
     $quoteUrl = '/bao-gia?need=rent&category='.$category->slug;

@@ -20,7 +20,8 @@ use Illuminate\Contracts\Support\Arrayable;
  *
  * Every getter returns a final value: absolute URLs, the title with its suffix,
  * a title of at most {@see self::TITLE_LIMIT} characters and a description of at most
- * {@see self::DESCRIPTION_LIMIT} characters.
+ * {@see self::DESCRIPTION_LIMIT} characters. Only `<title>` is shortened: og:title
+ * ({@see self::getSocialTitle()}) keeps the full name, and the page's h1 is the view's.
  *
  * @implements Arrayable<string, mixed>
  */
@@ -80,11 +81,16 @@ final class SeoData implements Arrayable
     // -----------------------------------------------------------------
 
     /**
-     * Page title; " | {suffix}" is appended (suffix: setting `seo.title_suffix`, else `site.name`).
+     * Page title; " | {suffix}" is appended (suffix: setting `seo.title_suffix`, else `site.name`)
+     * when the whole fits in TITLE_LIMIT, else the suffix is dropped and, if needed, the title is
+     * shortened ({@see self::getTitle()}). A rental title ("Thuê Xe nâng…") gets its generic word
+     * lower-cased ({@see TitleText::normalizeRental()}).
      */
     public function title(?string $title): self
     {
-        $this->title = self::clean($title);
+        $title = self::clean($title);
+        // "Cho thuê Xe nâng điện" → "Cho thuê xe nâng điện" (generic words only, never a brand).
+        $this->title = $title === null ? null : TitleText::normalizeRental($title);
         $this->rawTitle = false;
 
         return $this;
@@ -217,30 +223,30 @@ final class SeoData implements Arrayable
     }
 
     /**
-     * A title of at most TITLE_LIMIT characters: trailing " | …" / " - …" parts are dropped first,
-     * then the text is cut at a word boundary (no ellipsis).
+     * A title of at most TITLE_LIMIT characters ({@see TitleText::fit()}): trailing " | …" / " – …"
+     * parts are dropped first, then a trailing ", …" clause, then the text is cut at a word
+     * boundary (no ellipsis, no split model code, no number without its unit, no dangling
+     * connector such as "và", "cho", "của", "-", ":").
      */
     public static function fitTitle(string $title): string
     {
-        if (mb_strlen($title) <= self::TITLE_LIMIT) {
+        return TitleText::fit($title, self::TITLE_LIMIT);
+    }
+
+    /**
+     * Title for og:title / twitter:title: the same as {@see self::getTitle()} while that is the full
+     * title (with or without the suffix); when the `<title>` had to be shortened, the full title
+     * as set, so a shared link shows the whole product or post name.
+     */
+    public function getSocialTitle(): string
+    {
+        $title = $this->getTitle();
+
+        if ($this->title === null || $title === $this->title || str_starts_with($title, $this->title.' | ')) {
             return $title;
         }
 
-        $min = intdiv(self::TITLE_LIMIT, 2);
-
-        foreach ([' | ', ' – ', ' — ', ' - '] as $separator) {
-            $at = mb_strrpos(mb_substr($title, 0, self::TITLE_LIMIT + 1), $separator);
-
-            if ($at !== false && $at >= $min) {
-                return rtrim(mb_substr($title, 0, $at), " \t,.;:!?|–—-");
-            }
-        }
-
-        $cut = mb_substr($title, 0, self::TITLE_LIMIT + 1);
-        $lastSpace = mb_strrpos($cut, ' ');
-        $cut = $lastSpace !== false && $lastSpace >= $min ? mb_substr($cut, 0, $lastSpace) : mb_substr($cut, 0, self::TITLE_LIMIT);
-
-        return rtrim($cut, " \t,.;:!?|–—-");
+        return $this->title;
     }
 
     /**

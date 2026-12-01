@@ -159,4 +159,14 @@ class SeoHeadTest extends TestCase
         $this->assertStringNotContainsString('ld+json', $html);
         $this->assertStringNotContainsString('canonical', $html);
     }
+
+    public function test_a_long_name_is_shortened_in_the_title_but_not_in_the_social_tags(): void
+    {
+        $name = 'Máy chạy bộ điện đa năng Toshiko Treadmill X99 Pro Max có màn hình cảm ứng 15 inch';
+        $html = $this->renderHead(SeoData::make($name, 'Máy chạy bộ cao cấp.'));
+
+        $this->assertStringContainsString('<title>Máy chạy bộ điện đa năng Toshiko Treadmill X99 Pro Max</title>', $html);
+        $this->assertStringContainsString('<meta property="og:title" content="'.$name.'">', $html);
+        $this->assertStringContainsString('<meta name="twitter:title" content="'.$name.'">', $html);
+    }
 }

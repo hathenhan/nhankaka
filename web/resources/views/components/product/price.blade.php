@@ -26,13 +26,13 @@
     $onRequest = $quote === null || $quote->onRequest || $quote->price <= 0;
 @endphp
 
-{{-- Compact: printed on every product card. --}}
-<p {{ $attributes->class('flex flex-wrap items-baseline gap-x-2 gap-y-0.5 leading-tight') }}>
+{{-- Compact, with the `p-price*` classes of resources/css/app.css: printed on every product card. --}}
+<p {{ $attributes->class('p-price') }}>
 @if ($onRequest)
-<span class="font-display font-bold text-brand {{ $now }}">Liên hệ báo giá</span>
+<span class="p-price-ask {{ $now }}">Liên hệ báo giá</span>
 @else
 <span class="sr-only">Giá bán:</span>
-<span class="font-display font-bold tracking-tight text-sale {{ $now }}">{{ Money::format($quote->price) }}</span>
+<span class="p-price-now {{ $now }}">{{ Money::format($quote->price) }}</span>
 @if ($quote->hasDiscount())
 <span class="sr-only">Giá niêm yết:</span>
 <del class="text-muted {{ $old }}">{{ Money::format($quote->listPrice) }}</del>
