@@ -19,19 +19,19 @@
             <a href="{{ $store->url }}" class="hover:text-brand">{{ $store->name }}</a>
         </h3>
         <p class="mt-2 flex gap-2 text-[15px] leading-relaxed text-ink-2">
-            <x-heroicon-o-map-pin class="mt-0.5 size-5 shrink-0 text-brand" /> <span>{{ $store->address }}</span>
+            <x-ui.icon name="o-map-pin" class="mt-0.5 size-5 shrink-0 text-brand" /> <span>{{ $store->address }}</span>
         </p>
         @if (filled($store->opening_hours))
-            <p class="mt-1.5 flex gap-2 text-sm text-muted"><x-heroicon-o-clock class="mt-0.5 size-4 shrink-0" /> <span>{{ $store->opening_hours }}</span></p>
+            <p class="mt-1.5 flex gap-2 text-sm text-muted"><x-ui.icon name="o-clock" class="mt-0.5 size-4 shrink-0" /> <span>{{ $store->opening_hours }}</span></p>
         @endif
         <div class="mt-auto flex flex-wrap gap-2 pt-4">
             @if (filled($store->phone))
                 <a href="tel:{{ preg_replace('/[^\d+]/', '', $store->phone) }}" class="inline-flex min-h-11 items-center gap-1.5 rounded-sm bg-brand px-3.5 text-sm font-bold text-white hover:bg-brand-hover">
-                    <x-heroicon-o-phone class="size-4" /> {{ \App\Support\Vn::formatPhone($store->phone) }}
+                    <x-ui.icon name="o-phone" class="size-4" /> {{ \App\Support\Vn::formatPhone($store->phone) }}
                 </a>
             @endif
             <a href="{{ $directions }}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center gap-1.5 rounded-sm border border-line-2 px-3.5 text-sm font-semibold text-ink hover:border-brand hover:text-brand">
-                <x-heroicon-o-arrow-top-right-on-square class="size-4" /> Chỉ đường
+                <x-ui.icon name="o-arrow-top-right-on-square" class="size-4" /> Chỉ đường
             </a>
         </div>
     </article>

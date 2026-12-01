@@ -36,7 +36,7 @@
                         </select>
                     </div>
                     <x-ui.button type="button" variant="cta" size="md" class="font-bold" x-on:click="locate()" x-bind:disabled="locating" x-bind:aria-busy="locating">
-                        <x-heroicon-o-map-pin class="size-5" /> Showroom gần bạn
+                        <x-ui.icon name="o-map-pin" class="size-5" /> Showroom gần bạn
                     </x-ui.button>
                 </div>
             </div>

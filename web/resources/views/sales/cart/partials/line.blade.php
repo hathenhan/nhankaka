@@ -35,7 +35,7 @@
                     @csrf
                     @method('DELETE')
                     <button type="submit" class="grid size-11 place-items-center rounded-full text-muted hover:bg-sale-soft hover:text-sale" aria-label="Xoá {{ $line->name() }} khỏi giỏ hàng">
-                        <x-heroicon-o-trash class="size-5" />
+                        <x-ui.icon name="o-trash" class="size-5" />
                     </button>
                 </form>
             </div>

@@ -56,9 +56,10 @@ class ProductCardTest extends TestCase
         // One real link makes the whole card clickable.
         $this->assertSame(1, substr_count($html, '<a '));
         $this->assertStringContainsString('href="/ghe-massage/ghe-massage-toshiko-t90"', $html);
-        $this->assertStringContainsString('after:absolute after:inset-0', $html);
+        $this->assertStringContainsString('<a href="/ghe-massage/ghe-massage-toshiko-t90" class="p-card-link">', $html);
         $this->assertStringContainsString('<h3', $html);
-        $this->assertStringContainsString('line-clamp-2', $html);
+        // The stretched link and the two-line clamp come from the component class in app.css.
+        $this->assertMatchesRegularExpression("/\\.p-card-link \\{\\s*@apply line-clamp-2 outline-none after:absolute after:inset-0 after:content-\\[''\\]/", (string) file_get_contents(resource_path('css/app.css')));
 
         // Image: square, through /img with srcset, lazy.
         $this->assertStringContainsString('src="/img/480/products/t90/1.jpg"', $html);

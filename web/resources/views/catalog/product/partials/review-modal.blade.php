@@ -30,7 +30,7 @@
                             <label class="cursor-pointer rounded-xs p-0.5 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand" x-on:mouseenter="hover = {{ $i }}">
                                 <input type="radio" name="rating" value="{{ $i }}" x-model.number="rating" class="sr-only">
                                 <span class="sr-only">{{ $i }} sao</span>
-                                <svg class="size-9 transition-colors" x-bind:class="(hover || rating) >= {{ $i }} ? 'text-star' : 'text-line-2'" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10.868 2.884c-.321-.772-1.415-.772-1.736 0l-1.83 4.401-4.753.381c-.833.067-1.171 1.107-.536 1.651l3.62 3.102-1.106 4.637c-.194.813.691 1.456 1.405 1.02L10 15.591l4.069 2.485c.713.436 1.598-.207 1.404-1.02l-1.106-4.637 3.62-3.102c.635-.544.297-1.584-.536-1.65l-4.752-.382-1.831-4.401z"/></svg>
+                                <x-ui.icon name="m-star" class="size-9 transition-colors" x-bind:class="(hover || rating) >= {{ $i }} ? 'text-star' : 'text-line-2'" />
                             </label>
                         @endfor
                         <span class="ml-2 text-sm font-semibold text-ink-2" x-text="['', 'Rất tệ', 'Chưa hài lòng', 'Bình thường', 'Hài lòng', 'Tuyệt vời'][hover || rating]"></span>
@@ -71,13 +71,13 @@
                             <div class="relative size-20 overflow-hidden rounded-sm border border-line bg-ground">
                                 <img :src="preview.url" alt="" width="80" height="80" class="size-full object-cover">
                                 <button type="button" x-on:click="removeFile(i)" class="absolute right-0.5 top-0.5 grid size-7 place-items-center rounded-full bg-brand-dark/80 text-white" aria-label="Xoá ảnh">
-                                    <x-heroicon-o-x-mark class="size-4" />
+                                    <x-ui.icon name="o-x-mark" class="size-4" />
                                 </button>
                             </div>
                         </template>
                         <label x-show="previews.length < maxFiles" class="grid size-20 cursor-pointer place-items-center rounded-sm border border-dashed border-line-2 bg-white text-brand transition-colors hover:border-brand hover:bg-lav has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand">
                             <input type="file" accept="image/jpeg,image/png,image/webp" multiple class="sr-only" x-on:change="addFiles($event)">
-                            <span class="flex flex-col items-center gap-0.5 text-xs font-semibold"><x-heroicon-o-camera class="size-6" />Thêm ảnh</span>
+                            <span class="flex flex-col items-center gap-0.5 text-xs font-semibold"><x-ui.icon name="o-camera" class="size-6" />Thêm ảnh</span>
                         </label>
                     </div>
                     <p x-show="errors.images" x-text="errors.images" x-cloak class="mt-1.5 text-[13px] font-medium text-sale"></p>
@@ -91,7 +91,7 @@
         </div>
 
         <div x-show="done" x-cloak role="status" class="py-6 text-center">
-            <span class="mx-auto grid size-16 place-items-center rounded-full bg-ok-soft text-ok"><x-heroicon-o-check-circle class="size-9" /></span>
+            <span class="mx-auto grid size-16 place-items-center rounded-full bg-ok-soft text-ok"><x-ui.icon name="o-check-circle" class="size-9" /></span>
             <p class="mt-4 text-lg font-semibold text-ink">Đánh giá của bạn đang chờ duyệt</p>
             <p class="mt-1 text-[15px] text-ink-2" x-text="successMessage"></p>
             <x-ui.button type="button" variant="outline" size="md" class="mt-5" data-modal-close x-ref="doneClose">Đóng</x-ui.button>

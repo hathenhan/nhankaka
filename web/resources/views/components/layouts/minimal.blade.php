@@ -49,14 +49,14 @@
                     <x-brand.logo :site="$site" class="h-7 w-auto sm:h-8" />
                 </a>
                 <a href="{{ $backUrl }}" class="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-brand hover:text-ink max-sm:order-first max-sm:-ml-2.5 max-sm:min-w-11 max-sm:justify-center">
-                    <x-heroicon-o-arrow-left class="size-5 sm:size-4" />
+                    <x-ui.icon name="o-arrow-left" class="size-5 sm:size-4" />
                     <span class="max-sm:sr-only">{{ $backLabel }}</span>
                 </a>
             </div>
             @if ($salesTel)
                 <a href="{{ $salesTel }}" class="inline-flex min-h-11 items-center gap-2.5 text-ink hover:text-brand">
                     <span class="grid size-10 place-items-center rounded-full bg-cta text-ink">
-                        <x-heroicon-o-phone class="size-5" />
+                        <x-ui.icon name="o-phone" class="size-5" />
                     </span>
                     <span class="leading-none max-sm:sr-only">
                         <span class="block text-xs font-medium text-muted">Hỗ trợ đặt hàng</span>

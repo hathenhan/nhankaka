@@ -87,7 +87,7 @@
             <header class="{{ $card }} {{ $thankYou && ! $closed ? 'text-center' : '' }}">
                 @if ($thankYou && ! $closed)
                     <span class="mx-auto grid size-16 place-items-center rounded-full bg-ok-soft text-ok">
-                        <x-heroicon-o-check-circle class="size-9" />
+                        <x-ui.icon name="o-check-circle" class="size-9" />
                     </span>
                     <h1 class="mt-4 font-display text-[1.75rem] font-bold leading-tight text-ink sm:text-4xl">Cảm ơn bạn đã đặt hàng!</h1>
                     <p class="mx-auto mt-2 max-w-2xl text-[15px] leading-relaxed text-ink-2">

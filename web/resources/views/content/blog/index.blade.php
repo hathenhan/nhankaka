@@ -65,7 +65,7 @@
                     @if (filled($featured->excerpt))
                         <p class="mt-3 line-clamp-4 text-[15px] leading-relaxed text-ink-2 sm:text-base">{{ $featured->excerpt }}</p>
                     @endif
-                    <span class="mt-4 inline-flex items-center gap-1 text-sm font-bold text-brand">Đọc bài viết <x-heroicon-o-arrow-right class="size-4" /></span>
+                    <span class="mt-4 inline-flex items-center gap-1 text-sm font-bold text-brand">Đọc bài viết <x-ui.icon name="o-arrow-right" class="size-4" /></span>
                 </div>
             </article>
         @endif

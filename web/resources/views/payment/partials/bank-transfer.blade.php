@@ -65,7 +65,7 @@
                                 class="ml-auto inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-sm px-3 text-sm font-semibold text-brand hover:bg-lav"
                                 aria-label="Sao chép {{ mb_strtolower($label) }}"
                             >
-                                <x-heroicon-o-clipboard-document class="size-5" />
+                                <x-ui.icon name="o-clipboard-document" class="size-5" />
                                 <span x-text="copied === @js($label) ? 'Đã chép' : 'Sao chép'">Sao chép</span>
                             </button>
                         @endif

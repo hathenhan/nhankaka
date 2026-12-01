@@ -91,7 +91,7 @@
                             <tr>
                                 <th scope="col" class="{{ $labelCell }} align-middle">
                                     <span class="sr-only">Tiêu chí</span>
-                                    <x-heroicon-o-scale class="mx-auto size-8 text-brand sm:mx-0" />
+                                    <x-ui.icon name="o-scale" class="mx-auto size-8 text-brand sm:mx-0" />
                                 </th>
                                 @foreach ($products as $product)
                                     @php $quote = $quotes[$product->id]; @endphp
@@ -100,7 +100,7 @@
                                             @csrf
                                             <input type="hidden" name="product_id" value="{{ $product->id }}">
                                             <button type="submit" class="grid size-11 place-items-center rounded-full text-muted hover:bg-sale-soft hover:text-sale" aria-label="Bỏ {{ $product->name }} khỏi so sánh">
-                                                <x-heroicon-o-x-mark class="size-5" />
+                                                <x-ui.icon name="o-x-mark" class="size-5" />
                                             </button>
                                         </form>
                                         <a href="{{ $product->url }}" class="block">
@@ -128,7 +128,7 @@
                                 @for ($i = 0; $i < $empty; $i++)
                                     <td class="border-b border-line p-3 align-middle sm:p-4">
                                         <a href="{{ $root?->url ?? '/' }}" class="flex aspect-square max-w-40 flex-col items-center justify-center gap-2 rounded-sm border-2 border-dashed border-line-2 p-3 text-center text-sm font-semibold text-brand hover:border-brand hover:bg-lav sm:mx-auto">
-                                            <x-heroicon-o-plus-circle class="size-8" />
+                                            <x-ui.icon name="o-plus-circle" class="size-8" />
                                             Thêm sản phẩm
                                         </a>
                                     </td>

@@ -38,7 +38,7 @@
                 <x-ui.badge :tone="$statusTone">{{ $order->status->label() }}</x-ui.badge>
                 <x-ui.badge :tone="$paymentTone">{{ $order->payment_status->label() }}</x-ui.badge>
             </div>
-            <span class="inline-flex items-center gap-1 text-sm font-semibold text-brand">Xem chi tiết <x-heroicon-o-arrow-right class="size-4" /></span>
+            <span class="inline-flex items-center gap-1 text-sm font-semibold text-brand">Xem chi tiết <x-ui.icon name="o-arrow-right" class="size-4" /></span>
         </div>
     </a>
 </li>

@@ -78,7 +78,7 @@
                 <span class="mb-1.5 block text-sm font-semibold text-ink" id="rental-duration-label">Thời gian thuê</span>
                 <div class="inline-flex h-12 w-full items-stretch overflow-hidden rounded-sm border border-line-2 bg-white" role="group" aria-labelledby="rental-duration-label">
                     <button type="button" x-on:click="setDuration(duration - 1)" x-bind:disabled="duration <= plan.min" class="grid w-11 shrink-0 place-items-center text-ink hover:bg-lav disabled:cursor-not-allowed disabled:text-muted/50" aria-label="Giảm thời gian thuê">
-                        <x-heroicon-o-minus class="size-4" />
+                        <x-ui.icon name="o-minus" class="size-4" />
                     </button>
                     <label class="flex min-w-0 flex-1 items-center justify-center gap-1 border-x border-line">
                         <span class="sr-only">Số đơn vị thời gian thuê</span>
@@ -86,7 +86,7 @@
                         <span class="text-sm text-ink-2" x-text="plan.unitLabel">{{ $plan->unit->unitLabel() }}</span>
                     </label>
                     <button type="button" x-on:click="setDuration(duration + 1)" x-bind:disabled="plan.max !== null && duration >= plan.max" class="grid w-11 shrink-0 place-items-center text-ink hover:bg-lav disabled:cursor-not-allowed disabled:text-muted/50" aria-label="Tăng thời gian thuê">
-                        <x-heroicon-o-plus class="size-4" />
+                        <x-ui.icon name="o-plus" class="size-4" />
                     </button>
                 </div>
             </div>
@@ -141,7 +141,7 @@
                 <span class="block font-bold text-ink">Muốn mua đứt thiết bị?</span>
                 <span class="block text-[13px] text-ink-2">{{ $salePrice ? 'Giá bán '.Money::format($salePrice) : 'Liên hệ báo giá bán' }}{{ $product->installment_available ? ' · hỗ trợ trả góp' : '' }}</span>
             </span>
-            <x-heroicon-o-chevron-right class="size-5 shrink-0 text-brand transition-transform group-hover/link:translate-x-0.5" />
+            <x-ui.icon name="o-chevron-right" class="size-5 shrink-0 text-brand transition-transform group-hover/link:translate-x-0.5" />
         </a>
     @endif
 </div>

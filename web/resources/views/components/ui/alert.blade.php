@@ -33,7 +33,7 @@
     </div>
     @if ($dismissible)
         <button type="button" x-on:click="shown = false" class="-m-2 grid size-10 shrink-0 place-items-center rounded-full hover:bg-black/5" aria-label="Đóng thông báo">
-            <x-heroicon-o-x-mark class="size-5" />
+            <x-ui.icon name="o-x-mark" class="size-5" />
         </button>
     @endif
 </div>

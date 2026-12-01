@@ -515,3 +515,137 @@
         margin-bottom: 0.6em;
     }
 }
+
+/* ---------------------------------------------------------------------------
+ | Repeated markup: product card (<x-product.card>) and badge (<x-ui.badge>).
+ | A listing prints dozens of cards, so their long utility lists live here once
+ | instead of in every card. Utilities on the element still win (later layer).
+ | The `group/card` and `group/cmp` markers stay in the HTML.
+ --------------------------------------------------------------------------- */
+@layer components {
+    .badge {
+        @apply inline-flex items-center gap-1 whitespace-nowrap rounded-full font-bold leading-tight;
+    }
+
+    .badge-md {
+        @apply px-2.5 py-1 text-xs;
+    }
+
+    .badge-sm {
+        @apply px-2 py-0.5 text-[11px];
+    }
+
+    .badge-sale {
+        @apply bg-sale text-white;
+    }
+
+    .badge-brand {
+        @apply bg-brand text-white;
+    }
+
+    .badge-cta {
+        @apply bg-cta text-ink;
+    }
+
+    .badge-ok {
+        @apply bg-ok-soft text-ok;
+    }
+
+    .badge-lav {
+        @apply bg-lav text-ink;
+    }
+
+    .badge-neutral {
+        @apply bg-ground text-ink-2 ring-1 ring-line ring-inset;
+    }
+
+    .badge-dark {
+        @apply bg-brand-dark text-white;
+    }
+
+    .p-card {
+        @apply relative flex h-full flex-col overflow-hidden rounded-md border border-line bg-white transition-[border-color,box-shadow] duration-200 hover:border-line-2 hover:shadow-card has-[a:focus-visible]:border-brand;
+    }
+
+    .p-card-media {
+        @apply relative aspect-square overflow-hidden bg-linear-to-b from-white to-lav;
+    }
+
+    .p-card-img {
+        @apply size-full object-contain p-2 mix-blend-multiply transition-transform duration-300 group-hover/card:scale-[1.04] sm:p-3;
+    }
+
+    .p-card-badges {
+        @apply pointer-events-none absolute inset-x-2 top-2 flex items-start justify-between gap-1 sm:inset-x-3 sm:top-3;
+    }
+
+    .p-card-body {
+        @apply flex flex-1 flex-col gap-2 p-3 sm:p-4;
+    }
+
+    .p-card-title {
+        @apply font-sans text-sm leading-snug font-semibold tracking-normal text-ink sm:text-[15px];
+    }
+
+    .p-card-link {
+        @apply line-clamp-2 outline-none after:absolute after:inset-0 after:content-[''] group-hover/card:text-brand;
+    }
+
+    .p-card-chips {
+        @apply flex max-h-6 flex-wrap gap-1 overflow-hidden;
+    }
+
+    .p-card-chips > li {
+        @apply h-6 max-w-full truncate rounded-xs bg-lav px-2 text-[11px] leading-6 font-medium text-ink-2 sm:text-xs sm:leading-6;
+    }
+
+    .p-card-meta {
+        @apply flex min-h-6 items-center justify-between gap-2 text-xs text-muted;
+    }
+
+    .p-card-cmp {
+        @apply relative z-10 -my-2.5 -mr-2 inline-flex min-h-11 shrink-0 items-center gap-1 rounded-sm px-2 text-xs font-semibold text-brand hover:bg-lav aria-pressed:text-ok;
+    }
+}
+
+/* ---------------------------------------------------------------------------
+ | Category lists of the mega menu (desktop) and the menu drawer (phones): every
+ | category and sub-category is a row, so the row styles are written once here.
+ --------------------------------------------------------------------------- */
+@layer components {
+    .mega-link {
+        @apply flex min-h-10 items-center gap-3 rounded-sm text-[15px] font-semibold text-ink hover:text-brand;
+    }
+
+    .mega-ico {
+        @apply grid size-10 shrink-0 place-items-center rounded-sm border border-line bg-ground text-brand transition-colors group-hover/item:border-brand group-hover/item:bg-white;
+    }
+
+    .mega-sub {
+        @apply mt-0.5 ml-[3.25rem] flex flex-col;
+    }
+
+    .mega-sub a {
+        @apply inline-flex min-h-8 items-center text-sm text-ink-2 hover:text-brand hover:underline;
+    }
+
+    .drawer-link {
+        @apply flex min-h-12 flex-1 items-center gap-3 py-1.5 pr-2 pl-4 text-[15px] font-semibold text-ink-2 active:bg-lav;
+    }
+
+    .drawer-ico {
+        @apply grid size-9 shrink-0 place-items-center text-brand;
+    }
+
+    .drawer-toggle {
+        @apply grid w-14 shrink-0 place-items-center border-l border-line text-muted active:bg-lav;
+    }
+
+    .drawer-sub {
+        @apply bg-ground py-1;
+    }
+
+    .drawer-sub a {
+        @apply flex min-h-11 items-center pr-4 pl-16 text-sm font-medium text-ink-2 active:bg-lav;
+    }
+}

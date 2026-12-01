@@ -85,7 +85,7 @@
             <div class="flex flex-col gap-5 rounded-lg border border-line bg-lav p-5 sm:p-7 md:flex-row md:items-center md:justify-between">
                 <div class="flex items-start gap-4">
                     <span class="grid size-12 shrink-0 place-items-center rounded-full bg-white text-brand shadow-card">
-                        <x-heroicon-o-arrow-path-rounded-square class="size-6" />
+                        <x-ui.icon name="o-arrow-path-rounded-square" class="size-6" />
                     </span>
                     <div>
                         <h2 id="rental-cta-title" class="font-display text-xl font-bold text-ink sm:text-2xl">Cần dùng ngắn hạn? {{ $root->rental_name ?: 'Thuê '.mb_strtolower($root->name) }}</h2>

@@ -30,11 +30,11 @@
         >
             <div class="flex items-center justify-between gap-3 border-b border-line px-4 py-2.5 lg:py-3">
                 <p class="flex items-center gap-2 font-display text-lg font-bold text-ink">
-                    <x-heroicon-o-adjustments-horizontal class="size-5 text-brand" />
+                    <x-ui.icon name="o-adjustments-horizontal" class="size-5 text-brand" />
                     Bộ lọc
                 </p>
                 <button type="button" x-on:click="hide()" class="-mr-1.5 grid size-11 place-items-center rounded-full text-ink hover:bg-lav lg:hidden" aria-label="Đóng bộ lọc">
-                    <x-heroicon-o-x-mark class="size-6" />
+                    <x-ui.icon name="o-x-mark" class="size-6" />
                 </button>
                 @if ($filters->isFiltered())
                     <a href="{{ $filters->isDefaultSort() ? $baseUrl : $baseUrl.'?sort='.$filters->sort }}#san-pham" class="hidden min-h-11 items-center text-sm font-semibold text-sale hover:underline lg:inline-flex">Xóa lọc</a>

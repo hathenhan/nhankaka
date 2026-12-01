@@ -15,6 +15,7 @@ use App\Models\Payment;
 use App\Services\Payment\BankTransfer\OrderCodeMatcher;
 use App\Support\Settings;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
@@ -259,6 +260,117 @@ class BankTransferWebhookTest extends PaymentTestCase
 
         $this->assertSame(28_990_000, $order->fresh()->paid_total);
         $this->assertSame('overpaid', Payment::query()->sole()->response_payload['reconciliation']['match']);
+    }
+
+    // -----------------------------------------------------------------
+    // Receiving account
+    // -----------------------------------------------------------------
+
+    public function test_a_transfer_into_the_configured_account_is_credited(): void
+    {
+        Settings::set('bank.account_number', '1062266999');
+        $order = $this->order();
+
+        $this->deliver($this->transaction(['accountNumber' => '1062266999']))->assertOk()->assertExactJson(['success' => true]);
+
+        $this->assertSame(27_990_000, $order->fresh()->paid_total);
+    }
+
+    public function test_a_transfer_into_another_account_credits_nothing(): void
+    {
+        Log::spy();
+        $order = $this->order(['payment_method' => 'bank_transfer']);
+        $this->payments()->start($order, 'bank_transfer');
+
+        foreach (['0071000123456', '106226699', '10622669990', '01062266999', '', null] as $index => $account) {
+            $this->deliver($this->transaction(['id' => 500 + $index, 'accountNumber' => $account]))
+                ->assertOk()
+                ->assertExactJson(['success' => true]);
+        }
+
+        $payment = Payment::query()->sole();
+        $this->assertTrue($payment->isPending(), 'the pending payment is left alone');
+        $this->assertSame(0, $order->fresh()->paid_total);
+        $this->assertSame(PaymentStatus::Unpaid, $order->fresh()->payment_status);
+        Event::assertNotDispatched(OrderPaid::class);
+
+        Log::shouldHaveReceived('warning')->withArgs(static fn (string $message, array $context): bool => $message === 'payment.bank_transfer_other_account'
+            && $context['bank_txn_id'] === '500'
+            && $context['account_last4'] === '3456'
+            && ! str_contains((string) json_encode($context), self::BANK_WEBHOOK_SECRET)
+            && ! str_contains((string) json_encode($context), '0071000123456'));
+    }
+
+    public function test_a_transfer_to_another_account_is_not_booked_later_as_a_duplicate(): void
+    {
+        $order = $this->order();
+
+        $this->deliver($this->transaction(['accountNumber' => '9999999999']))->assertOk();
+        $this->deliver($this->transaction())->assertOk();
+
+        $this->assertSame(27_990_000, $order->fresh()->paid_total, 'the same id into the right account is credited once');
+    }
+
+    /**
+     * @return array<string, array{string, string}>
+     */
+    public static function accountFormats(): array
+    {
+        return [
+            'spaces in the setting' => ['1062 2669 99', '1062266999'],
+            'dashes in the payload' => ['1062266999', '1062-266-999'],
+            'spaces in the payload' => ['1062266999', ' 1062 266 999 '],
+            'dots and dashes both sides' => ['106.226.6999', '10-6226-6999'],
+            'leading zero on both sides' => ['0071000123456', '007 1000 123456'],
+        ];
+    }
+
+    #[DataProvider('accountFormats')]
+    public function test_account_numbers_are_compared_digit_by_digit(string $configured, string $received): void
+    {
+        Settings::set('bank.account_number', $configured);
+        $order = $this->order();
+
+        $this->deliver($this->transaction(['accountNumber' => $received]))->assertOk();
+
+        $this->assertSame(27_990_000, $order->fresh()->paid_total);
+    }
+
+    public function test_an_account_number_sent_as_a_json_number_is_accepted(): void
+    {
+        $order = $this->order();
+
+        $this->deliver($this->transaction(['accountNumber' => 1062266999]))->assertOk();
+
+        $this->assertSame(27_990_000, $order->fresh()->paid_total);
+    }
+
+    public function test_leading_zeros_are_significant(): void
+    {
+        Settings::set('bank.account_number', '0071000123456');
+        $order = $this->order();
+
+        $this->deliver($this->transaction(['id' => 1, 'accountNumber' => '71000123456']))->assertOk();
+        $this->deliver($this->transaction(['id' => 2, 'accountNumber' => '00071000123456']))->assertOk();
+
+        $this->assertSame(0, Payment::query()->count());
+        $this->assertSame(0, $order->fresh()->paid_total);
+    }
+
+    public function test_without_a_configured_receiving_account_nothing_is_credited(): void
+    {
+        config(['site.defaults.bank.account_number' => null]);
+        Log::spy();
+        $order = $this->order();
+
+        $this->deliver($this->transaction())->assertOk()->assertExactJson(['success' => true]);
+
+        Settings::set('bank.account_number', ' - ');
+        $this->deliver($this->transaction(['id' => 2]))->assertOk()->assertExactJson(['success' => true]);
+
+        $this->assertSame(0, Payment::query()->count());
+        $this->assertSame(0, $order->fresh()->paid_total);
+        Log::shouldHaveReceived('warning')->withArgs(static fn (string $message): bool => $message === 'payment.bank_transfer_no_receiving_account')->twice();
     }
 
     // -----------------------------------------------------------------

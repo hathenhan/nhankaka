@@ -41,7 +41,7 @@
                         @foreach ($categories as $category)
                             <li>
                                 <a href="{{ $category->url }}" class="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-brand/30 bg-lav px-4 text-sm font-semibold text-ink hover:border-brand hover:text-brand">
-                                    <x-heroicon-o-squares-2x2 class="size-4 text-brand" />
+                                    <x-ui.icon name="o-squares-2x2" class="size-4 text-brand" />
                                     {{ $category->name }}
                                 </a>
                             </li>

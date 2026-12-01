@@ -41,10 +41,10 @@
 
     @if ($scroll)
         <button type="button" x-on:click="scrollBy(-1)" x-show="canPrev" x-cloak class="absolute -left-4 top-[38%] z-10 hidden size-11 place-items-center rounded-full border border-line bg-white text-ink shadow-pop hover:text-brand lg:grid" aria-label="Xem sản phẩm trước">
-            <x-heroicon-o-chevron-left class="size-5" />
+            <x-ui.icon name="o-chevron-left" class="size-5" />
         </button>
         <button type="button" x-on:click="scrollBy(1)" x-show="canNext" x-cloak class="absolute -right-4 top-[38%] z-10 hidden size-11 place-items-center rounded-full border border-line bg-white text-ink shadow-pop hover:text-brand lg:grid" aria-label="Xem sản phẩm tiếp theo">
-            <x-heroicon-o-chevron-right class="size-5" />
+            <x-ui.icon name="o-chevron-right" class="size-5" />
         </button>
     @endif
 </div>

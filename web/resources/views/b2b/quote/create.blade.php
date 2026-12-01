@@ -80,7 +80,7 @@
                                 class="block min-h-12 w-full rounded-sm border border-line-2 bg-white py-2 pl-3.5 pr-11 text-[15px] text-ink transition-colors hover:border-brand/60 focus-visible:border-brand"
                             >
                             <button type="button" x-show="productId" x-cloak @click="clearProduct()" class="absolute right-1 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full text-muted hover:bg-lav hover:text-ink" aria-label="Bỏ chọn sản phẩm">
-                                <x-heroicon-o-x-mark class="size-5" />
+                                <x-ui.icon name="o-x-mark" class="size-5" />
                             </button>
                         </div>
                         <ul id="quote-product-list" role="listbox" x-show="open" x-cloak class="absolute z-20 mt-1 max-h-72 w-full overflow-auto rounded-md border border-line bg-white py-1 shadow-pop">
@@ -127,7 +127,7 @@
                 <h2 class="font-display text-xl font-bold text-ink">Dành cho ai?</h2>
                 <ul class="mt-3 space-y-2.5 text-[15px] text-ink-2">
                     @foreach (['Kho vận, nhà máy, trung tâm phân phối cần xe nâng điện, stacker, reach truck', 'Đơn vị đang dùng xe nâng cần thay hoặc thuê thêm pin lithium, ắc quy, bộ sạc', 'Quán cà phê, nhà hàng, khách sạn, cơ sở chế biến cần máy làm đá viên, đá vảy', 'Doanh nghiệp muốn thuê ngắn hạn theo mùa vụ hoặc thuê dài hạn thay vì đầu tư'] as $line)
-                        <li class="flex gap-2.5"><x-heroicon-s-check-circle class="mt-0.5 size-5 shrink-0 text-ok" /><span>{{ $line }}</span></li>
+                        <li class="flex gap-2.5"><x-ui.icon name="s-check-circle" class="mt-0.5 size-5 shrink-0 text-ok" /><span>{{ $line }}</span></li>
                     @endforeach
                 </ul>
             </section>
@@ -142,7 +142,7 @@
             <section class="on-dark rounded-lg bg-brand p-5 text-white sm:p-6">
                 <h2 class="font-display text-xl font-bold text-white">Cần báo giá gấp?</h2>
                 <p class="mt-1.5 text-[15px] text-white/85">Gọi trực tiếp cho bộ phận bán hàng doanh nghiệp{{ filled($site['hours']) ? ', làm việc '.$site['hours'].' mỗi ngày' : '' }}.</p>
-                <a href="{{ $tel }}" class="mt-3 inline-flex min-h-12 items-center gap-2 rounded-md bg-cta px-5 font-display text-xl font-bold text-ink hover:bg-cta-hover"><x-heroicon-o-phone class="size-6" />{{ $site['hotline'] }}</a>
+                <a href="{{ $tel }}" class="mt-3 inline-flex min-h-12 items-center gap-2 rounded-md bg-cta px-5 font-display text-xl font-bold text-ink hover:bg-cta-hover"><x-ui.icon name="o-phone" class="size-6" />{{ $site['hotline'] }}</a>
                 <p class="mt-3 text-sm text-white/80">Đang tìm pin cho xe nâng? <a href="/chon-pin-xe-nang" class="font-semibold text-cta underline underline-offset-2">Chọn pin theo điện áp và model xe</a>.</p>
             </section>
         </aside>

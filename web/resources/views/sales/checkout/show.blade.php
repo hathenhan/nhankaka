@@ -221,7 +221,7 @@
                     @if ($coupon)
                         <div class="flex items-center justify-between gap-3 rounded-md border border-dashed border-ok/50 bg-ok-soft px-3.5 py-2">
                             <p class="min-w-0 text-sm text-ink">
-                                <span class="flex items-center gap-1.5 font-semibold text-ok"><x-heroicon-o-ticket class="size-5 shrink-0" /> <span class="truncate">{{ $coupon->code }}</span></span>
+                                <span class="flex items-center gap-1.5 font-semibold text-ok"><x-ui.icon name="o-ticket" class="size-5 shrink-0" /> <span class="truncate">{{ $coupon->code }}</span></span>
                                 @if ($coupon->description)
                                     <span class="mt-0.5 block text-[13px] text-ink-2">{{ $coupon->description }}</span>
                                 @endif
@@ -289,7 +289,7 @@
                 </x-ui.button>
 
                 <p class="mt-3 flex items-start justify-center gap-1.5 text-center text-[13px] leading-relaxed text-muted">
-                    <x-heroicon-o-shield-check class="mt-0.5 size-4 shrink-0 text-ok" />
+                    <x-ui.icon name="o-shield-check" class="mt-0.5 size-4 shrink-0 text-ok" />
                     Thông tin của bạn được bảo mật. Nhân viên Toshiko sẽ gọi xác nhận đơn hàng.
                 </p>
             </aside>

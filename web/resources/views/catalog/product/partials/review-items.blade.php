@@ -14,7 +14,7 @@
             <p class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                 <span class="font-semibold text-ink">{{ $name }}</span>
                 @if ($review->is_verified_purchase)
-                    <span class="inline-flex items-center gap-1 text-xs font-semibold text-ok"><x-heroicon-s-check-badge class="size-4" />Đã mua hàng</span>
+                    <span class="inline-flex items-center gap-1 text-xs font-semibold text-ok"><x-ui.icon name="s-check-badge" class="size-4" />Đã mua hàng</span>
                 @endif
                 <span class="text-xs text-muted">{{ $review->created_at?->format('d/m/Y') }}</span>
             </p>
@@ -34,7 +34,7 @@
             @if (filled($review->admin_reply))
                 <div class="mt-3 rounded-md bg-ground px-4 py-3 text-[15px]">
                     <p class="flex items-center gap-1.5 text-sm font-semibold text-brand">
-                        <x-heroicon-s-check-badge class="size-4" />
+                        <x-ui.icon name="s-check-badge" class="size-4" />
                         Toshiko phản hồi
                         @if ($review->replied_at)
                             <span class="font-normal text-muted">· {{ $review->replied_at->format('d/m/Y') }}</span>

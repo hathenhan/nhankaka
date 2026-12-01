@@ -6,6 +6,7 @@ use App\Enums\LeadStatus;
 use App\Enums\OrderStatus;
 use App\Enums\QuoteStatus;
 use App\Filament\Resources\Sales\Leads\LeadResource;
+use App\Filament\Resources\Sales\Orders\OrderOperations;
 use App\Filament\Resources\Sales\Orders\OrderResource;
 use App\Filament\Resources\Sales\QuoteRequests\QuoteRequestResource;
 use App\Filament\Resources\Sales\RentalContracts\RentalContractResource;
@@ -53,6 +54,7 @@ class OpsStats extends StatsOverviewWidget
                 ->first();
             $today = Order::query()->where('placed_at', '>=', today())->count();
             $pending = Order::query()->where('status', OrderStatus::Pending->value)->count();
+            $needsRefund = OrderOperations::whereNeedsRefund(Order::query())->count();
 
             $stats[] = Stat::make('Đơn hôm nay', number_format($today, 0, ',', '.'))
                 ->icon('heroicon-o-shopping-bag')
@@ -65,6 +67,11 @@ class OpsStats extends StatsOverviewWidget
                 ->icon('heroicon-o-clock')
                 ->color($pending > 0 ? 'warning' : 'gray')
                 ->url(OrderResource::getUrl('index', ['activeTab' => OrderStatus::Pending->value]));
+            $stats[] = Stat::make('Đơn huỷ cần hoàn tiền', number_format($needsRefund, 0, ',', '.'))
+                ->description('Đã huỷ nhưng đã thu tiền của khách')
+                ->icon('heroicon-o-receipt-refund')
+                ->color($needsRefund > 0 ? 'danger' : 'gray')
+                ->url(OrderResource::getUrl('index', ['activeTab' => OrderOperations::NEEDS_REFUND_TAB]));
         }
 
         if (Gate::allows('viewAny', Lead::class)) {

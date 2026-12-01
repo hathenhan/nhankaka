@@ -195,7 +195,7 @@
             <x-ui.section-heading id="sg-lead" title="Form gọi lại và hộp thoại" subtitle="x-lead.callback-form (Alpine leadForm) và x-ui.modal" />
             <div class="mt-6 grid gap-6 lg:grid-cols-2">
                 <div class="rounded-lg border border-sale/30 bg-sale-soft/50 p-5">
-                    <p class="flex items-center gap-2 font-display text-lg font-bold text-sale"><x-heroicon-o-clock class="size-5" />Để lại SĐT giữ suất ưu đãi</p>
+                    <p class="flex items-center gap-2 font-display text-lg font-bold text-sale"><x-ui.icon name="o-clock" class="size-5" />Để lại SĐT giữ suất ưu đãi</p>
                     <p class="mb-3 mt-1 text-sm text-ink-2">Giữ giá flash sale trước, mua sau. Tư vấn viên gọi lại xác nhận.</p>
                     <x-lead.callback-form source="styleguide-inline" :product="$products->first()" tone="danger" button="Giữ suất ngay" />
                 </div>
@@ -236,8 +236,8 @@
                                 <x-img :src="'/images/styleguide/'.$picture.'.svg'" alt="Ảnh minh hoạ {{ $index + 1 }}" width="640" height="480" :loading="$index === 0 ? 'eager' : 'lazy'" class="size-full object-contain p-4" />
                             </div>
                         @endforeach
-                        <button type="button" x-on:click="prev()" class="absolute left-3 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-white text-ink shadow-card hover:bg-lav" aria-label="Ảnh trước"><x-heroicon-o-arrow-left class="size-5" /></button>
-                        <button type="button" x-on:click="next()" class="absolute right-3 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-white text-ink shadow-card hover:bg-lav" aria-label="Ảnh sau"><x-heroicon-o-arrow-right class="size-5" /></button>
+                        <button type="button" x-on:click="prev()" class="absolute left-3 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-white text-ink shadow-card hover:bg-lav" aria-label="Ảnh trước"><x-ui.icon name="o-arrow-left" class="size-5" /></button>
+                        <button type="button" x-on:click="next()" class="absolute right-3 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-white text-ink shadow-card hover:bg-lav" aria-label="Ảnh sau"><x-ui.icon name="o-arrow-right" class="size-5" /></button>
                     </div>
                     <div class="no-scrollbar mt-3 flex gap-2 overflow-x-auto p-1">
                         @foreach (['chair', 'treadmill', 'forklift', 'ice-machine'] as $index => $picture)
@@ -249,7 +249,7 @@
                 </div>
                 <div class="space-y-6">
                     <div x-data="countdown(@js(now()->addHours(5)->addMinutes(20)->toIso8601String()))" class="flex flex-wrap items-center gap-3 rounded-md bg-sale px-4 py-3 text-white">
-                        <span class="flex items-center gap-1.5 font-display text-lg font-bold"><x-heroicon-s-bolt class="size-5 text-cta" />FLASH SALE</span>
+                        <span class="flex items-center gap-1.5 font-display text-lg font-bold"><x-ui.icon name="s-bolt" class="size-5 text-cta" />FLASH SALE</span>
                         <span class="text-sm">Kết thúc sau</span>
                         <span class="flex items-center gap-1 font-display text-lg font-bold" role="timer" aria-live="off">
                             <span class="min-w-9 rounded-xs bg-white px-1.5 py-0.5 text-center text-sale" x-text="hours">05</span>:

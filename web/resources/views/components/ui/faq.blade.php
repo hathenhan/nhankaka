@@ -35,7 +35,7 @@
                 <summary class="flex min-h-14 items-center justify-between gap-4 px-4 py-3 font-semibold text-ink transition-colors hover:bg-lav/60 sm:px-5">
                     <span>{{ $faq['q'] }}</span>
                     <span class="grid size-8 shrink-0 place-items-center rounded-full bg-lav text-brand transition-transform group-open/faq:rotate-180">
-                        <x-heroicon-o-chevron-down class="size-4" />
+                        <x-ui.icon name="o-chevron-down" class="size-4" />
                     </span>
                 </summary>
                 <div class="prose-content px-4 pb-4 text-[15px] sm:px-5">

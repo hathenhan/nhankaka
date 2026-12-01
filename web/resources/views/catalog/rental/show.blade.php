@@ -41,7 +41,7 @@
             <div class="mt-3 grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
                 <div class="max-w-3xl">
                     <p class="mb-2 inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.14em] text-cta">
-                        <x-heroicon-o-arrow-path-rounded-square class="size-4" /> Dịch vụ cho thuê
+                        <x-ui.icon name="o-arrow-path-rounded-square" class="size-4" /> Dịch vụ cho thuê
                     </p>
                     <h1 class="font-display text-[1.75rem] font-bold leading-tight text-white sm:text-4xl lg:text-[2.75rem]">
                         {{ $name }}
@@ -56,7 +56,7 @@
                 <div class="flex flex-wrap gap-3">
                     <x-ui.button :href="$quoteUrl" variant="cta" size="lg" icon="heroicon-o-document-text">Nhận báo giá thuê</x-ui.button>
                     @if ($tel)
-                        <a href="{{ $tel }}" class="inline-flex min-h-[52px] items-center gap-2 rounded-sm border border-white/40 px-5 text-base font-semibold text-white transition-colors hover:bg-white/10"><x-heroicon-o-phone class="size-5" />{{ $hotline }}</a>
+                        <a href="{{ $tel }}" class="inline-flex min-h-[52px] items-center gap-2 rounded-sm border border-white/40 px-5 text-base font-semibold text-white transition-colors hover:bg-white/10"><x-ui.icon name="o-phone" class="size-5" />{{ $hotline }}</a>
                     @endif
                 </div>
             </div>
@@ -117,7 +117,7 @@
 
             <aside class="rounded-lg border border-line bg-lav p-5 sm:p-6" aria-labelledby="rental-contract-title">
                 <h2 id="rental-contract-title" class="flex items-center gap-2 font-display text-xl font-bold text-ink">
-                    <x-heroicon-o-shield-check class="size-6 text-brand" /> Đặt cọc &amp; hợp đồng
+                    <x-ui.icon name="o-shield-check" class="size-6 text-brand" /> Đặt cọc &amp; hợp đồng
                 </h2>
                 <dl class="mt-4 space-y-3 text-[15px]">
                     @if ($units->isNotEmpty())
@@ -148,7 +148,7 @@
                     </div>
                 </dl>
                 <a href="/chinh-sach-cho-thue" class="mt-5 inline-flex min-h-11 items-center gap-1 text-[15px] font-semibold text-brand hover:text-ink">
-                    Xem chính sách cho thuê <x-heroicon-o-arrow-right class="size-4" />
+                    Xem chính sách cho thuê <x-ui.icon name="o-arrow-right" class="size-4" />
                 </a>
             </aside>
         </div>
@@ -172,7 +172,7 @@
             <div class="flex shrink-0 flex-wrap gap-3">
                 <x-ui.button :href="$quoteUrl" variant="cta" size="lg" icon="heroicon-o-document-text">Yêu cầu báo giá</x-ui.button>
                 @if ($tel)
-                    <a href="{{ $tel }}" class="inline-flex min-h-[52px] items-center gap-2 rounded-sm border border-white/40 px-5 text-base font-semibold text-white transition-colors hover:bg-white/10"><x-heroicon-o-phone class="size-5" />Gọi {{ $hotline }}</a>
+                    <a href="{{ $tel }}" class="inline-flex min-h-[52px] items-center gap-2 rounded-sm border border-white/40 px-5 text-base font-semibold text-white transition-colors hover:bg-white/10"><x-ui.icon name="o-phone" class="size-5" />Gọi {{ $hotline }}</a>
                 @endif
             </div>
         </div>

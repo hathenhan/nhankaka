@@ -17,7 +17,7 @@
     <div class="flex w-full items-center gap-2 sm:w-auto">
         @if ($withFilterButton)
             <button type="button" data-drawer-open="filters" aria-controls="listing-filters" aria-haspopup="dialog" class="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-sm border border-line-2 bg-white px-3.5 text-sm font-semibold text-ink hover:border-brand sm:flex-none lg:hidden">
-                <x-heroicon-o-adjustments-horizontal class="size-5 text-brand" />
+                <x-ui.icon name="o-adjustments-horizontal" class="size-5 text-brand" />
                 Bộ lọc
                 @if ($active > 0)
                     <span class="grid min-w-5 place-items-center rounded-full bg-brand px-1.5 text-xs font-bold text-white">{{ $active }}</span>
@@ -36,7 +36,7 @@
                         <option value="{{ $value }}" @selected($filters->sort === $value)>{{ $label }}</option>
                     @endforeach
                 </select>
-                <x-heroicon-o-chevron-down class="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
+                <x-ui.icon name="o-chevron-down" class="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
             </div>
             <noscript><button type="submit" class="min-h-11 rounded-sm bg-brand px-3 text-sm font-semibold text-white">Áp dụng</button></noscript>
         </form>

@@ -9,6 +9,7 @@ use App\Models\Order;
 use App\Models\Payment;
 use App\Services\Payment\PaymentManager;
 use DomainException;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
 
 /**
@@ -27,6 +28,27 @@ final class OrderOperations
         'bank_transfer' => 'Chuyển khoản',
         'card' => 'Quẹt thẻ (POS)',
     ];
+
+    /**
+     * Order list tab of the cancelled orders that still hold the customer's money.
+     */
+    public const NEEDS_REFUND_TAB = 'needs_refund';
+
+    /**
+     * Cancelled orders with money received (`paid_total > 0`) that nobody has refunded yet:
+     * marking the refund moves the order to "Đã hoàn tiền" (or sets the payment status to
+     * refunded), which takes it off this list.
+     *
+     * @param  Builder<Order>  $query
+     * @return Builder<Order>
+     */
+    public static function whereNeedsRefund(Builder $query): Builder
+    {
+        return $query
+            ->where('status', OrderStatus::Cancelled->value)
+            ->where('paid_total', '>', 0)
+            ->where('payment_status', '!=', PaymentStatus::Refunded->value);
+    }
 
     /**
      * Vietnamese name of a payment method / gateway code (manual methods included).

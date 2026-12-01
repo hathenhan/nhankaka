@@ -18,7 +18,7 @@
     <div class="flex items-center justify-between gap-4 px-4 py-3">
         <p class="min-w-0 truncate text-sm font-semibold"><span x-text="index + 1"></span>/{{ count($page->images) }} · {{ $product->name }}</p>
         <button type="button" x-ref="close" x-on:click="close()" class="grid size-11 shrink-0 place-items-center rounded-full bg-white/10 hover:bg-white/20" aria-label="Đóng">
-            <x-heroicon-o-x-mark class="size-6" />
+            <x-ui.icon name="o-x-mark" class="size-6" />
         </button>
     </div>
 
@@ -34,10 +34,10 @@
         </template>
         @if (count($page->images) > 1)
             <button type="button" x-on:click="prev()" class="absolute left-2 top-1/2 grid size-12 -translate-y-1/2 place-items-center rounded-full bg-white/10 hover:bg-white/20 sm:left-6" aria-label="Ảnh trước">
-                <x-heroicon-o-arrow-left class="size-6" />
+                <x-ui.icon name="o-arrow-left" class="size-6" />
             </button>
             <button type="button" x-on:click="next()" class="absolute right-2 top-1/2 grid size-12 -translate-y-1/2 place-items-center rounded-full bg-white/10 hover:bg-white/20 sm:right-6" aria-label="Ảnh tiếp theo">
-                <x-heroicon-o-arrow-right class="size-6" />
+                <x-ui.icon name="o-arrow-right" class="size-6" />
             </button>
         @endif
     </div>

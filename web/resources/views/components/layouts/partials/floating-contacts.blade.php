@@ -21,7 +21,7 @@
 <div class="fixed bottom-[calc(var(--bottom-bar-h)+var(--sticky-bar-h)+env(safe-area-inset-bottom,0px)+14px)] right-3 z-30 flex flex-col items-end gap-2.5 print:hidden lg:bottom-6 lg:right-3">
     @if ($callback)
         <button type="button" data-modal-open="callback" data-source="floating" class="{{ $pill }} bg-cta text-ink max-lg:hidden">
-            <x-heroicon-o-phone class="size-6 shrink-0" />
+            <x-ui.icon name="o-phone" class="size-6 shrink-0" />
             <span class="{{ $label }}">Tư vấn ngay</span>
         </button>
     @endif

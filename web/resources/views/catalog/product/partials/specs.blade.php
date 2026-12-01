@@ -34,7 +34,7 @@
     @if ($page->specCount > $visible)
         <button type="button" x-on:click="all = !all" x-bind:aria-expanded="all ? 'true' : 'false'" class="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md border border-brand bg-white px-5 text-[15px] font-semibold text-brand transition-colors hover:bg-lav">
             <span x-text="all ? 'Thu gọn thông số' : @js('Xem đầy đủ '.$page->specCount.' thông số')">Xem đầy đủ {{ $page->specCount }} thông số</span>
-            <x-heroicon-o-chevron-down class="size-4 transition-transform" x-bind:class="all && 'rotate-180'" />
+            <x-ui.icon name="o-chevron-down" class="size-4 transition-transform" x-bind:class="all && 'rotate-180'" />
         </button>
     @endif
 </section>

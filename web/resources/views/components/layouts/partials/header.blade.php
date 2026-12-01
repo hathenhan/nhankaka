@@ -46,7 +46,7 @@
             class="relative col-span-2 row-start-2 lg:col-span-1 lg:col-start-2 lg:row-start-1"
         >
             <label for="site-search" class="sr-only">Tìm kiếm sản phẩm</label>
-            <x-heroicon-o-magnifying-glass class="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted" />
+            <x-ui.icon name="o-magnifying-glass" class="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted" />
             <input
                 type="search"
                 name="q"
@@ -89,7 +89,7 @@
                         </template>
                         <template x-if="!item.image">
                             <span class="grid size-11 shrink-0 place-items-center rounded-xs bg-lav text-brand">
-                                <x-heroicon-o-squares-2x2 class="size-5" />
+                                <x-ui.icon name="o-squares-2x2" class="size-5" />
                             </span>
                         </template>
                         <span class="min-w-0 flex-1">
@@ -100,7 +100,7 @@
                 </template>
                 <p x-show="searched && items.length === 0" class="px-4 py-3 text-sm text-muted">Chưa có gợi ý phù hợp. Nhấn Enter để tìm tất cả sản phẩm.</p>
                 <a x-bind:href="searchUrl" class="mt-1 flex min-h-11 items-center gap-2 border-t border-line px-4 pt-2 text-sm font-semibold text-brand hover:text-ink">
-                    <x-heroicon-o-magnifying-glass class="size-4" />
+                    <x-ui.icon name="o-magnifying-glass" class="size-4" />
                     <span>Xem tất cả kết quả cho “<span x-text="query.trim()"></span>”</span>
                 </a>
             </div>
@@ -109,7 +109,7 @@
         <div class="col-start-2 row-start-1 flex items-center justify-end gap-2 lg:col-start-3 lg:gap-5">
             @if ($salesTel)
                 <a href="{{ $salesTel }}" class="hidden min-h-12 items-center gap-3 rounded-md bg-cta px-4 text-ink transition-colors hover:bg-cta-hover lg:inline-flex">
-                    <x-heroicon-o-phone class="size-5 shrink-0" />
+                    <x-ui.icon name="o-phone" class="size-5 shrink-0" />
                     <span class="leading-none">
                         <span class="block text-xs font-semibold">Gọi mua hàng</span>
                         <span class="mt-1 block whitespace-nowrap font-display text-lg font-bold tracking-tight">{{ $site['hotline_sales'] }}</span>
@@ -123,12 +123,12 @@
                 </a>
             @endif
             <a href="/gio-hang" class="relative grid size-12 place-items-center rounded-md border border-line text-brand transition-colors hover:border-brand hover:bg-lav max-lg:border-transparent">
-                <x-heroicon-o-shopping-cart class="size-6" />
+                <x-ui.icon name="o-shopping-cart" class="size-6" />
                 <span class="sr-only">Giỏ hàng</span>
                 <span data-cart-count hidden class="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-sale px-1 text-[11px] font-bold leading-none text-white ring-2 ring-white"></span>
             </a>
             <button type="button" data-drawer-open="menu" aria-haspopup="dialog" aria-controls="mobile-menu" class="inline-flex min-h-11 items-center gap-2 rounded-full border border-line-2 bg-lav px-4 text-sm font-bold tracking-wide text-ink lg:hidden">
-                <x-heroicon-o-bars-3 class="size-5" />
+                <x-ui.icon name="o-bars-3" class="size-5" />
                 MENU
             </button>
         </div>
@@ -155,9 +155,9 @@
                         aria-controls="mega-menu"
                         class="-ml-1 mb-2.5 mr-3 inline-flex items-center gap-2 self-center rounded-sm bg-brand px-4 py-2.5 text-[15px] font-semibold text-white transition-colors hover:bg-brand-hover"
                     >
-                        <x-heroicon-o-squares-2x2 class="size-5" />
+                        <x-ui.icon name="o-squares-2x2" class="size-5" />
                         Danh mục sản phẩm
-                        <x-heroicon-o-chevron-down class="size-4 transition-transform" x-bind:class="open ? 'rotate-180' : ''" />
+                        <x-ui.icon name="o-chevron-down" class="size-4 transition-transform" x-bind:class="open ? 'rotate-180' : ''" />
                     </button>
 
                     <div
@@ -183,30 +183,18 @@
                                         {{ $group['label'] }}
                                     </p>
                                     <ul class="mt-4 grid gap-x-6 gap-y-1 {{ count($group['items']) > 3 ? $listColumns : '' }}">
-                                        @foreach ($group['items'] as $item)
-                                            <li class="py-1.5">
-                                                <a href="{{ $item['url'] }}" class="group/item flex min-h-10 items-center gap-3 rounded-sm text-[15px] font-semibold text-ink hover:text-brand">
-                                                    <span class="grid size-10 shrink-0 place-items-center rounded-sm border border-line {{ $isRental ? 'bg-white' : 'bg-ground' }} text-brand transition-colors group-hover/item:border-brand group-hover/item:bg-white">
-                                                        {{ Storefront::icon($item['icon'], 'size-5') }}
-                                                    </span>
-                                                    {{ $item['name'] }}
-                                                </a>
-                                                @if (! empty($item['children']))
-                                                    <ul class="ml-[3.25rem] mt-0.5 flex flex-col">
-                                                        @foreach ($item['children'] as $child)
-                                                            <li>
-                                                                <a href="{{ $child['url'] }}" class="inline-flex min-h-8 items-center text-sm text-ink-2 hover:text-brand hover:underline">{{ $child['name'] }}</a>
-                                                            </li>
-                                                        @endforeach
-                                                    </ul>
-                                                @endif
-                                            </li>
-                                        @endforeach
+@foreach ($group['items'] as $item)
+<li class="py-1.5"><a href="{{ $item['url'] }}" class="mega-link group/item"><span class="mega-ico{{ $isRental ? ' bg-white' : '' }}">{{ Storefront::icon($item['icon'], 'size-5') }}</span>{{ $item['name'] }}</a>
+@if (! empty($item['children']))
+<ul class="mega-sub">@foreach ($item['children'] as $child)<li><a href="{{ $child['url'] }}">{{ $child['name'] }}</a></li>@endforeach</ul>
+@endif
+</li>
+@endforeach
                                     </ul>
                                     @if ($isRental)
                                         <a href="/bao-gia" class="mt-4 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-brand hover:text-ink">
                                             Nhận báo giá thuê cho doanh nghiệp
-                                            <x-heroicon-o-arrow-right class="size-4" />
+                                            <x-ui.icon name="o-arrow-right" class="size-4" />
                                         </a>
                                     @endif
                                 </section>

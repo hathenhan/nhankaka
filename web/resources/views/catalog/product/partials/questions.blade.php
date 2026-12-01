@@ -47,7 +47,7 @@
         </form>
 
         <div x-show="done" x-cloak role="status" class="mt-4 flex items-start gap-3 rounded-md border border-ok/25 bg-ok-soft px-4 py-3 text-[15px] text-ok">
-            <x-heroicon-o-check-circle class="mt-0.5 size-6 shrink-0" />
+            <x-ui.icon name="o-check-circle" class="mt-0.5 size-6 shrink-0" />
             <p class="font-semibold" x-text="successMessage"></p>
         </div>
     </div>
@@ -73,7 +73,7 @@
                                         <p class="flex flex-wrap items-center gap-x-2 text-sm">
                                             <span class="font-semibold text-ink">{{ $reply->author_name }}</span>
                                             @if ($reply->is_staff)
-                                                <x-ui.badge tone="brand" size="sm"><x-heroicon-s-check class="size-3" />Toshiko</x-ui.badge>
+                                                <x-ui.badge tone="brand" size="sm"><x-ui.icon name="s-check" class="size-3" />Toshiko</x-ui.badge>
                                             @endif
                                             <span class="text-xs text-muted">{{ $reply->created_at?->format('d/m/Y') }}</span>
                                         </p>

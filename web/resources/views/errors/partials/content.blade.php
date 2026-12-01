@@ -23,7 +23,7 @@
         <form action="/search" method="get" role="search" class="mt-8 flex w-full max-w-xl gap-2">
             <label for="error-search" class="sr-only">Tìm kiếm sản phẩm</label>
             <div class="relative min-w-0 flex-1">
-                <x-heroicon-o-magnifying-glass class="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted" />
+                <x-ui.icon name="o-magnifying-glass" class="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted" />
                 <input type="search" name="q" id="error-search" required placeholder="Bạn đang tìm sản phẩm nào?" class="h-12 w-full rounded-md border border-line-2 bg-white pl-12 pr-4 text-[15px] text-ink placeholder:text-muted hover:border-brand/60 focus-visible:border-brand">
             </div>
             <x-ui.button type="submit" variant="primary">Tìm kiếm</x-ui.button>

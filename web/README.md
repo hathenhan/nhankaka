@@ -1,6 +1,8 @@
 # Toshiko – cửa hàng đa ngành
 
-Cửa hàng trực tuyến mới của thương hiệu **Toshiko**, dựng theo mô hình của [toshiko.vn](https://toshiko.vn):
+Cửa hàng trực tuyến mới của thương hiệu **Toshiko** tại **[toshiko.com.vn](https://toshiko.com.vn)** (tên miền production),
+dựng theo mô hình của trang cũ [toshiko.vn](https://toshiko.vn) (vẫn chạy riêng, xem
+[Chạy song song với toshiko.vn](#chạy-song-song-với-toshikovn)):
 ghế massage, máy chạy bộ, xe đạp tập, phòng xông hơi, thiết bị hỗ trợ người già và người khuyết tật,
 máy massage nhỏ, máy làm đá (bán và cho thuê), xe nâng điện (bán, cho thuê, báo giá) và pin xe nâng (bán, cho thuê).
 
@@ -21,7 +23,7 @@ Tài liệu kỹ thuật chi tiết (mô hình dữ liệu, bản đồ URL, quy
 5. [Trang quản trị và phân quyền](#5-trang-quản-trị-và-phân-quyền)
 6. [Cổng thanh toán](#6-cổng-thanh-toán)
 7. [Tích hợp CRM](#7-tích-hợp-crm)
-8. [SEO](#8-seo)
+8. [SEO](#8-seo) · [Chạy song song với toshiko.vn](#chạy-song-song-với-toshikovn)
 9. [Hiệu năng](#9-hiệu-năng)
 10. [Hàng đợi và bộ lập lịch](#10-hàng-đợi-và-bộ-lập-lịch)
 11. [Triển khai](#11-triển-khai)
@@ -127,7 +129,7 @@ Thứ tự khuyến nghị cho máy chủ mới: `toshiko:download-images` → `
 
 ## 5. Trang quản trị và phân quyền
 
-- Địa chỉ: **`/backend`** (đoạn đầu đường dẫn đổi được bằng `ADMIN_PATH`). Đăng nhập bằng `ADMIN_EMAIL` / mật khẩu của seeder.
+- Địa chỉ: **`/backend`**, trên production là `https://toshiko.com.vn/backend` (đoạn đầu đường dẫn đổi được bằng `ADMIN_PATH`). Đăng nhập bằng `ADMIN_EMAIL` (ví dụ `quantri@toshiko.com.vn`) / mật khẩu của seeder.
 - Phân quyền dùng policy theo vai trò (`App\Enums\UserRole`):
 
 | Vai trò | Quyền |
@@ -150,21 +152,21 @@ Nguyên tắc chung (đọc từ `config/payment.php`, `App\Services\Payment`):
 - Nơi nhập thông tin: **Admin → Cấu hình → Thanh toán** (`/backend/settings/payments`) hoặc biến `.env`. Mặc định các URL là **sandbox**; khi lên production phải đổi sang URL thật.
 - Giao dịch online treo quá `PAYMENT_PENDING_EXPIRE_MINUTES` (30 phút) bị lệnh `payments:expire-pending` (mỗi 10 phút) đánh dấu hết hạn.
 - Đơn chọn cổng online (VNPay, MoMo, ZaloPay, payOS) vẫn chưa thanh toán sau `PAYMENT_STALE_ORDER_CANCEL_MINUTES` (120 phút) bị lệnh `orders:cancel-stale` (mỗi 10 phút) tự động huỷ, trả lại tồn kho, suất flash sale và lượt dùng mã giảm giá. Đơn COD, chuyển khoản, trả góp **không** bị tự huỷ (nhân viên gọi xác nhận). Tiền về muộn cho đơn đã huỷ vẫn được ghi nhận; lịch sử đơn ghi rõ cần hoàn tiền cho khách.
-- Mọi URL dưới đây dùng `APP_URL` làm gốc (phải đúng `https://tên-miền`), ví dụ `https://toshiko.vn`.
+- Mọi URL dưới đây dùng `APP_URL` làm gốc; trên production `APP_URL=https://toshiko.com.vn`, nên các URL khai báo với cổng là những URL đầy đủ trong bảng.
 
 | Cổng | Bật / khoá trong `.env` | Return URL (trình duyệt khách) | IPN / webhook URL (máy chủ gọi máy chủ) | Sandbox (mặc định) → production |
 | --- | --- | --- | --- | --- |
-| **VNPay** | `VNPAY_ENABLED`, `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET`, `VNPAY_URL` | `/payment/vnpay/return` (gửi kèm yêu cầu thanh toán) | `/payment/vnpay/ipn` (khai báo IPN URL trong cổng merchant VNPay) | `https://sandbox.vnpayment.vn/paymentv2/vpcpay.html` → `https://pay.vnpay.vn/vpcpay.html` |
-| **MoMo** | `MOMO_ENABLED`, `MOMO_PARTNER_CODE`, `MOMO_ACCESS_KEY`, `MOMO_SECRET_KEY`, `MOMO_ENDPOINT`, `MOMO_REQUEST_TYPE` | `/payment/momo/return` (gửi kèm yêu cầu) | `/payment/momo/ipn` (gửi kèm yêu cầu) | `https://test-payment.momo.vn` → `https://payment.momo.vn` |
-| **ZaloPay** | `ZALOPAY_ENABLED`, `ZALOPAY_APP_ID`, `ZALOPAY_KEY1`, `ZALOPAY_KEY2`, `ZALOPAY_ENDPOINT` | `/payment/zalopay/return` | `/payment/zalopay/ipn` (callback; gửi kèm yêu cầu, cần khớp cấu hình app trong ZaloPay) | `https://sb-openapi.zalopay.vn` → `https://openapi.zalopay.vn` |
-| **PayOS** | `PAYOS_ENABLED`, `PAYOS_CLIENT_ID`, `PAYOS_API_KEY`, `PAYOS_CHECKSUM_KEY`, `PAYOS_ENDPOINT` | `/payment/payos/return` (dùng cho cả trả về và huỷ) | `/payment/payos/ipn`: **đăng ký làm Webhook URL** trong kênh thanh toán PayOS | `https://api-merchant.payos.vn` (một endpoint) |
-| **Chuyển khoản ngân hàng** (VietQR) | `PAYMENT_BANK_TRANSFER_ENABLED`, `BANK_NAME`, `BANK_BIN`, `BANK_ACCOUNT_NUMBER`, `BANK_ACCOUNT_NAME`, `BANK_WEBHOOK_SECRET` | – | `POST /webhooks/bank-transfer` | – |
+| **VNPay** | `VNPAY_ENABLED`, `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET`, `VNPAY_URL` | `https://toshiko.com.vn/payment/vnpay/return` (gửi kèm yêu cầu thanh toán) | `https://toshiko.com.vn/payment/vnpay/ipn` (khai báo IPN URL trong cổng merchant VNPay) | `https://sandbox.vnpayment.vn/paymentv2/vpcpay.html` → `https://pay.vnpay.vn/vpcpay.html` |
+| **MoMo** | `MOMO_ENABLED`, `MOMO_PARTNER_CODE`, `MOMO_ACCESS_KEY`, `MOMO_SECRET_KEY`, `MOMO_ENDPOINT`, `MOMO_REQUEST_TYPE` | `https://toshiko.com.vn/payment/momo/return` (gửi kèm yêu cầu) | `https://toshiko.com.vn/payment/momo/ipn` (gửi kèm yêu cầu) | `https://test-payment.momo.vn` → `https://payment.momo.vn` |
+| **ZaloPay** | `ZALOPAY_ENABLED`, `ZALOPAY_APP_ID`, `ZALOPAY_KEY1`, `ZALOPAY_KEY2`, `ZALOPAY_ENDPOINT` | `https://toshiko.com.vn/payment/zalopay/return` | `https://toshiko.com.vn/payment/zalopay/ipn` (callback; gửi kèm yêu cầu, cần khớp cấu hình app trong ZaloPay) | `https://sb-openapi.zalopay.vn` → `https://openapi.zalopay.vn` |
+| **PayOS** | `PAYOS_ENABLED`, `PAYOS_CLIENT_ID`, `PAYOS_API_KEY`, `PAYOS_CHECKSUM_KEY`, `PAYOS_ENDPOINT` | `https://toshiko.com.vn/payment/payos/return` (dùng cho cả trả về và huỷ) | `https://toshiko.com.vn/payment/payos/ipn`: **đăng ký làm Webhook URL** trong kênh thanh toán PayOS | `https://api-merchant.payos.vn` (một endpoint) |
+| **Chuyển khoản ngân hàng** (VietQR) | `PAYMENT_BANK_TRANSFER_ENABLED`, `BANK_NAME`, `BANK_BIN`, `BANK_ACCOUNT_NUMBER`, `BANK_ACCOUNT_NAME`, `BANK_WEBHOOK_SECRET` | – | `POST https://toshiko.com.vn/webhooks/bank-transfer` (khai báo trong SePay) | – |
 | **COD** | `PAYMENT_COD_ENABLED` | – | – | – |
 | **Trả góp** | `PAYMENT_INSTALLMENT_ENABLED` | – | – | – (khách gửi yêu cầu, nhân viên gọi lại; bảng lãi suất ở Admin → Trả góp) |
 
 Ghi chú theo cổng:
 - Với VNPay, MoMo, ZaloPay, URL return/IPN được ứng dụng **gửi kèm mỗi yêu cầu thanh toán** (tính từ `APP_URL`), nhưng nên cấu hình cùng giá trị trong cổng merchant (đặc biệt IPN URL của VNPay). IPN dùng `GET|POST /payment/{gateway}/ipn`, không cần CSRF/session, xác thực bằng chữ ký.
-- **Chuyển khoản tự động**: dịch vụ đối soát ngân hàng tương thích **SePay** gọi `POST /webhooks/bank-transfer` với header `Authorization: Apikey <BANK_WEBHOOK_SECRET>`. Chưa đặt `BANK_WEBHOOK_SECRET` thì mọi lời gọi bị từ chối. Nội dung chuyển khoản phải chứa mã đơn (hiển thị trên trang đơn kèm mã VietQR). Số tài khoản, tên, BIN mặc định trong `.env.example` / `config/site.php` là của công ty; kiểm tra lại trước khi mở bán.
+- **Chuyển khoản tự động**: dịch vụ đối soát ngân hàng tương thích **SePay** gọi `POST https://toshiko.com.vn/webhooks/bank-transfer` với header `Authorization: Apikey <BANK_WEBHOOK_SECRET>`. Chưa đặt `BANK_WEBHOOK_SECRET` thì mọi lời gọi bị từ chối. Nội dung chuyển khoản phải chứa mã đơn (hiển thị trên trang đơn kèm mã VietQR). Chỉ giao dịch vào **đúng tài khoản nhận** mới được ghi có: trường `accountNumber` của webhook phải trùng số tài khoản đang cấu hình (`BANK_ACCOUNT_NUMBER` / Admin → Cấu hình → Thanh toán), so theo dãy chữ số (bỏ khoảng trắng, gạch, dấu chấm; số 0 ở đầu vẫn tính). Giao dịch vào tài khoản khác (một tài khoản khác cùng gắn với SePay) hoặc khi chưa cấu hình số tài khoản nhận: webhook vẫn trả `{"success": true}` để SePay không gửi lại, nhưng không ghi có cho đơn nào và ghi cảnh báo `payment.bank_transfer_other_account` / `payment.bank_transfer_no_receiving_account` vào log (chỉ 4 số cuối tài khoản). Số tài khoản, tên, BIN mặc định trong `.env.example` / `config/site.php` là của công ty; kiểm tra lại trước khi mở bán.
 - Mỗi webhook/IPN bị giới hạn tần suất (`payment-ipn`). Trang `robots.txt` đã cấm bot vào `/payment/` và `/webhooks/`.
 - Test cục bộ không cần cổng thật: toàn bộ `tests/Feature/Payment` dùng HTTP giả (`Http::fake`) và chữ ký tự tính.
 
@@ -195,11 +197,43 @@ Hoạt động:
 | Feed sản phẩm (bỏ qua sản phẩm mẫu) | `/feed/google-merchant.xml`, `/feed/facebook-catalog.xml` |
 | RSS tin tức | `/feed/rss.xml` |
 | Dữ liệu có cấu trúc JSON-LD | Product/Offer (gồm chính sách vận chuyển, đổi trả), BreadcrumbList, Organization, Article, FAQ… |
-| Meta, canonical, Open Graph, `noindex` cho trang lọc/sắp xếp | tự động; đặt `SEO_INDEX_SITE=false` để chặn index toàn site (bản staging) |
+| Meta, canonical, Open Graph, `noindex` cho trang lọc/sắp xếp | tự động; tắt lập chỉ mục toàn site bằng Admin → Cấu hình → SEO hoặc `SEO_INDEX_SITE=false` (xem mục dưới) |
 | Kiểm tra SEO on-page | `php artisan seo:audit [--limit=200] [--json]`: render từng trang, kiểm title, description, h1, canonical, JSON-LD, ảnh (alt, kích thước), liên kết; trang không trả 200 được báo là lỗi |
 
 Tracking (GTM, GA4, Meta Pixel, TikTok Pixel) cấu hình bằng `TRACKING_*` hoặc Admin → Cấu hình → Tracking.
 `GOOGLE_SITE_VERIFICATION` đặt mã xác minh Search Console.
+
+### Chạy song song với toshiko.vn
+
+Cửa hàng này chạy ở **toshiko.com.vn**, trong khi trang cũ **toshiko.vn** vẫn hoạt động riêng. Sản phẩm, trang chính sách
+và bài viết của cửa hàng mới được **nhập từ toshiko.vn** (mục 4), nên khi cả hai tên miền cùng được Google lập chỉ mục,
+hai trang mang gần như cùng một nội dung: Google chỉ chọn một bản để hiển thị (thường là bản cũ, đã có uy tín), bản còn
+lại bị coi là trùng lặp và khó lên hạng. Canonical của cửa hàng mới luôn trỏ về chính nó (`APP_URL`), nên không tự
+giải quyết được việc này. Các hướng xử lý, có thể kết hợp:
+
+- **(a) Canonical hoặc 301 từ toshiko.vn sang toshiko.com.vn** khi trang mới thay thế trang cũ: trên **site cũ**, đặt
+  `<link rel="canonical" href="https://toshiko.com.vn/...">` cho từng trang tương ứng, hoặc tốt hơn là chuyển hướng 301
+  từng URL cũ sang URL mới (ở máy chủ của toshiko.vn, hoặc trỏ DNS toshiko.vn về máy chủ này và thêm khối `server`
+  301 trong nginx). Đường dẫn cũ không cùng dạng với đường dẫn mới thì lập bảng chuyển hướng theo từng URL (Admin →
+  Chuyển hướng chỉ xử lý đường dẫn trên tên miền của cửa hàng này). Việc này nằm ngoài mã nguồn ở đây.
+- **(b) Viết lại nội dung đã nhập**: mô tả sản phẩm, bài viết, trang chính sách trên toshiko.com.vn khác hẳn bản trên
+  toshiko.vn (không chỉ đổi vài từ), để hai site không còn là bản sao của nhau.
+- **(c) Giữ cửa hàng mới ở chế độ `noindex`** cho tới khi nội dung đã khác biệt (b) hoặc đã có chuyển hướng (a): tắt
+  **Admin → Cấu hình → SEO → "Cho phép Google lập chỉ mục website"** (khoá cài đặt `seo.index_site`).
+
+Cách `seo.index_site` hoạt động (`App\Support\Seo\SeoData::isNoindex()`, `App\Services\Seo\RobotsTxt`):
+
+- Khi tắt, **mọi trang** gửi thẻ `<meta name="robots" content="noindex, follow">` và `/robots.txt` trả
+  `User-agent: *` / `Disallow: /` (chặn mọi bot, kể cả bot AI; không còn dòng `Sitemap:`). Sitemap và feed vẫn truy cập
+  được trực tiếp, nhưng bot tuân thủ robots.txt sẽ không thu thập.
+- Giá trị lưu trong bảng `settings` được ưu tiên; khi chưa từng lưu trang cài đặt SEO, giá trị lấy từ
+  `SEO_INDEX_SITE` trong `.env` (mặc định `true`). Lưu ý: lưu trang Admin → Cấu hình → SEO một lần là giá trị đã được
+  ghi vào cơ sở dữ liệu, từ đó đổi `.env` không còn tác dụng, phải đổi trong admin.
+- Lưu cài đặt làm mới cache toàn trang ngay; `/robots.txt` gửi `Cache-Control: max-age=3600` nên bot/CDN có thể giữ bản
+  cũ tối đa một giờ.
+- Vì robots.txt chặn toàn bộ, bot không đọc được thẻ `noindex`: phù hợp cho tên miền **chưa từng được index**
+  (trường hợp toshiko.com.vn lúc ra mắt). Nếu trang đã có trong chỉ mục mà muốn gỡ, dùng công cụ xoá URL của Search Console.
+- Khi bật lại: kiểm tra `/robots.txt` không còn `Disallow: /`, gửi `https://toshiko.com.vn/sitemap.xml` vào Search Console.
 
 ## 9. Hiệu năng
 
@@ -236,7 +270,9 @@ Tracking (GTM, GA4, Meta Pixel, TikTok Pixel) cấu hình bằng `TRACKING_*` ho
 
 Máy chủ Linux với nginx + PHP-FPM + MySQL, Supervisor, cron; script `deploy/deploy.sh` triển khai theo bản phát hành, đổi symlink nguyên tử và có `--rollback`. Hướng dẫn từng bước, cấu hình mẫu, sao lưu, Redis: **[deploy/README.md](deploy/README.md)**.
 
-Các biến `.env` tối thiểu cho production: `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://...`, `APP_KEY`, khối `DB_*`, `SESSION_SECURE_COOKIE=true`, `SEED_DEMO=false`, `LOG_STACK=daily`, `LOG_LEVEL=warning`.
+Tên miền production: **`toshiko.com.vn`** (`www.toshiko.com.vn` và `http://` chuyển 301 về `https://toshiko.com.vn`, xem `deploy/nginx.conf`).
+
+Các biến `.env` tối thiểu cho production: `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://toshiko.com.vn`, `APP_KEY`, khối `DB_*`, `SESSION_SECURE_COOKIE=true`, `SEED_DEMO=false`, `LOG_STACK=daily`, `LOG_LEVEL=warning`, `MAIL_FROM_ADDRESS="no-reply@toshiko.com.vn"`.
 Mọi khoá có chú thích tiếng Việt trong [.env.example](.env.example) (bí mật để trống).
 
 ## 12. Kiểm thử
@@ -290,7 +326,7 @@ Các đoạn đầu đường dẫn trên là **slug dành riêng** (`config/sit
 
 ## 14. Danh sách việc trước khi mở bán
 
-Đánh dấu từng mục trước khi chuyển tên miền chính sang cửa hàng này.
+Đánh dấu từng mục trước khi mở bán trên `https://toshiko.com.vn`.
 
 **Dữ liệu và nội dung**
 - [ ] `SEED_DEMO=false` trên production; **thay toàn bộ sản phẩm mẫu** (máy làm đá, xe nâng điện, pin xe nâng…) bằng sản phẩm, giá, thông số, ảnh thật.
@@ -298,22 +334,22 @@ Các đoạn đầu đường dẫn trên là **slug dành riêng** (`config/sit
 - [ ] Rà soát các trang pháp lý/chính sách thật (giao hàng, bảo hành, đổi trả, bảo mật, hướng dẫn đặt hàng/thanh toán/trả góp): nội dung ban đầu nhập từ toshiko.vn; kiểm tra tên công ty, mã số thuế, địa chỉ, hotline, thời hạn đổi trả (`policy.return_days`) khớp thực tế và khớp dữ liệu có cấu trúc.
 - [ ] Chạy `php artisan toshiko:download-images` để ảnh phục vụ từ chính máy chủ (nếu không, ảnh còn trỏ về toshiko.vn, nặng và phụ thuộc site cũ).
 - [ ] Kiểm tra cửa hàng/showroom, hotline, Zalo, Facebook trong Admin → Cài đặt chung.
-- [ ] **Nội dung trùng lặp**: sản phẩm và bài viết được sao từ toshiko.vn. Nếu site cũ vẫn chạy cùng lúc, Google coi là trùng nội dung. Hoặc chuyển tên miền cũ sang đây bằng **chuyển hướng 301** (nginx hoặc Admin → Chuyển hướng), hoặc **viết lại** các bài/mô tả trước khi cho index. Trong lúc chuẩn bị, giữ `SEO_INDEX_SITE=false`.
+- [ ] **Nội dung trùng lặp**: sản phẩm và bài viết được sao từ toshiko.vn, và toshiko.vn vẫn chạy song song. Chọn cách xử lý ở mục [Chạy song song với toshiko.vn](#chạy-song-song-với-toshikovn) (canonical/301 từ site cũ, viết lại nội dung, hoặc giữ `noindex`); trong lúc chuẩn bị, tắt lập chỉ mục (Admin → Cấu hình → SEO).
 
 **Cấu hình**
-- [ ] `APP_URL` đúng `https://tên-miền`; `APP_DEBUG=false`; HTTPS và `SESSION_SECURE_COOKIE=true`.
+- [ ] `APP_URL=https://toshiko.com.vn`; `APP_DEBUG=false`; HTTPS (chứng chỉ cho `toshiko.com.vn` và `www.toshiko.com.vn`) và `SESSION_SECURE_COOKIE=true`.
 - [ ] Mật khẩu quản trị mạnh; tạo tài khoản theo vai trò cho nhân viên.
-- [ ] **Mail thật** (`MAIL_MAILER`, `MAIL_HOST`/…, `MAIL_FROM_ADDRESS`) và `ORDER_NOTIFY_EMAIL`, `LEAD_NOTIFY_EMAIL`; thử đặt một đơn, kiểm tra mail đến; `queue:work` đang chạy.
-- [ ] **Mã theo dõi**: `TRACKING_GTM_ID` / `TRACKING_GA4_ID` / `TRACKING_META_PIXEL_ID` / `TRACKING_TIKTOK_PIXEL_ID`, `GOOGLE_SITE_VERIFICATION`; gửi sitemap vào Search Console.
-- [ ] **Cổng thanh toán**: nhập thông tin merchant thật, đổi URL sandbox sang production, đăng ký return/IPN/webhook URL (mục 6), **chạy thử sandbox rồi thử giao dịch thật giá trị nhỏ**; kiểm tra tài khoản ngân hàng VietQR và `BANK_WEBHOOK_SECRET`.
+- [ ] **Mail thật** (`MAIL_MAILER`, `MAIL_HOST`/…, `MAIL_FROM_ADDRESS="no-reply@toshiko.com.vn"`, SPF/DKIM cho toshiko.com.vn) và `ORDER_NOTIFY_EMAIL`, `LEAD_NOTIFY_EMAIL`; thử đặt một đơn, kiểm tra mail đến; `queue:work` đang chạy.
+- [ ] **Mã theo dõi**: `TRACKING_GTM_ID` / `TRACKING_GA4_ID` / `TRACKING_META_PIXEL_ID` / `TRACKING_TIKTOK_PIXEL_ID`, `GOOGLE_SITE_VERIFICATION`; xác minh `https://toshiko.com.vn` trong Search Console, gửi `https://toshiko.com.vn/sitemap.xml`.
+- [ ] **Cổng thanh toán**: nhập thông tin merchant thật, đổi URL sandbox sang production, đăng ký return/IPN/webhook URL `https://toshiko.com.vn/...` (mục 6), **chạy thử sandbox rồi thử giao dịch thật giá trị nhỏ**; kiểm tra tài khoản ngân hàng VietQR và `BANK_WEBHOOK_SECRET`.
 - [ ] **CRM**: `CRM_ENABLED=true` sau khi `crm:ping` thành công và đã thử một đơn.
 - [ ] Phí vận chuyển, ngưỡng miễn phí, đặt cọc (Admin → Vận chuyển & đặt cọc).
 
 **Vận hành**
 - [ ] Cron `schedule:run` và Supervisor `queue:work` đã chạy; `php artisan storage:link` đã chạy (script deploy tự làm).
 - [ ] Sao lưu cơ sở dữ liệu và `storage/app/public`, đã thử khôi phục (deploy/README.md mục 4).
-- [ ] `php artisan seo:audit` không còn lỗi; `/robots.txt` không còn chặn toàn site; `SEO_INDEX_SITE=true`.
-- [ ] Giám sát `/up` và một trang thật; xem `storage/logs/`.
+- [ ] `php artisan seo:audit` không còn lỗi. Khi đã xử lý trùng nội dung với toshiko.vn: bật lại lập chỉ mục (Admin → Cấu hình → SEO), `https://toshiko.com.vn/robots.txt` không còn `Disallow: /`.
+- [ ] Giám sát `https://toshiko.com.vn/up` và một trang thật; xem `storage/logs/`.
 
 ## 15. Bảng lệnh artisan của dự án
 

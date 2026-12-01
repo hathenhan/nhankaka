@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Sales\Orders\Pages;
 use App\Enums\OrderStatus;
 use App\Filament\Exports\ExportActions;
 use App\Filament\Exports\OrderCsv;
+use App\Filament\Resources\Sales\Orders\OrderOperations;
 use App\Filament\Resources\Sales\Orders\OrderResource;
 use App\Models\Order;
 use Filament\Resources\Pages\ListRecords;
@@ -17,6 +18,7 @@ class ListOrders extends ListRecords
 
     /**
      * Status tabs of the pipeline; the refunded status is reachable through the "Tất cả" tab.
+     * A last tab, "Cần hoàn tiền", lists the cancelled orders whose money is still to be refunded.
      */
     private const TAB_STATUSES = [
         OrderStatus::Pending,
@@ -49,6 +51,15 @@ class ListOrders extends ListRecords
                 ->badgeColor($status->getColor())
                 ->modifyQueryUsing(static fn (Builder $query): Builder => $query->where('status', $status->value));
         }
+
+        $needsRefund = OrderOperations::whereNeedsRefund(Order::query())->count();
+
+        $tabs[OrderOperations::NEEDS_REFUND_TAB] = Tab::make('Cần hoàn tiền')
+            ->icon('heroicon-o-receipt-refund')
+            ->badge($needsRefund)
+            ->badgeColor($needsRefund > 0 ? 'danger' : 'gray')
+            ->badgeTooltip('Đơn đã huỷ nhưng đã thu tiền, chưa hoàn cho khách')
+            ->modifyQueryUsing(static fn (Builder $query): Builder => OrderOperations::whereNeedsRefund($query));
 
         return $tabs;
     }

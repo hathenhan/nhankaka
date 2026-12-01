@@ -103,7 +103,7 @@
     <p id="{{ $uid }}-error" x-show="error !== '' && !done" x-text="error" x-cloak role="alert" class="mt-2 text-[13px] font-medium text-sale"></p>
 
     <div x-show="done" x-cloak role="status" class="flex items-start gap-3 rounded-md border border-ok/25 bg-ok-soft px-4 py-3 text-[15px] text-ok">
-        <x-heroicon-o-check-circle class="mt-0.5 size-6 shrink-0" />
+        <x-ui.icon name="o-check-circle" class="mt-0.5 size-6 shrink-0" />
         <div class="min-w-0 flex-1">
             <p class="font-semibold" x-text="successMessage"></p>
             <button type="button" x-on:click="again()" class="mt-1 inline-flex min-h-8 items-center text-sm font-semibold underline underline-offset-2">Gửi số điện thoại khác</button>

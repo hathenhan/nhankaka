@@ -26,18 +26,19 @@
     $onRequest = $quote === null || $quote->onRequest || $quote->price <= 0;
 @endphp
 
+{{-- Compact: printed on every product card. --}}
 <p {{ $attributes->class('flex flex-wrap items-baseline gap-x-2 gap-y-0.5 leading-tight') }}>
-    @if ($onRequest)
-        <span class="font-display font-bold text-brand {{ $now }}">Liên hệ báo giá</span>
-    @else
-        <span class="sr-only">Giá bán:</span>
-        <span class="font-display font-bold tracking-tight text-sale {{ $now }}">{{ Money::format($quote->price) }}</span>
-        @if ($quote->hasDiscount())
-            <span class="sr-only">Giá niêm yết:</span>
-            <del class="text-muted {{ $old }}">{{ Money::format($quote->listPrice) }}</del>
-            @if ($discount && $quote->discountPercent)
-                <x-ui.badge tone="sale" :size="in_array($size, ['lg', 'xl'], true) ? 'md' : 'sm'" class="self-center">-{{ $quote->discountPercent }}%</x-ui.badge>
-            @endif
-        @endif
-    @endif
+@if ($onRequest)
+<span class="font-display font-bold text-brand {{ $now }}">Liên hệ báo giá</span>
+@else
+<span class="sr-only">Giá bán:</span>
+<span class="font-display font-bold tracking-tight text-sale {{ $now }}">{{ Money::format($quote->price) }}</span>
+@if ($quote->hasDiscount())
+<span class="sr-only">Giá niêm yết:</span>
+<del class="text-muted {{ $old }}">{{ Money::format($quote->listPrice) }}</del>
+@if ($discount && $quote->discountPercent)
+<x-ui.badge tone="sale" :size="in_array($size, ['lg', 'xl'], true) ? 'md' : 'sm'" class="self-center">-{{ $quote->discountPercent }}%</x-ui.badge>
+@endif
+@endif
+@endif
 </p>

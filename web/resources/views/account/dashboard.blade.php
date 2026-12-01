@@ -19,7 +19,7 @@
         @foreach ($links as [$url, $label, $hint, $icon])
             <li>
                 <a href="{{ $url }}" class="flex h-full items-center gap-3 rounded-lg border border-line bg-white p-4 transition-shadow hover:shadow-card">
-                    <span class="grid size-12 shrink-0 place-items-center rounded-full bg-lav text-brand">@svg($icon, 'size-6')</span>
+                    <span class="grid size-12 shrink-0 place-items-center rounded-full bg-lav text-brand">{{ App\View\Storefront::icon($icon, 'size-6') }}</span>
                     <span class="min-w-0">
                         <span class="block font-semibold text-ink">{{ $label }}</span>
                         <span class="block text-[13px] text-muted">{{ $hint }}</span>

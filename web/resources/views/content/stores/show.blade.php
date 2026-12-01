@@ -20,26 +20,26 @@
             <h2 id="store-info" class="sr-only">Thông tin cửa hàng</h2>
             <dl class="space-y-4 rounded-lg border border-line bg-white p-5 shadow-card">
                 <div class="flex gap-3">
-                    <x-heroicon-o-map-pin class="mt-0.5 size-6 shrink-0 text-brand" />
+                    <x-ui.icon name="o-map-pin" class="mt-0.5 size-6 shrink-0 text-brand" />
                     <div><dt class="text-sm text-muted">Địa chỉ</dt><dd class="font-semibold text-ink">{{ $store->address }}</dd></div>
                 </div>
                 @if (filled($store->phone))
                     <div class="flex gap-3">
-                        <x-heroicon-o-phone class="mt-0.5 size-6 shrink-0 text-brand" />
+                        <x-ui.icon name="o-phone" class="mt-0.5 size-6 shrink-0 text-brand" />
                         <div><dt class="text-sm text-muted">Điện thoại</dt><dd><a href="tel:{{ $tel }}" class="font-display text-lg font-bold text-ink hover:text-brand">{{ \App\Support\Vn::formatPhone($store->phone) }}</a></dd></div>
                     </div>
                 @endif
                 @if (filled($store->opening_hours))
                     <div class="flex gap-3">
-                        <x-heroicon-o-clock class="mt-0.5 size-6 shrink-0 text-brand" />
+                        <x-ui.icon name="o-clock" class="mt-0.5 size-6 shrink-0 text-brand" />
                         <div><dt class="text-sm text-muted">Giờ mở cửa</dt><dd class="font-semibold text-ink">{{ $store->opening_hours }}</dd></div>
                     </div>
                 @endif
                 <div class="flex flex-wrap gap-2 pt-1">
                     @if (filled($store->phone))
-                        <x-ui.button :href="'tel:'.$tel" variant="primary" size="md"><x-heroicon-o-phone class="size-5" /> Gọi ngay</x-ui.button>
+                        <x-ui.button :href="'tel:'.$tel" variant="primary" size="md"><x-ui.icon name="o-phone" class="size-5" /> Gọi ngay</x-ui.button>
                     @endif
-                    <x-ui.button :href="$directionsUrl" variant="outline" size="md" target="_blank" rel="noopener noreferrer"><x-heroicon-o-arrow-top-right-on-square class="size-5" /> Chỉ đường</x-ui.button>
+                    <x-ui.button :href="$directionsUrl" variant="outline" size="md" target="_blank" rel="noopener noreferrer"><x-ui.icon name="o-arrow-top-right-on-square" class="size-5" /> Chỉ đường</x-ui.button>
                 </div>
             </dl>
 
@@ -64,7 +64,7 @@
                     <iframe x-bind:src="src" title="Bản đồ {{ $store->name }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen class="absolute inset-0 size-full border-0"></iframe>
                 </template>
                 <div x-show="!loaded" class="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[radial-gradient(circle_at_30%_30%,#fff,transparent_60%)] p-6 text-center">
-                    <span class="grid size-14 place-items-center rounded-full bg-brand text-white"><x-heroicon-o-map-pin class="size-7" /></span>
+                    <span class="grid size-14 place-items-center rounded-full bg-brand text-white"><x-ui.icon name="o-map-pin" class="size-7" /></span>
                     <p class="max-w-sm text-sm text-ink-2">Bản đồ chỉ được tải khi bạn bấm xem, để trang mở nhanh và không gửi dữ liệu cho bên thứ ba khi chưa cần.</p>
                     <x-ui.button type="button" variant="primary" size="md" x-on:click="load()">Xem bản đồ</x-ui.button>
                 </div>

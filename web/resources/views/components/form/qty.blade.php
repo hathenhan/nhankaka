@@ -18,7 +18,7 @@
     {{ $attributes->class('inline-flex h-12 items-stretch overflow-hidden rounded-sm border border-line-2 bg-white') }}
 >
     <button type="button" x-on:click="dec()" x-bind:disabled="value <= min" class="grid w-11 place-items-center text-ink transition-colors hover:bg-lav disabled:cursor-not-allowed disabled:text-muted/50 disabled:hover:bg-transparent" aria-label="Giảm số lượng">
-        <x-heroicon-o-minus class="size-4" />
+        <x-ui.icon name="o-minus" class="size-4" />
     </button>
     <input
         type="number"
@@ -34,6 +34,6 @@
         class="w-12 border-x border-line bg-transparent text-center text-[15px] font-semibold text-ink [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
     >
     <button type="button" x-on:click="inc()" x-bind:disabled="value >= max" class="grid w-11 place-items-center text-ink transition-colors hover:bg-lav disabled:cursor-not-allowed disabled:text-muted/50 disabled:hover:bg-transparent" aria-label="Tăng số lượng">
-        <x-heroicon-o-plus class="size-4" />
+        <x-ui.icon name="o-plus" class="size-4" />
     </button>
 </div>

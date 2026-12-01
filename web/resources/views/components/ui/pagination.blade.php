@@ -45,11 +45,11 @@
     <nav aria-label="Phân trang" {{ $attributes->class('flex flex-wrap items-center justify-center gap-1.5 sm:gap-2') }}>
         @if ($paginator->onFirstPage())
             <span class="{{ $step }} {{ $off }}" aria-disabled="true">
-                <x-heroicon-o-chevron-left class="mr-1 size-4" />Trang trước
+                <x-ui.icon name="o-chevron-left" class="mr-1 size-4" />Trang trước
             </span>
         @else
             <a href="{{ $paginator->previousPageUrl() }}" rel="prev" class="{{ $step }} {{ $idle }}">
-                <x-heroicon-o-chevron-left class="mr-1 size-4" />Trang trước
+                <x-ui.icon name="o-chevron-left" class="mr-1 size-4" />Trang trước
             </a>
         @endif
 
@@ -70,11 +70,11 @@
 
         @if ($paginator->hasMorePages())
             <a href="{{ $paginator->nextPageUrl() }}" rel="next" class="{{ $step }} {{ $idle }}">
-                Trang sau<x-heroicon-o-chevron-right class="ml-1 size-4" />
+                Trang sau<x-ui.icon name="o-chevron-right" class="ml-1 size-4" />
             </a>
         @else
             <span class="{{ $step }} {{ $off }}" aria-disabled="true">
-                Trang sau<x-heroicon-o-chevron-right class="ml-1 size-4" />
+                Trang sau<x-ui.icon name="o-chevron-right" class="ml-1 size-4" />
             </span>
         @endif
     </nav>

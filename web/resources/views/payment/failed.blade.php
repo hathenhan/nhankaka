@@ -17,7 +17,7 @@
     <div class="site-container py-10 sm:py-16">
         <div class="mx-auto max-w-2xl rounded-lg border border-line bg-white p-6 text-center sm:p-10">
             <span class="mx-auto grid size-16 place-items-center rounded-full bg-sale-soft text-sale">
-                <x-heroicon-o-exclamation-triangle class="size-8" />
+                <x-ui.icon name="o-exclamation-triangle" class="size-8" />
             </span>
             <h1 class="mt-5 text-2xl sm:text-3xl">Chưa khởi tạo được thanh toán</h1>
             <p class="mt-3 text-base text-ink-2" role="alert">{{ $message }}</p>

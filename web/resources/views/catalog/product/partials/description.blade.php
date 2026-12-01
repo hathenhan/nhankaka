@@ -19,7 +19,7 @@
         <div class="mt-4 text-center" x-show="long">
             <button type="button" x-on:click="open = !open; if (!open) $el.closest('section').scrollIntoView({ block: 'start' })" class="inline-flex min-h-12 items-center gap-2 rounded-full border border-brand bg-white px-6 text-[15px] font-semibold text-brand transition-colors hover:bg-lav" x-bind:aria-expanded="open ? 'true' : 'false'">
                 <span x-text="open ? 'Thu gọn' : 'Xem thêm thông tin'">Xem thêm thông tin</span>
-                <x-heroicon-o-chevron-down class="size-4 transition-transform" x-bind:class="open && 'rotate-180'" />
+                <x-ui.icon name="o-chevron-down" class="size-4 transition-transform" x-bind:class="open && 'rotate-180'" />
             </button>
         </div>
     @endif

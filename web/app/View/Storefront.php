@@ -5,7 +5,6 @@ namespace App\View;
 use App\Support\Media\ImageUrl;
 use App\Support\Navigation;
 use App\Support\Settings;
-use BladeUI\Icons\Factory as IconFactory;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\HtmlString;
 use Throwable;
@@ -153,23 +152,22 @@ final class Storefront
     }
 
     /**
-     * A blade-icons SVG by name ("heroicon-o-heart"), e.g. a category icon stored in
-     * the database. An unknown name renders the fallback icon instead of failing the page.
+     * A heroicon by its blade-icons name ("heroicon-o-heart"), e.g. a category icon stored in the
+     * database: a `<use>` of the cached sprite ({@see Icons}), inline SVG for an icon that is not in
+     * the sprite. An unknown name renders the fallback icon instead of failing the page.
      */
     public static function icon(?string $name, string $class = 'size-5', string $fallback = 'heroicon-o-squares-2x2'): HtmlString
     {
-        $factory = app(IconFactory::class);
-
         foreach (array_unique([trim((string) $name), $fallback]) as $candidate) {
-            if ($candidate === '') {
+            if (Icons::id($candidate) === '') {
                 continue;
             }
 
-            try {
-                // Heroicons ship with aria-hidden="true": the icon is decorative, the text next to it speaks.
-                return new HtmlString($factory->svg($candidate, $class)->toHtml());
-            } catch (Throwable) {
-                // Unknown icon name: try the fallback.
+            // Decorative (aria-hidden): the text next to the icon speaks.
+            $html = Icons::svg($candidate, ['class' => $class]);
+
+            if ($html->toHtml() !== '') {
+                return $html;
             }
         }
 

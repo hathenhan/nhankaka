@@ -47,7 +47,7 @@
                 <x-brand.logo :site="$site" class="h-7 w-auto" />
             </a>
             <button type="button" x-on:click="hide()" class="-mr-1.5 grid size-11 place-items-center rounded-full text-ink hover:bg-lav" aria-label="Đóng menu">
-                <x-heroicon-o-x-mark class="size-6" />
+                <x-ui.icon name="o-x-mark" class="size-6" />
             </button>
         </div>
 
@@ -59,42 +59,20 @@
                             {{ Storefront::icon($group['icon'], 'size-5') }}
                         </span>
                         <span class="flex-1">{{ $group['label'] }}</span>
-                        <x-heroicon-o-chevron-down class="size-5 text-muted transition-transform group-open/acc:rotate-180" />
+                        <x-ui.icon name="o-chevron-down" class="size-5 text-muted transition-transform group-open/acc:rotate-180" />
                     </summary>
                     <ul class="pb-2">
-                        @foreach ($group['items'] as $item)
-                            <li x-data="{ expanded: false }">
-                                <div class="flex items-stretch">
-                                    <a href="{{ $item['url'] }}" class="flex min-h-12 flex-1 items-center gap-3 py-1.5 pl-4 pr-2 text-[15px] font-semibold text-ink-2 active:bg-lav">
-                                        <span class="grid size-9 shrink-0 place-items-center text-brand">
-                                            {{ Storefront::icon($item['icon'], 'size-5') }}
-                                        </span>
-                                        {{ $item['name'] }}
-                                    </a>
-                                    @if (! empty($item['children']))
-                                        <button
-                                            type="button"
-                                            x-on:click="expanded = !expanded"
-                                            aria-expanded="false"
-                                            x-bind:aria-expanded="expanded ? 'true' : 'false'"
-                                            aria-label="Nhóm con của {{ $item['name'] }}"
-                                            class="grid w-14 shrink-0 place-items-center border-l border-line text-muted active:bg-lav"
-                                        >
-                                            <x-heroicon-o-chevron-down class="size-5 transition-transform" x-bind:class="expanded ? 'rotate-180' : ''" />
-                                        </button>
-                                    @endif
-                                </div>
-                                @if (! empty($item['children']))
-                                    <ul x-show="expanded" x-cloak class="bg-ground py-1">
-                                        @foreach ($item['children'] as $child)
-                                            <li>
-                                                <a href="{{ $child['url'] }}" class="flex min-h-11 items-center pl-16 pr-4 text-sm font-medium text-ink-2 active:bg-lav">{{ $child['name'] }}</a>
-                                            </li>
-                                        @endforeach
-                                    </ul>
-                                @endif
-                            </li>
-                        @endforeach
+@foreach ($group['items'] as $item)
+<li x-data="{ expanded: false }"><div class="flex items-stretch"><a href="{{ $item['url'] }}" class="drawer-link"><span class="drawer-ico">{{ Storefront::icon($item['icon'], 'size-5') }}</span>{{ $item['name'] }}</a>
+@if (! empty($item['children']))
+<button type="button" x-on:click="expanded = !expanded" aria-expanded="false" x-bind:aria-expanded="expanded ? 'true' : 'false'" aria-label="Nhóm con của {{ $item['name'] }}" class="drawer-toggle"><x-ui.icon name="o-chevron-down" class="size-5 transition-transform" x-bind:class="expanded ? 'rotate-180' : ''" /></button>
+@endif
+</div>
+@if (! empty($item['children']))
+<ul x-show="expanded" x-cloak class="drawer-sub">@foreach ($item['children'] as $child)<li><a href="{{ $child['url'] }}">{{ $child['name'] }}</a></li>@endforeach</ul>
+@endif
+</li>
+@endforeach
                     </ul>
                 </details>
             @endforeach
@@ -113,7 +91,7 @@
                 <li>
                     <a href="/tai-khoan" class="flex min-h-12 items-center gap-3 rounded-sm px-3 text-[15px] font-semibold text-ink-2 active:bg-lav">
                         <span class="grid size-9 shrink-0 place-items-center text-brand">
-                            <x-heroicon-o-user-circle class="size-5" />
+                            <x-ui.icon name="o-user-circle" class="size-5" />
                         </span>
                         Tài khoản của tôi
                     </a>

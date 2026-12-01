@@ -24,7 +24,7 @@
         @if ($dueNow <= 0)
             {{-- Nothing to pay to confirm the order. --}}
             <div class="mt-3 flex items-start gap-3 rounded-md bg-ok-soft px-4 py-3.5 text-[15px] text-ink">
-                <x-heroicon-o-check-circle class="mt-0.5 size-6 shrink-0 text-ok" />
+                <x-ui.icon name="o-check-circle" class="mt-0.5 size-6 shrink-0 text-ok" />
                 <p>
                     @if ($order->paid_total <= 0)
                         Đơn hàng không có khoản nào cần thanh toán trước.
@@ -49,7 +49,7 @@
             </div>
         @elseif ($method === 'cod')
             <div class="mt-3 flex items-start gap-3 rounded-md bg-lav px-4 py-3.5 text-[15px] text-ink">
-                <x-heroicon-o-banknotes class="mt-0.5 size-6 shrink-0 text-brand" />
+                <x-ui.icon name="o-banknotes" class="mt-0.5 size-6 shrink-0 text-brand" />
                 <p>
                     Bạn thanh toán <strong class="font-semibold">{{ Money::format($dueNow) }}</strong> cho nhân viên giao hàng khi nhận hàng, bằng tiền mặt hoặc chuyển khoản.
                     Bạn được kiểm tra hàng trước khi thanh toán.
@@ -83,7 +83,7 @@
                 <details class="group mt-4 rounded-md border border-line">
                     <summary class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 text-[15px] font-semibold text-brand marker:hidden [&::-webkit-details-marker]:hidden">
                         Đổi phương thức thanh toán
-                        <x-heroicon-o-chevron-down class="size-5 transition-transform group-open:rotate-180" />
+                        <x-ui.icon name="o-chevron-down" class="size-5 transition-transform group-open:rotate-180" />
                     </summary>
                     <form method="post" action="{{ route('payment.start', ['order' => $order->code]) }}" class="border-t border-line p-4" x-data="{ sending: false }" x-on:submit="sending = true">
                         @csrf

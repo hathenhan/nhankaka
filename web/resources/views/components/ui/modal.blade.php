@@ -46,7 +46,7 @@
                 <span></span>
             @endif
             <button type="button" x-on:click="close()" class="-m-2 grid size-11 shrink-0 place-items-center rounded-full text-muted hover:bg-lav hover:text-ink" aria-label="Đóng">
-                <x-heroicon-o-x-mark class="size-6" />
+                <x-ui.icon name="o-x-mark" class="size-6" />
             </button>
         </div>
 

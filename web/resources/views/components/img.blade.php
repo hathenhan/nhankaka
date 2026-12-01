@@ -62,18 +62,5 @@
     @endPushOnce
 @endif
 
-<img
-    src="{{ ImageUrl::for($src, $width) }}"
-    @if ($srcset !== '')
-        srcset="{{ $srcset }}"
-        sizes="{{ $sizes ?? "(max-width: {$width}px) 100vw, {$width}px" }}"
-    @endif
-    alt="{{ $alt }}"
-    width="{{ $width }}"
-    height="{{ $height }}"
-    loading="{{ $eager ? 'eager' : 'lazy' }}"
-    decoding="async"
-    @if ($fetchpriority) fetchpriority="{{ $fetchpriority }}" @endif
-    data-fallback="{{ ImageUrl::placeholder() }}"
-    {{ $attributes }}
->
+{{-- One line: this tag is printed for every card and thumbnail. --}}
+<img src="{{ ImageUrl::for($src, $width) }}" @if ($srcset !== '') srcset="{{ $srcset }}" sizes="{{ $sizes ?? "(max-width: {$width}px) 100vw, {$width}px" }}" @endif alt="{{ $alt }}" width="{{ $width }}" height="{{ $height }}" loading="{{ $eager ? 'eager' : 'lazy' }}" decoding="async" @if ($fetchpriority) fetchpriority="{{ $fetchpriority }}" @endif data-fallback="{{ ImageUrl::placeholder() }}" {{ $attributes }}>

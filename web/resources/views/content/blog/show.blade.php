@@ -21,10 +21,10 @@
                 <h1 class="mt-1 font-display text-[1.75rem] font-bold leading-tight text-ink sm:text-4xl lg:text-[2.5rem]">{{ $post->title }}</h1>
                 <p class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
                     @if (filled($post->author_name))
-                        <span class="inline-flex items-center gap-1.5"><x-heroicon-o-user-circle class="size-4" /> {{ $post->author_name }}</span>
+                        <span class="inline-flex items-center gap-1.5"><x-ui.icon name="o-user-circle" class="size-4" /> {{ $post->author_name }}</span>
                     @endif
-                    <span class="inline-flex items-center gap-1.5"><x-heroicon-o-calendar-days class="size-4" /> <time datetime="{{ $date?->toDateString() }}">{{ $date?->format('d/m/Y') }}</time></span>
-                    <span class="inline-flex items-center gap-1.5"><x-heroicon-o-clock class="size-4" /> {{ $minutes }} phút đọc</span>
+                    <span class="inline-flex items-center gap-1.5"><x-ui.icon name="o-calendar-days" class="size-4" /> <time datetime="{{ $date?->toDateString() }}">{{ $date?->format('d/m/Y') }}</time></span>
+                    <span class="inline-flex items-center gap-1.5"><x-ui.icon name="o-clock" class="size-4" /> {{ $minutes }} phút đọc</span>
                 </p>
             </header>
 
@@ -43,7 +43,7 @@
                     <details open class="group/toc">
                         <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 font-display text-lg font-bold text-ink">
                             <span id="toc-title">Nội dung bài viết</span>
-                            <x-heroicon-o-chevron-down class="size-5 transition-transform group-open/toc:rotate-180" />
+                            <x-ui.icon name="o-chevron-down" class="size-5 transition-transform group-open/toc:rotate-180" />
                         </summary>
                         <ol class="mt-2 space-y-1 text-[15px]">
                             @foreach ($toc as $item)

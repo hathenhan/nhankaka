@@ -36,7 +36,7 @@
                                 <option value="{{ $option['slug'] }}" @selected($filters['xe'] === $option['slug'])>{{ $option['name'] }}</option>
                             @endforeach
                         </select>
-                        <x-heroicon-o-chevron-down class="pointer-events-none absolute right-3 top-1/2 size-5 -translate-y-1/2 text-muted" />
+                        <x-ui.icon name="o-chevron-down" class="pointer-events-none absolute right-3 top-1/2 size-5 -translate-y-1/2 text-muted" />
                     </div>
                 </div>
                 <div>
@@ -48,7 +48,7 @@
                                 <option value="{{ $volt }}" @selected($filters['dien-ap'] === (string) $volt)>{{ $volt }}V</option>
                             @endforeach
                         </select>
-                        <x-heroicon-o-chevron-down class="pointer-events-none absolute right-3 top-1/2 size-5 -translate-y-1/2 text-muted" />
+                        <x-ui.icon name="o-chevron-down" class="pointer-events-none absolute right-3 top-1/2 size-5 -translate-y-1/2 text-muted" />
                     </div>
                 </div>
                 <div>
@@ -60,7 +60,7 @@
                                 <option value="{{ $key }}" @selected($filters['dung-luong'] === $key)>{{ $label }}</option>
                             @endforeach
                         </select>
-                        <x-heroicon-o-chevron-down class="pointer-events-none absolute right-3 top-1/2 size-5 -translate-y-1/2 text-muted" />
+                        <x-ui.icon name="o-chevron-down" class="pointer-events-none absolute right-3 top-1/2 size-5 -translate-y-1/2 text-muted" />
                     </div>
                 </div>
                 <div>
@@ -72,7 +72,7 @@
                                 <option value="{{ $key }}" @selected($filters['cong-nghe'] === $key)>{{ $label }}</option>
                             @endforeach
                         </select>
-                        <x-heroicon-o-chevron-down class="pointer-events-none absolute right-3 top-1/2 size-5 -translate-y-1/2 text-muted" />
+                        <x-ui.icon name="o-chevron-down" class="pointer-events-none absolute right-3 top-1/2 size-5 -translate-y-1/2 text-muted" />
                     </div>
                 </div>
             </div>

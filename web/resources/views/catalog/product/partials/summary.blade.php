@@ -46,8 +46,8 @@
             aria-pressed="false"
             class="group/cmp inline-flex min-h-11 items-center gap-1 font-semibold text-brand hover:text-ink"
         >
-            <x-heroicon-o-plus class="size-4 group-aria-pressed/cmp:hidden" />
-            <x-heroicon-o-check class="hidden size-4 group-aria-pressed/cmp:block" />
+            <x-ui.icon name="o-plus" class="size-4 group-aria-pressed/cmp:hidden" />
+            <x-ui.icon name="o-check" class="hidden size-4 group-aria-pressed/cmp:block" />
             <span class="group-aria-pressed/cmp:hidden">So sánh</span>
             <span class="hidden group-aria-pressed/cmp:inline">Đã thêm so sánh</span>
         </button>

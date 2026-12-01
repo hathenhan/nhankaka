@@ -77,7 +77,7 @@
                 <div class="mt-4 overflow-hidden rounded-md bg-sale text-white on-dark" x-data="countdown(@js($quote->flashEndsAt->toIso8601String()))" x-show="!expired">
                     <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-3 py-2.5 sm:px-4">
                         <p class="flex items-center gap-1.5 font-display text-base font-bold uppercase tracking-wide">
-                            <x-heroicon-s-bolt class="size-5 text-cta" />
+                            <x-ui.icon name="s-bolt" class="size-5 text-cta" />
                             Flash sale
                         </p>
                         <p class="flex items-center gap-1.5 text-[13px]" aria-label="Thời gian còn lại">
@@ -106,7 +106,7 @@
     @if ($promotions !== [])
         <div class="mt-4 rounded-lg border border-cta/50 bg-[#FFF8E1] p-4 sm:p-5">
             <p class="flex items-center gap-2 font-semibold text-ink">
-                <x-heroicon-o-gift class="size-5 text-sale" />
+                <x-ui.icon name="o-gift" class="size-5 text-sale" />
                 Khuyến mãi
             </p>
             <ol class="mt-2 space-y-1.5 text-[15px] text-ink-2">
@@ -202,7 +202,7 @@
                         <span class="block font-bold text-brand">Trả góp {{ $page->installment['zero_interest'] ? '0%' : 'qua công ty tài chính' }}</span>
                         <span class="block text-[13px] text-ink-2">Chỉ từ <strong class="font-semibold text-ink">{{ Money::format($page->installment['monthly']) }}</strong>/tháng · {{ $page->installment['tenor'] }} tháng</span>
                     </span>
-                    <x-heroicon-o-chevron-right class="size-5 shrink-0 text-brand transition-transform group-hover/link:translate-x-0.5" />
+                    <x-ui.icon name="o-chevron-right" class="size-5 shrink-0 text-brand transition-transform group-hover/link:translate-x-0.5" />
                 </a>
             @endif
             @if ($minPlan && $product->rental_url)
@@ -211,12 +211,12 @@
                         <span class="block font-bold text-ink">Thuê từ {{ Money::format($minPlan->price_per_unit) }}/{{ $minPlan->unit->unitLabel() }}</span>
                         <span class="block text-[13px] text-ink-2">Không cần mua – thuê ngắn hoặc dài hạn</span>
                     </span>
-                    <x-heroicon-o-chevron-right class="size-5 shrink-0 text-brand transition-transform group-hover/link:translate-x-0.5" />
+                    <x-ui.icon name="o-chevron-right" class="size-5 shrink-0 text-brand transition-transform group-hover/link:translate-x-0.5" />
                 </a>
             @endif
             @if ($industrial && ! $onRequest)
                 <a href="{{ $quoteUrl.'&need=buy' }}" class="inline-flex min-h-11 items-center gap-2 text-[15px] font-semibold text-brand hover:text-ink {{ ($page->installment && $minPlan) ? 'sm:col-span-2' : '' }}">
-                    <x-heroicon-o-document-text class="size-5" />
+                    <x-ui.icon name="o-document-text" class="size-5" />
                     Mua số lượng lớn? Nhận báo giá doanh nghiệp
                 </a>
             @endif

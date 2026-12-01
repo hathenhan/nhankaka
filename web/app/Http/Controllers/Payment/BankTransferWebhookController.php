@@ -17,7 +17,8 @@ use Throwable;
  * Authentication: header `Authorization: Apikey <payment.bank_transfer.webhook_secret>`
  * (constant-time comparison; without a configured secret every call is refused).
  * An authenticated call is answered with {"success": true} whether the transfer
- * was credited, already known, outgoing or could not be matched, so the provider
+ * was credited, already known, outgoing, sent to another account than the
+ * configured receiving one (credited nowhere) or could not be matched, so the provider
  * stops retrying; only an error on our side asks for a retry (HTTP 500).
  */
 class BankTransferWebhookController extends Controller

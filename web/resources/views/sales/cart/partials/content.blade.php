@@ -31,9 +31,9 @@
             </ul>
 
             <ul class="mt-4 grid gap-x-6 gap-y-2 text-[13px] text-muted sm:grid-cols-3">
-                <li class="flex items-center gap-2"><x-heroicon-o-truck class="size-5 shrink-0 text-brand" /> Giao hàng, lắp đặt tận nơi</li>
-                <li class="flex items-center gap-2"><x-heroicon-o-shield-check class="size-5 shrink-0 text-brand" /> Bảo hành chính hãng</li>
-                <li class="flex items-center gap-2"><x-heroicon-o-arrow-path class="size-5 shrink-0 text-brand" /> Lỗi 1 đổi 1 theo chính sách</li>
+                <li class="flex items-center gap-2"><x-ui.icon name="o-truck" class="size-5 shrink-0 text-brand" /> Giao hàng, lắp đặt tận nơi</li>
+                <li class="flex items-center gap-2"><x-ui.icon name="o-shield-check" class="size-5 shrink-0 text-brand" /> Bảo hành chính hãng</li>
+                <li class="flex items-center gap-2"><x-ui.icon name="o-arrow-path" class="size-5 shrink-0 text-brand" /> Lỗi 1 đổi 1 theo chính sách</li>
             </ul>
         </section>
 
@@ -45,7 +45,7 @@
                 @if ($coupon)
                     <div class="flex items-center justify-between gap-3 rounded-md border border-dashed border-ok/50 bg-ok-soft px-3.5 py-2.5">
                         <p class="min-w-0 text-sm text-ink">
-                            <span class="flex items-center gap-1.5 font-semibold text-ok"><x-heroicon-o-ticket class="size-5 shrink-0" /> <span class="truncate">{{ $coupon->code }}</span></span>
+                            <span class="flex items-center gap-1.5 font-semibold text-ok"><x-ui.icon name="o-ticket" class="size-5 shrink-0" /> <span class="truncate">{{ $coupon->code }}</span></span>
                             @if ($coupon->description)
                                 <span class="mt-0.5 block text-[13px] text-ink-2">{{ $coupon->description }}</span>
                             @endif

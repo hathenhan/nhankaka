@@ -52,7 +52,7 @@
             @endforeach
             {{ $slot }}
         </select>
-        <x-heroicon-o-chevron-down class="pointer-events-none absolute right-3 top-1/2 size-5 -translate-y-1/2 text-muted" />
+        <x-ui.icon name="o-chevron-down" class="pointer-events-none absolute right-3 top-1/2 size-5 -translate-y-1/2 text-muted" />
     </div>
     @if ($hint)
         <p id="{{ $id }}-hint" class="mt-1.5 text-[13px] leading-snug text-muted">{{ $hint }}</p>

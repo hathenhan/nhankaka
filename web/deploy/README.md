@@ -3,9 +3,14 @@
 Thư mục `deploy/` chứa cấu hình mẫu cho một máy chủ Linux (Ubuntu 24.04 / Debian 12) chạy
 nginx + PHP-FPM + MySQL. Ứng dụng Laravel nằm trong thư mục `web/` của kho mã.
 
+**Tên miền production: `toshiko.com.vn`** (bản chính, không `www`; `www.toshiko.com.vn` và `http://`
+chuyển 301 về `https://toshiko.com.vn`). Trang cũ **toshiko.vn vẫn chạy riêng**, không do cấu hình này
+phục vụ; rủi ro trùng nội dung giữa hai tên miền: xem [README.md, "Chạy song song với toshiko.vn"](../README.md#chạy-song-song-với-toshikovn).
+Trước khi cấp chứng chỉ, bản ghi DNS `A`/`AAAA` của `toshiko.com.vn` và `www.toshiko.com.vn` phải trỏ về máy chủ.
+
 | Tệp | Cài vào | Vai trò |
 | --- | --- | --- |
-| `nginx.conf` | `/etc/nginx/sites-available/toshiko.conf` | HTTPS, HTTP/2 + HTTP/3, gzip + brotli, cache dài cho `/build`, `/img`, `/storage`, ảnh đã resize phục vụ thẳng từ đĩa, giới hạn tần suất gửi form, chặn tệp ẩn, chuyển hướng 301 về `https://toshiko.vn` |
+| `nginx.conf` | `/etc/nginx/sites-available/toshiko.conf` | HTTPS, HTTP/2 + HTTP/3, gzip + brotli, cache dài cho `/build`, `/img`, `/storage`, ảnh đã resize phục vụ thẳng từ đĩa, giới hạn tần suất gửi form, chặn tệp ẩn, chuyển hướng 301 về `https://toshiko.com.vn` |
 | `php-fpm.conf` | `/etc/php/8.3/fpm/pool.d/toshiko.conf` | Pool PHP-FPM riêng (socket, số worker, timeout, slowlog) |
 | `opcache.ini` | `/etc/php/8.3/fpm/conf.d/99-toshiko-opcache.ini` | OPcache cho production (JIT tắt, preload tuỳ chọn) |
 | `supervisor.conf` | `/etc/supervisor/conf.d/toshiko.conf` | 2 tiến trình `queue:work` (đồng bộ CRM, gửi mail) |
@@ -50,7 +55,7 @@ Các giá trị bắt buộc trong `.env`:
 ```dotenv
 APP_ENV=production
 APP_DEBUG=false
-APP_URL=https://toshiko.vn          # đúng scheme + host công khai (khoá page cache và URL tuyệt đối dựa vào đây)
+APP_URL=https://toshiko.com.vn      # đúng scheme + host công khai (khoá page cache, URL tuyệt đối, URL return/IPN dựa vào đây)
 APP_KEY=                            # tạo bằng: php artisan key:generate --show
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
@@ -58,6 +63,8 @@ DB_DATABASE=toshiko
 DB_USERNAME=toshiko
 DB_PASSWORD=...
 SESSION_SECURE_COOKIE=true
+MAIL_FROM_ADDRESS="no-reply@toshiko.com.vn"
+SEO_INDEX_SITE=false                # mặc định ban đầu: chưa cho index khi toshiko.vn còn chạy cùng nội dung (xem README.md)
 PAGE_CACHE_ENABLED=true
 PAGE_CACHE_TTL=900
 SEED_DEMO=false                     # không nạp sản phẩm mẫu (đánh dấu "Sản phẩm mẫu") vào dữ liệu thật
@@ -86,7 +93,8 @@ sudo crontab -u www-data web/deploy/crontab
 
 # 5. Chứng chỉ HTTPS (Let's Encrypt)
 sudo mkdir -p /var/www/letsencrypt
-sudo certbot certonly --webroot -w /var/www/letsencrypt -d toshiko.vn -d www.toshiko.vn
+# (lần đầu nginx chưa có chứng chỉ: tạm bỏ hai khối `server` 443 hoặc dùng `--standalone` khi nginx dừng)
+sudo certbot certonly --webroot -w /var/www/letsencrypt --cert-name toshiko.com.vn -d toshiko.com.vn -d www.toshiko.com.vn
 
 # 6. Triển khai bản đầu tiên
 REPO=git@github.com:CHU_SO_HUU/KHO_MA.git web/deploy/deploy.sh
@@ -97,7 +105,7 @@ cd /var/www/toshiko/current/web
 # ảnh đã tải được phục vụ qua /img/{rộng}/… (WebP, đúng kích thước). Ảnh còn nằm ở toshiko.vn được tải
 # nguyên bản 1200–1500px cho ô 80–330px: trang chủ trên di động tải ~2 MB ảnh thay vì vài trăm KB.
 php artisan toshiko:download-images
-ADMIN_EMAIL=quantri@toshiko.vn php artisan db:seed --force   # tạo tài khoản admin; mật khẩu ngẫu nhiên được in ra một lần
+ADMIN_EMAIL=quantri@toshiko.com.vn php artisan db:seed --force   # tạo tài khoản admin; mật khẩu ngẫu nhiên được in ra một lần
                                                             # (hoặc đặt ADMIN_PASSWORD=... khi chạy lệnh)
 
 sudo nginx -t && sudo systemctl reload nginx php8.3-fpm
@@ -169,15 +177,15 @@ Job đang chờ trong bảng `jobs` cũ cần chạy hết trước khi đổi (
 ## 6. Hiệu năng & kiểm tra nhanh
 
 - Trang công khai cho khách chưa đăng nhập được cache toàn trang: header `X-Page-Cache: HIT|MISS|BYPASS`.
-  `curl -sI https://toshiko.vn/ | grep -i x-page-cache` (lần 2 phải là `HIT`).
+  `curl -sI https://toshiko.com.vn/ | grep -i x-page-cache` (lần 2 phải là `HIT`).
 - Ảnh: `/img/{rộng}/{đường-dẫn}` tạo WebP một lần rồi nginx phục vụ thẳng từ
   `storage/app/public/_derived/`. Xoá toàn bộ ảnh đã tạo: `rm -rf shared/storage/app/public/_derived`.
 - Header `Link: <…>; rel=preload` cho CSS và 2 font chính – nếu đặt sau Cloudflare, bật
   **Early Hints** để trình duyệt tải trước từ phản hồi 103.
 - Header bảo mật (HSTS, nosniff, Referrer-Policy, X-Frame-Options, Permissions-Policy, COOP) do
-  Laravel gửi; kiểm tra: `curl -sI https://toshiko.vn/ | grep -iE 'strict|x-frame|permissions'`.
+  Laravel gửi; kiểm tra: `curl -sI https://toshiko.com.vn/ | grep -iE 'strict|x-frame|permissions'`.
 - Sức khoẻ: `GET /up` trả 200 khi ứng dụng khởi động được (không kiểm tra cơ sở dữ liệu); giám sát thêm một
-  trang thật, ví dụ `curl -fsS https://toshiko.vn/lien-he >/dev/null`. Khi `APP_DEBUG=false` mọi lỗi 500 hiện trang
+  trang thật, ví dụ `curl -fsS https://toshiko.com.vn/lien-he >/dev/null`. Khi `APP_DEBUG=false` mọi lỗi 500 hiện trang
   "Lỗi máy chủ" thân thiện, chi tiết chỉ nằm trong `storage/logs/`.
 - Hàng đợi: job lỗi (đã hết số lần thử) nằm ở bảng `failed_jobs`: `php artisan queue:failed`, chạy lại bằng
   `php artisan queue:retry all`, dọn tự động sau 7 ngày. Một đơn chưa đẩy được sang CRM hiện biểu tượng lỗi kèm nội dung

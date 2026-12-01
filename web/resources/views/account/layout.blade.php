@@ -25,7 +25,7 @@
                             <li class="shrink-0">
                                 <a href="{{ route($route) }}" @if ($active) aria-current="page" @endif
                                    class="inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full border px-4 text-sm font-semibold transition-colors lg:flex lg:rounded-sm lg:border-0 lg:px-3 {{ $active ? 'border-brand bg-brand text-white' : 'border-line bg-white text-ink-2 hover:border-brand/50 hover:text-brand lg:hover:bg-lav' }}">
-                                    @svg($icon, 'size-5 shrink-0')
+                                    {{ App\View\Storefront::icon($icon, 'size-5 shrink-0') }}
                                     {{ $label }}
                                 </a>
                             </li>
@@ -34,7 +34,7 @@
                             <form method="post" action="{{ route('account.logout') }}">
                                 @csrf
                                 <button type="submit" class="flex min-h-11 w-full items-center gap-2 rounded-sm px-3 text-left text-sm font-semibold text-ink-2 hover:bg-lav hover:text-sale">
-                                    <x-heroicon-o-arrow-right-start-on-rectangle class="size-5 shrink-0" />
+                                    <x-ui.icon name="o-arrow-right-start-on-rectangle" class="size-5 shrink-0" />
                                     Đăng xuất
                                 </button>
                             </form>

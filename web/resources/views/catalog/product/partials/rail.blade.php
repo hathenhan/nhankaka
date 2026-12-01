@@ -13,10 +13,10 @@
         @if ($products->count() > 2)
             <div class="hidden shrink-0 gap-2 sm:flex">
                 <button type="button" x-on:click="$refs.track.scrollBy({ left: -$refs.track.clientWidth * 0.9, behavior: 'smooth' })" x-bind:disabled="atStart" class="grid size-11 place-items-center rounded-full border border-line-2 bg-white text-ink transition hover:border-brand hover:text-brand disabled:opacity-40" aria-label="Xem sản phẩm trước">
-                    <x-heroicon-o-arrow-left class="size-5" />
+                    <x-ui.icon name="o-arrow-left" class="size-5" />
                 </button>
                 <button type="button" x-on:click="$refs.track.scrollBy({ left: $refs.track.clientWidth * 0.9, behavior: 'smooth' })" x-bind:disabled="atEnd" class="grid size-11 place-items-center rounded-full border border-line-2 bg-white text-ink transition hover:border-brand hover:text-brand disabled:opacity-40" aria-label="Xem sản phẩm tiếp theo">
-                    <x-heroicon-o-arrow-right class="size-5" />
+                    <x-ui.icon name="o-arrow-right" class="size-5" />
                 </button>
             </div>
         @endif

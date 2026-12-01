@@ -71,10 +71,10 @@
 
                 @if ($banners->count() > 1)
                     <button type="button" x-on:click="prev()" class="absolute left-3 top-1/2 hidden size-11 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-ink opacity-0 shadow-card transition-opacity hover:bg-white focus-visible:opacity-100 group-hover/hero:opacity-100 md:grid" aria-label="Ảnh trước">
-                        <x-heroicon-o-chevron-left class="size-5" />
+                        <x-ui.icon name="o-chevron-left" class="size-5" />
                     </button>
                     <button type="button" x-on:click="next()" class="absolute right-3 top-1/2 hidden size-11 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-ink opacity-0 shadow-card transition-opacity hover:bg-white focus-visible:opacity-100 group-hover/hero:opacity-100 md:grid" aria-label="Ảnh tiếp theo">
-                        <x-heroicon-o-chevron-right class="size-5" />
+                        <x-ui.icon name="o-chevron-right" class="size-5" />
                     </button>
                     <div class="absolute inset-x-0 bottom-1.5 flex justify-center sm:bottom-3">
                         @foreach ($banners as $index => $banner)
@@ -98,9 +98,9 @@
             <div class="mt-5 lg:mt-7">
                 <h2 class="mb-3 flex items-center gap-2 text-sm font-bold uppercase tracking-[0.12em] text-brand">
                     @if ($group['key'] === 'industrial')
-                        <x-heroicon-o-building-office-2 class="size-5" />
+                        <x-ui.icon name="o-building-office-2" class="size-5" />
                     @else
-                        <x-heroicon-o-heart class="size-5" />
+                        <x-ui.icon name="o-heart" class="size-5" />
                     @endif
                     {{ $group['label'] }}
                 </h2>
@@ -156,7 +156,7 @@
                 <div class="mb-4 flex flex-wrap items-center justify-between gap-3 lg:mb-5">
                     <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
                         <h2 id="flash-title" class="flex items-center gap-1.5 font-display text-[1.75rem] font-bold italic leading-none text-white sm:text-4xl">
-                            <x-heroicon-s-bolt class="size-7 text-cta sm:size-8" /> Flash Sale
+                            <x-ui.icon name="s-bolt" class="size-7 text-cta sm:size-8" /> Flash Sale
                         </h2>
                         <div x-data="countdown(@js($flash['endsAt']->toIso8601String()))" x-show="!expired" class="flex items-center gap-1.5 text-white" role="timer" aria-label="Thời gian còn lại">
                             <span class="text-sm font-medium text-white/85">Kết thúc sau</span>
@@ -258,7 +258,7 @@
                             <a href="/cua-hang#{{ $region['region']->value }}" class="group/region block h-full rounded-md border border-line bg-white p-4 transition-[border-color,box-shadow] hover:border-brand/40 hover:shadow-card">
                                 <span class="flex items-center justify-between gap-2">
                                     <span class="font-display text-lg font-bold text-ink group-hover/region:text-brand">{{ $region['region']->label() }}</span>
-                                    <x-heroicon-o-arrow-right class="size-4 text-brand transition-transform group-hover/region:translate-x-0.5" />
+                                    <x-ui.icon name="o-arrow-right" class="size-4 text-brand transition-transform group-hover/region:translate-x-0.5" />
                                 </span>
                                 <span class="mt-2 block text-sm text-ink-2">
                                     @if ($region['showrooms'] > 0)

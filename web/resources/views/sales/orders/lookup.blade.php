@@ -10,7 +10,7 @@
         <div class="mx-auto mt-4 max-w-xl">
             <div class="rounded-lg border border-line bg-white p-6 sm:p-8">
                 <span class="grid size-14 place-items-center rounded-full bg-lav text-brand">
-                    <x-heroicon-o-magnifying-glass class="size-7" />
+                    <x-ui.icon name="o-magnifying-glass" class="size-7" />
                 </span>
                 <h1 class="mt-4 font-display text-[1.75rem] font-bold leading-tight text-ink sm:text-4xl">Tra cứu đơn hàng</h1>
                 <p class="mt-2 text-[15px] leading-relaxed text-ink-2">

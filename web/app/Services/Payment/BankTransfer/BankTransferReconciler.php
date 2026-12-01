@@ -7,6 +7,7 @@ use App\Enums\PaymentTxnStatus;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Services\Payment\Gateways\BankTransferGateway;
+use App\Services\Payment\PaymentConfig;
 use App\Services\Payment\PaymentManager;
 use App\Services\Payment\Support\RawInput;
 use App\Support\Money;
@@ -18,6 +19,10 @@ use Illuminate\Support\Str;
  * Books an incoming bank transfer (one transaction of the SePay-compatible
  * webhook) on the order named in its content.
  *
+ * - Only a transfer into the configured receiving account (settings
+ *   "bank.account_number") is credited: the payload's `accountNumber` must be
+ *   the same digit string (spaces, dashes and dots ignored; leading zeros
+ *   count). With no receiving account configured nothing is credited.
  * - Idempotent on the bank's transaction id: a transaction is credited once.
  * - The amount credited is the amount received, whatever was expected: a
  *   smaller transfer leaves the order "đã đặt cọc", a larger one is credited in
@@ -30,6 +35,7 @@ final class BankTransferReconciler
     public function __construct(
         private readonly PaymentManager $payments,
         private readonly OrderCodeMatcher $matcher,
+        private readonly PaymentConfig $config,
     ) {}
 
     /**
@@ -47,6 +53,10 @@ final class BankTransferReconciler
         }
 
         $bankTxnId = Str::limit($bankTxnId, 100, '');
+
+        if (! $this->isReceivingAccount($transaction['accountNumber'] ?? null, $bankTxnId, $amount)) {
+            return new ReconciliationResult(ReconciliationResult::OTHER_ACCOUNT);
+        }
 
         if ($this->alreadyBooked($bankTxnId)) {
             return new ReconciliationResult(ReconciliationResult::DUPLICATE);
@@ -131,6 +141,42 @@ final class BankTransferReconciler
 
             return new ReconciliationResult(ReconciliationResult::CREDITED, $payment, $match);
         });
+    }
+
+    /**
+     * The transfer went into the account customers are told to pay into. Logs why not, without
+     * the full account numbers (last four digits only).
+     */
+    private function isReceivingAccount(mixed $accountNumber, string $bankTxnId, int $amount): bool
+    {
+        $expected = self::digits($this->config->bankAccount()['account_number']);
+        $received = self::digits(is_scalar($accountNumber) ? (string) $accountNumber : '');
+
+        if ($expected === '') {
+            Log::warning('payment.bank_transfer_no_receiving_account', ['bank_txn_id' => $bankTxnId, 'amount' => $amount]);
+
+            return false;
+        }
+
+        if ($received === '' || ! hash_equals($expected, $received)) {
+            Log::warning('payment.bank_transfer_other_account', [
+                'bank_txn_id' => $bankTxnId,
+                'amount' => $amount,
+                'account_last4' => $received === '' ? null : substr($received, -4),
+            ]);
+
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * Digits of an account number, in order; leading zeros are kept ("0123" ≠ "123").
+     */
+    private static function digits(string $value): string
+    {
+        return preg_replace('/\D+/', '', $value) ?? '';
     }
 
     private function alreadyBooked(string $bankTxnId): bool

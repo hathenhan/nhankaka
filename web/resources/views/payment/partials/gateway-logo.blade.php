@@ -11,14 +11,14 @@
 @switch($code)
     @case('cod')
         <span class="{{ $chip }} text-ok" aria-hidden="true">
-            <x-heroicon-o-banknotes class="size-5" />
+            <x-ui.icon name="o-banknotes" class="size-5" />
             COD
         </span>
         @break
 
     @case('bank_transfer')
         <span class="{{ $chip }} text-ink" aria-hidden="true">
-            <x-heroicon-o-qr-code class="size-5 text-sale" />
+            <x-ui.icon name="o-qr-code" class="size-5 text-sale" />
             Viet<span class="-ml-1 text-sale">QR</span>
         </span>
         @break
@@ -45,6 +45,6 @@
 
     @default
         <span class="{{ $chip }} text-muted" aria-hidden="true">
-            <x-heroicon-o-credit-card class="size-5" />
+            <x-ui.icon name="o-credit-card" class="size-5" />
         </span>
 @endswitch

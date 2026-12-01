@@ -36,7 +36,7 @@
     @if ($href)
         <a href="{{ $href }}" class="group/link inline-flex min-h-11 shrink-0 items-center gap-1 text-[15px] font-semibold text-brand hover:text-ink">
             {{ $linkLabel }}
-            <x-heroicon-o-arrow-right class="size-4 transition-transform group-hover/link:translate-x-0.5" />
+            <x-ui.icon name="o-arrow-right" class="size-4 transition-transform group-hover/link:translate-x-0.5" />
         </a>
     @endif
 </div>

@@ -95,7 +95,7 @@
             >
                 <div class="flex items-start gap-4">
                     <span class="grid size-12 shrink-0 place-items-center rounded-full bg-white text-ok">
-                        <x-heroicon-o-check-circle class="size-8" />
+                        <x-ui.icon name="o-check-circle" class="size-8" />
                     </span>
                     <div class="min-w-0">
                         <h2 class="text-xl font-bold text-ok sm:text-2xl">Đã nhận đăng ký trả góp</h2>
@@ -195,9 +195,9 @@
                                             class="inline-flex min-h-11 items-center gap-2 rounded-sm border px-4 text-[15px] font-semibold transition-colors"
                                         >
                                             @if ($typeValue === InstallmentType::CreditCard->value)
-                                                <x-heroicon-o-credit-card class="size-5" />
+                                                <x-ui.icon name="o-credit-card" class="size-5" />
                                             @else
-                                                <x-heroicon-o-building-library class="size-5" />
+                                                <x-ui.icon name="o-building-library" class="size-5" />
                                             @endif
                                             {{ $typeLabel }}
                                         </button>
@@ -407,7 +407,7 @@
 
                     @if (isset($types[InstallmentType::CreditCard->value]))
                         <h3 class="mt-4 flex items-center gap-2 text-base font-semibold text-ink">
-                            <x-heroicon-o-credit-card class="size-5 text-brand" />
+                            <x-ui.icon name="o-credit-card" class="size-5 text-brand" />
                             Trả góp qua thẻ tín dụng
                         </h3>
                         <p class="mt-1 text-[15px] leading-relaxed text-ink-2">
@@ -417,14 +417,14 @@
 
                     @if (isset($types[InstallmentType::FinanceCompany->value]))
                         <h3 class="mt-4 flex items-center gap-2 text-base font-semibold text-ink">
-                            <x-heroicon-o-building-library class="size-5 text-brand" />
+                            <x-ui.icon name="o-building-library" class="size-5 text-brand" />
                             Trả góp qua công ty tài chính
                         </h3>
                         <p class="mt-1 text-[15px] leading-relaxed text-ink-2">Với sản phẩm giá {{ Money::format($price) }}, bạn cần:</p>
                         <ul class="mt-2 grid gap-1.5 text-[15px] text-ink-2">
                             @foreach ($documents as $document)
                                 <li class="flex items-start gap-2">
-                                    <x-heroicon-o-check class="mt-0.5 size-5 shrink-0 text-ok" />
+                                    <x-ui.icon name="o-check" class="mt-0.5 size-5 shrink-0 text-ok" />
                                     <span>{{ $document }}</span>
                                 </li>
                             @endforeach

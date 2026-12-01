@@ -12,7 +12,7 @@
             @foreach ($features as $feature)
                 <li class="flex min-h-24 flex-col items-center justify-center gap-2 rounded-md bg-white px-3 py-4 text-center text-sm font-semibold leading-snug text-ink shadow-[0_1px_0_var(--color-line)]">
                     <span class="grid size-10 place-items-center rounded-sm bg-brand text-white">
-                        <x-heroicon-o-sparkles class="size-5" />
+                        <x-ui.icon name="o-sparkles" class="size-5" />
                     </span>
                     {{ $feature }}
                 </li>

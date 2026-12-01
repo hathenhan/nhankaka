@@ -17,6 +17,9 @@ final readonly class ReconciliationResult
     /** No order code was found in the transfer content. */
     public const UNMATCHED = 'unmatched';
 
+    /** Paid into another account than the configured receiving one (or none is configured). */
+    public const OTHER_ACCOUNT = 'other_account';
+
     /** Not an incoming transfer, or unusable data. */
     public const IGNORED = 'ignored';
 

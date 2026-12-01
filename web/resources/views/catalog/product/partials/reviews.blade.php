@@ -20,7 +20,7 @@
                 <ul class="mt-4 space-y-1.5 text-left text-sm" aria-label="Phân bố số sao">
                     @foreach ($page->ratingHistogram as $stars => $count)
                         <li class="flex items-center gap-2">
-                            <span class="flex w-8 shrink-0 items-center gap-0.5 font-semibold text-ink">{{ $stars }} <x-heroicon-s-star class="size-3.5 text-star" /></span>
+                            <span class="flex w-8 shrink-0 items-center gap-0.5 font-semibold text-ink">{{ $stars }} <x-ui.icon name="s-star" class="size-3.5 text-star" /></span>
                             <span class="relative h-2 flex-1 overflow-hidden rounded-full bg-white">
                                 <span class="absolute inset-y-0 left-0 rounded-full bg-star" style="width: {{ $total > 0 ? round($count / $total * 100, 1) : 0 }}%"></span>
                             </span>
@@ -30,7 +30,7 @@
                 </ul>
             @else
                 <span class="mx-auto grid size-14 place-items-center rounded-full bg-white text-star">
-                    <x-heroicon-s-star class="size-7" />
+                    <x-ui.icon name="s-star" class="size-7" />
                 </span>
                 <p class="mt-3 font-semibold text-ink">Chưa có đánh giá nào</p>
                 <p class="mt-1 text-sm text-muted">Hãy là người đầu tiên chia sẻ trải nghiệm về sản phẩm này.</p>

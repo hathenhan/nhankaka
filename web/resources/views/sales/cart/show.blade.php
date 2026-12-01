@@ -16,7 +16,7 @@
         <div class="mt-2 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
             <h1 class="font-display text-[1.75rem] font-bold leading-tight text-ink sm:text-4xl">Giỏ hàng của bạn</h1>
             <a href="/" class="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-brand hover:text-ink">
-                <x-heroicon-o-arrow-left class="size-4" />
+                <x-ui.icon name="o-arrow-left" class="size-4" />
                 Tiếp tục xem sản phẩm
             </a>
         </div>

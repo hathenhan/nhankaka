@@ -1,7 +1,9 @@
 # Architecture & module contract
 
 Multi-industry e-commerce store modelled on the live **toshiko.vn** site (Laravel, server-rendered,
-Vietnamese slugs), extended with rental, B2B quotes and online payment.
+Vietnamese slugs), extended with rental, B2B quotes and online payment. Production domain:
+**toshiko.com.vn** (`APP_URL=https://toshiko.com.vn`); the old toshiko.vn keeps running separately (duplicate-content
+handling: README "Chạy song song với toshiko.vn").
 
 This file is the **contract** between modules. If the code and this file disagree, fix the code or
 update this file in the same change. UI text is Vietnamese; code (classes, columns, routes names) is English.
@@ -530,6 +532,9 @@ cancel reason: "Tự động huỷ do chưa thanh toán sau N phút." COD, bank 
 auto-cancelled (staff confirm them by phone). A success notification that arrives later is still booked (§7):
 the order stays cancelled with `paid_total` / `payment_status` updated, the timeline says a refund is needed and
 that the reserved stock went back, and the customer's "payment received" mail says the order was cancelled.
+Such orders (status `cancelled`, `paid_total > 0`, `payment_status ≠ refunded`:
+`OrderOperations::whereNeedsRefund()`) are listed in the admin order tab "Cần hoàn tiền" and counted on the
+dashboard until staff move them to `refunded`.
 
 `payment_status`: `paid` when `paid_total ≥ grand_total + deposit_total` (for month rentals: when
 `paid_total ≥ amount_due_now` and `payment_option = full`), `deposit_paid` when `0 < paid_total` below
@@ -559,7 +564,11 @@ an offline method staff book by hand: `PaymentManager::OFFLINE_METHOD_LABELS`, `
 no double counting), verifies the amount, updates `orders.paid_total` / `payment_status`, and fires
 `OrderPaid`. A verified success for a payment row that is already `failed` or `refunded` is not
 credited; it is written once to the order timeline (and logged as `payment.paid_closed_payment`) for manual
-reconciliation. A verified browser return opens the order page (remembers the order in the session) only
+reconciliation. The bank-transfer webhook (`BankTransferReconciler`) credits only a transfer into the configured
+receiving account: the payload's `accountNumber` must equal settings `bank.account_number`
+(`PaymentConfig::bankAccount()`) as a digit string (non-digits stripped, leading zeros significant); a transfer to
+another account, or any transfer while no receiving account is configured, is answered `{"success": true}`, credits
+nothing and logs a warning (last four digits only). A verified browser return opens the order page (remembers the order in the session) only
 within 24 hours of the payment being started; replayed later it reports the outcome on the lookup page. Signature verification failures never change state. IPN endpoints answer in the exact
 format each gateway expects.
 

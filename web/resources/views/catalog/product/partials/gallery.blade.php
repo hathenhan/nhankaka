@@ -75,7 +75,7 @@
                     >
                         <x-img :src="$poster" alt="" width="800" height="800" sizes="(min-width: 1024px) 760px, 100vw" class="absolute inset-0 size-full object-contain opacity-40" />
                         <span class="relative grid size-18 place-items-center rounded-full bg-sale text-white shadow-pop transition-transform group-hover/play:scale-105">
-                            <x-heroicon-s-play class="ml-1 size-8" />
+                            <x-ui.icon name="s-play" class="ml-1 size-8" />
                         </span>
                         <span class="absolute inset-x-0 bottom-5 text-center text-sm font-semibold text-white">Xem video giới thiệu sản phẩm</span>
                     </button>
@@ -84,10 +84,10 @@
 
             @if ($slideCount > 1)
                 <button type="button" x-on:click="prev()" class="absolute left-3 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-white/95 text-ink shadow-card ring-1 ring-line transition hover:bg-white hover:text-brand lg:opacity-0 lg:group-hover/gallery:opacity-100 lg:focus-visible:opacity-100" aria-label="Ảnh trước">
-                    <x-heroicon-o-arrow-left class="size-5" />
+                    <x-ui.icon name="o-arrow-left" class="size-5" />
                 </button>
                 <button type="button" x-on:click="next()" class="absolute right-3 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-white/95 text-ink shadow-card ring-1 ring-line transition hover:bg-white hover:text-brand lg:opacity-0 lg:group-hover/gallery:opacity-100 lg:focus-visible:opacity-100" aria-label="Ảnh tiếp theo">
-                    <x-heroicon-o-arrow-right class="size-5" />
+                    <x-ui.icon name="o-arrow-right" class="size-5" />
                 </button>
                 <span class="pointer-events-none absolute bottom-3 right-3 rounded-full bg-brand-dark/75 px-2.5 py-1 text-xs font-semibold tabular-nums text-white" aria-hidden="true">
                     <span x-text="index + 1">1</span>/{{ $slideCount }}
@@ -120,7 +120,7 @@
                         class="relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-sm border-2 border-line bg-brand-dark text-white transition-colors hover:border-brand/60 aria-[current=true]:border-brand sm:size-[72px]"
                         aria-label="Xem video"
                     >
-                        <x-heroicon-s-play-circle class="size-7" />
+                        <x-ui.icon name="s-play-circle" class="size-7" />
                         <span class="absolute inset-x-0 bottom-0.5 text-center text-[10px] font-semibold">Video</span>
                     </button>
                 @endif
@@ -130,13 +130,13 @@
         <div class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1">
             @if (count($images) > 1)
             <button type="button" x-on:click="$dispatch('open-lightbox', { index: index < {{ count($images) }} ? index : 0 })" class="inline-flex min-h-11 items-center gap-2 text-[15px] font-semibold text-brand hover:text-ink">
-                <x-heroicon-o-photo class="size-5" />
+                <x-ui.icon name="o-photo" class="size-5" />
                 Xem tất cả hình ảnh ({{ count($images) }})
             </button>
             @endif
             @if ($video)
                 <button type="button" x-on:click="go({{ $videoIndex }}); playing = true" class="inline-flex min-h-11 items-center gap-2 text-[15px] font-semibold text-brand hover:text-ink">
-                    <x-heroicon-o-play-circle class="size-5" />
+                    <x-ui.icon name="o-play-circle" class="size-5" />
                     Xem video sản phẩm
                 </button>
             @endif

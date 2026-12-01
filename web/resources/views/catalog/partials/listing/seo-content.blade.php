@@ -14,7 +14,7 @@
             <div class="mt-4 flex justify-center">
                 <button type="button" x-on:click="expanded = !expanded" x-bind:aria-expanded="expanded" aria-controls="seo-content-body" class="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-brand/40 px-5 text-sm font-semibold text-brand hover:bg-lav">
                     <span x-text="expanded ? 'Thu gọn' : 'Xem thêm'">Xem thêm</span>
-                    <x-heroicon-o-chevron-down class="size-4 transition-transform" x-bind:class="expanded && 'rotate-180'" />
+                    <x-ui.icon name="o-chevron-down" class="size-4 transition-transform" x-bind:class="expanded && 'rotate-180'" />
                 </button>
             </div>
         </div>

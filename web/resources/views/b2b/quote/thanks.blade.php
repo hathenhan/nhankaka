@@ -6,7 +6,7 @@
 <x-layouts.app :seo="$seo">
     <div class="site-container max-w-3xl py-8 lg:py-12" x-data="quoteThanks({{ \Illuminate\Support\Js::from(['code' => $quote->code, 'need' => $quote->need->value]) }})">
         <div class="rounded-lg border border-line bg-white p-6 text-center shadow-card sm:p-10" role="status">
-            <span class="mx-auto grid size-16 place-items-center rounded-full bg-ok-soft text-ok"><x-heroicon-o-check-circle class="size-9" /></span>
+            <span class="mx-auto grid size-16 place-items-center rounded-full bg-ok-soft text-ok"><x-ui.icon name="o-check-circle" class="size-9" /></span>
             <h1 class="mt-4 font-display text-[1.75rem] font-bold leading-tight text-ink sm:text-4xl">Toshiko đã nhận yêu cầu báo giá</h1>
             <p class="mx-auto mt-2 max-w-xl text-[15px] leading-relaxed text-ink-2 sm:text-base">Cảm ơn bạn. Chuyên viên sẽ liên hệ theo số điện thoại bạn đã để lại trong giờ làm việc{{ filled($site['hours']) ? ' ('.$site['hours'].')' : '' }}.</p>
 

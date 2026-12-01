@@ -20,13 +20,13 @@
             <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
                 @if (filled($company['hotline_sales']))
                     <a href="tel:{{ $tel($company['hotline_sales']) }}" class="flex items-center gap-4 rounded-md border border-line bg-white p-4 transition-shadow hover:shadow-pop">
-                        <span class="grid size-12 shrink-0 place-items-center rounded-full bg-brand text-white"><x-heroicon-o-phone class="size-6" /></span>
+                        <span class="grid size-12 shrink-0 place-items-center rounded-full bg-brand text-white"><x-ui.icon name="o-phone" class="size-6" /></span>
                         <span><span class="block text-sm text-muted">Hotline tư vấn bán hàng</span><span class="block font-display text-xl font-bold text-ink">{{ $company['hotline_sales'] }}</span></span>
                     </a>
                 @endif
                 @if (filled($company['hotline_warranty']))
                     <a href="tel:{{ $tel($company['hotline_warranty']) }}" class="flex items-center gap-4 rounded-md border border-line bg-white p-4 transition-shadow hover:shadow-pop">
-                        <span class="grid size-12 shrink-0 place-items-center rounded-full bg-lav text-brand"><x-heroicon-o-wrench-screwdriver class="size-6" /></span>
+                        <span class="grid size-12 shrink-0 place-items-center rounded-full bg-lav text-brand"><x-ui.icon name="o-wrench-screwdriver" class="size-6" /></span>
                         <span><span class="block text-sm text-muted">Hotline bảo hành</span><span class="block font-display text-xl font-bold text-ink">{{ $company['hotline_warranty'] }}</span></span>
                     </a>
                 @endif
@@ -63,7 +63,7 @@
         <section aria-labelledby="form-title" class="rounded-lg border border-line bg-white p-5 shadow-card sm:p-7">
             @if ($sent)
                 <div class="flex flex-col items-center py-8 text-center" role="status">
-                    <span class="grid size-16 place-items-center rounded-full bg-ok-soft text-ok"><x-heroicon-o-check-circle class="size-9" /></span>
+                    <span class="grid size-16 place-items-center rounded-full bg-ok-soft text-ok"><x-ui.icon name="o-check-circle" class="size-9" /></span>
                     <h2 id="form-title" class="mt-4 font-display text-2xl font-bold text-ink">Cảm ơn bạn đã liên hệ Toshiko</h2>
                     <p class="mt-2 max-w-md text-[15px] leading-relaxed text-ink-2">Yêu cầu của bạn đã được ghi nhận. Chuyên viên sẽ gọi lại trong thời gian sớm nhất, trong giờ làm việc {{ $company['hours'] }}.</p>
                     <div class="mt-5 flex flex-wrap justify-center gap-3">

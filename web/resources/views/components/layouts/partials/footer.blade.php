@@ -82,7 +82,7 @@
             <p class="flex flex-wrap items-center gap-x-5 gap-y-1">
                 @if ($salesTel)
                     <a href="{{ $salesTel }}" class="inline-flex min-h-11 items-center gap-2 font-semibold text-white hover:text-cta">
-                        <x-heroicon-o-phone class="size-4" />
+                        <x-ui.icon name="o-phone" class="size-4" />
                         Hỗ trợ đặt hàng: {{ $site['hotline_sales'] }}
                     </a>
                 @endif
@@ -95,7 +95,7 @@
                 @if ($salesTel)
                     <a href="{{ $salesTel }}" class="group/tel flex items-center gap-4">
                         <span class="grid size-12 shrink-0 place-items-center rounded-full bg-cta text-ink">
-                            <x-heroicon-o-phone class="size-6" />
+                            <x-ui.icon name="o-phone" class="size-6" />
                         </span>
                         <span class="leading-tight">
                             <span class="block text-sm text-white/75">Tổng đài mua hàng @if (filled($site['opening_hours'])) · {{ $site['opening_hours'] }} @endif</span>
@@ -115,7 +115,7 @@
                 @endif
                 @if (filled($site['zalo_url']))
                     <a href="{{ $site['zalo_url'] }}" target="_blank" rel="noopener nofollow" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-md border border-white/25 px-5 text-[15px] font-semibold transition-colors hover:border-cta hover:text-cta">
-                        <x-heroicon-o-chat-bubble-left-right class="size-5" />
+                        <x-ui.icon name="o-chat-bubble-left-right" class="size-5" />
                         Chat Zalo với tư vấn viên
                     </a>
                 @endif

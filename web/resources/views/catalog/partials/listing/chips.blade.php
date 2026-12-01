@@ -36,7 +36,7 @@
         @foreach ($chips as [$label, $url])
             <a href="{{ $url }}#san-pham" class="group/chip inline-flex min-h-9 items-center gap-1.5 rounded-full border border-brand/30 bg-lav py-1 pl-3 pr-2 text-sm font-medium text-ink hover:border-brand" aria-label="Bỏ lọc {{ $label }}">
                 {{ $label }}
-                <x-heroicon-o-x-mark class="size-4 text-muted group-hover/chip:text-sale" />
+                <x-ui.icon name="o-x-mark" class="size-4 text-muted group-hover/chip:text-sale" />
             </a>
         @endforeach
         <a href="{{ $clearUrl }}#san-pham" class="inline-flex min-h-9 items-center px-2 text-sm font-semibold text-sale hover:underline">Xóa tất cả</a>

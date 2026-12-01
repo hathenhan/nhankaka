@@ -32,14 +32,14 @@
             <h2 class="font-display text-xl font-bold text-white sm:text-2xl">{{ $ctaTitle }}</h2>
             <ul class="mt-3 space-y-2 text-[15px] text-white/85">
                 @foreach ($ctaBenefits as $benefit)
-                    <li class="flex gap-2.5"><x-heroicon-s-check-circle class="mt-0.5 size-5 shrink-0 text-cta" /><span>{{ $benefit }}</span></li>
+                    <li class="flex gap-2.5"><x-ui.icon name="s-check-circle" class="mt-0.5 size-5 shrink-0 text-cta" /><span>{{ $benefit }}</span></li>
                 @endforeach
             </ul>
         </div>
         <div class="flex flex-col gap-2.5 md:min-w-64">
             <x-ui.button :href="'/bao-gia'.($ctaParams ? '?'.http_build_query($ctaParams) : '')" variant="cta" size="lg" class="font-bold">Yêu cầu báo giá</x-ui.button>
             @if ($ctaTel)
-                <a href="{{ $ctaTel }}" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-white/30 px-4 font-semibold hover:bg-white/10"><x-heroicon-o-phone class="size-5" />{{ $ctaHotline }}</a>
+                <a href="{{ $ctaTel }}" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-white/30 px-4 font-semibold hover:bg-white/10"><x-ui.icon name="o-phone" class="size-5" />{{ $ctaHotline }}</a>
             @endif
         </div>
     </div>

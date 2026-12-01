@@ -3,6 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Support\InitialsAvatarProvider;
+use App\Filament\Support\SentenceCaseActions;
 use App\Http\Middleware\SecurityHeaders;
 use App\Support\Settings;
 use Filament\Http\Middleware\Authenticate;
@@ -41,6 +42,12 @@ class AdminPanelProvider extends PanelProvider
     public const GROUP_SYSTEM = 'Cấu hình';
 
     public const BRAND_COLOR = '#4C2A92';
+
+    public function boot(): void
+    {
+        // Resource titles: SentenceCaseTitles (each resource); prebuilt action modals: here.
+        SentenceCaseActions::register();
+    }
 
     public function panel(Panel $panel): Panel
     {
