@@ -749,7 +749,7 @@ scripts (the tracking snippets are injected after `load`).
 | sales | `routes/web/cart.php`, `app/Http/Controllers/Sales`, `app/Services/Sales`, `app/Mail`, `app/Listeners/Sales`, `resources/views/{sales,mail}`, `resources/js/modules/sales.js`, `tests/*/Sales` |
 | payment | `routes/web/payment.php`, `app/Http/Controllers/Payment`, `app/Services/Payment`, `resources/views/payment`, `tests/*/Payment` |
 | b2b | `routes/web/b2b.php`, `app/Http/Controllers/B2b`, `app/Services/B2b`, `app/Listeners/B2b`, `resources/views/b2b`, `tests/*/B2b` |
-| content | `routes/web/content.php`, `app/Http/Controllers/Content`, `app/Services/Content`, `resources/views/content`, `tests/*/Content` |
+| content | `routes/web/content.php`, `app/Http/Controllers/Content`, `app/Services/Content`, `app/Console/Commands/Content`, `resources/views/content`, `tests/*/Content` |
 | crm | `app/Services/Crm`, `app/Jobs/Crm`, `app/Listeners/Crm`, `tests/*/Crm` |
 | account | `routes/web/account.php`, `app/Http/Controllers/Account`, `resources/views/account`, `tests/*/Account` |
 | seo | `routes/web/seo.php`, `app/Http/Controllers/Seo`, `app/Services/Seo`, `resources/views/seo`, `tests/*/Seo` |
