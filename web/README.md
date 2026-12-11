@@ -19,7 +19,7 @@ Tài liệu kỹ thuật chi tiết (mô hình dữ liệu, bản đồ URL, quy
 1. [Tính năng](#1-tính-năng)
 2. [Công nghệ và yêu cầu](#2-công-nghệ-và-yêu-cầu)
 3. [Cài đặt môi trường phát triển](#3-cài-đặt-môi-trường-phát-triển)
-4. [Dữ liệu ban đầu (seed)](#4-dữ-liệu-ban-đầu-seed)
+4. [Dữ liệu ban đầu (seed)](#4-dữ-liệu-ban-đầu-seed) · [Nội dung viết lại](#nội-dung-viết-lại-chống-trùng-với-toshikovn)
 5. [Trang quản trị và phân quyền](#5-trang-quản-trị-và-phân-quyền)
 6. [Cổng thanh toán](#6-cổng-thanh-toán)
 7. [Tích hợp CRM](#7-tích-hợp-crm)
@@ -108,9 +108,9 @@ nên cần `php artisan queue:work` để mail và đồng bộ CRM chạy.
 | --- | --- |
 | `AdminUserSeeder` | Tài khoản quản trị đầu tiên từ `ADMIN_EMAIL` / `ADMIN_PASSWORD`. Nếu không đặt mật khẩu, một mật khẩu ngẫu nhiên được **in ra một lần** trên màn hình. Admin đã có thì giữ nguyên mật khẩu. |
 | `CatalogStructureSeeder` | Cây danh mục, thương hiệu, nhóm bộ lọc. |
-| `ToshikoCatalogSeeder` | Sản phẩm nhập từ toshiko.vn (snapshot JSON). |
+| `ToshikoCatalogSeeder` | Sản phẩm nhập từ toshiko.vn (snapshot JSON); phần chữ lấy từ bản viết lại nếu có (xem dưới). |
 | `DemoIndustrialSeeder` | Chỉ khi `SEED_DEMO=true`: sản phẩm công nghiệp **mẫu** (máy làm đá, xe nâng điện, pin xe nâng…). |
-| `ContentSeeder` | Cửa hàng, trang chính sách/hướng dẫn, bài viết, bảng trả góp mẫu. |
+| `ContentSeeder` | Cửa hàng, trang chính sách/hướng dẫn, bài viết, bảng trả góp mẫu. Trang và bài viết dùng bản viết lại nếu có; mô tả cửa hàng được viết từ chính dữ liệu của cửa hàng. |
 
 **Lưu ý quan trọng**
 - Sản phẩm của `DemoIndustrialSeeder` chỉ là **dữ liệu mẫu** (đánh dấu `is_demo`, mô tả ghi "Sản phẩm mẫu – cập nhật thông số thực tế trước khi mở bán"). Phải thay bằng sản phẩm thật. Production đặt `SEED_DEMO=false`.
@@ -125,7 +125,50 @@ nên cần `php artisan queue:work` để mail và đồng bộ CRM chạy.
 | `php artisan toshiko:download-images` | Tải ảnh được snapshot tham chiếu về `storage/app/public/import/toshiko` và ghi `image-map.json`. Khoảng 1 ảnh/giây. Tuỳ chọn: `--limit=`, `--only=`, `--path=`, `--cache=`, `--delay=`. **Chạy trước khi seed** trên máy chủ thật, để ảnh phục vụ từ chính domain thay vì tải từ toshiko.vn. |
 | `php artisan toshiko:import` | Nạp snapshot vào cơ sở dữ liệu (catalog rồi nội dung); `--catalog-only` bỏ qua cửa hàng, trang, bài viết. Chạy lại an toàn. |
 
-Thứ tự khuyến nghị cho máy chủ mới: `toshiko:download-images` → `db:seed --force`.
+Thứ tự khuyến nghị cho máy chủ mới: `toshiko:download-images` → `db:seed --force` → `content:check-duplicates`.
+
+### Nội dung viết lại (chống trùng với toshiko.vn)
+
+toshiko.vn vẫn chạy song song, nên cửa hàng mới **không được lặp lại văn bản** của site cũ (mục
+[Chạy song song với toshiko.vn](#chạy-song-song-với-toshikovn), hướng b). Snapshot `database/seeders/data/toshiko` giữ
+nguyên (là nguồn dữ kiện: slug, giá, thông số, ảnh, danh mục); phần chữ được thay bằng **file viết lại**:
+
+```
+database/seeders/data/rewrite/products/<slug>.json   short_description, description_html, highlights, promotions,
+                                                     benefits, warranty_text, faqs[{question, answer}], meta_title, meta_description
+database/seeders/data/rewrite/posts/<slug>.json      title, excerpt, content_html, cover_image_alt, meta_title, meta_description
+database/seeders/data/rewrite/pages/<slug>.json      title, content_html, meta_title, meta_description
+```
+
+- Mỗi file một sản phẩm / bài viết / trang, tên file là slug (khớp khoá `slug` trong file). Khi seed, trường có trong file
+  thay trường tương ứng của snapshot; trường không có thì giữ bản cũ. HTML viết lại đi qua bộ lọc thẻ như nội dung nhập
+  trong admin, rồi qua bước đổi liên kết toshiko.vn thành đường dẫn tương đối như snapshot. `benefits` và
+  `cover_image_alt` chưa có cột tương ứng nên chưa được dùng.
+- Mục **chưa có** file viết lại vẫn dùng chữ cũ; seeder in cảnh báo kiểu `25/64 products chưa có bản viết lại …`.
+- `SEED_REQUIRE_REWRITE=true` (`config('site.seed.require_rewrite')`) bắt buộc: seeder **dừng với lỗi** trước khi ghi gì
+  nếu còn mục chưa có bản viết lại. Bật trên production khi bộ viết lại đã đủ. `SEED_REWRITE_PATH` đổi thư mục (dùng cho
+  kiểm thử). File JSON hỏng hoặc slug không khớp cũng làm seeder dừng, kèm tên file.
+- Mô tả **cửa hàng** không lấy từ toshiko.vn nữa: `Database\Seeders\Support\StoreCopy` viết từ tên, loại (showroom/đại lý),
+  địa chỉ, tỉnh/thành, giờ mở cửa, điện thoại của từng cửa hàng, chọn câu theo slug nên các mô tả khác nhau và ổn định
+  giữa các lần seed. Tiêu đề/mô tả SEO của trang cửa hàng được dựng từ các trường này (`MetaDefaults::forStore`).
+- Danh mục: chữ nằm trong `database/seeders/data/catalog/*.php` (viết riêng cho cửa hàng mới, đã qua kiểm tra trùng).
+
+**Kiểm tra trùng**: `php artisan content:check-duplicates` so nội dung **đang có trong database** (sản phẩm kèm FAQ, bài
+viết, trang, danh mục kèm nội dung cho thuê và FAQ, cửa hàng) với toàn bộ chữ của snapshot toshiko.vn: tách mỗi văn bản
+thành chuỗi 5 từ liên tiếp (bỏ thẻ HTML, chữ thường, chuẩn Unicode NFC) và đo **tỷ lệ chuỗi trùng** (mặc định tối đa 10%)
+cùng **đoạn trùng liên tiếp dài nhất** (mặc định tối đa 12 từ). Tên sản phẩm/mã model, tên danh mục, tên, địa chỉ, điện
+thoại, giờ mở cửa của cửa hàng là dữ kiện nên không bị tính là chép. Lệnh in từng mục (tỷ lệ, đoạn dài nhất và đoạn trùng
+với mục không đạt), bảng tổng theo loại, và trả mã thoát 1 khi còn mục trùng.
+
+```
+php artisan content:check-duplicates                       # tất cả
+php artisan content:check-duplicates --type=products       # products|posts|pages|categories|stores
+php artisan content:check-duplicates --max-containment=10 --max-run=12 --json
+```
+
+Tập chuỗi của snapshot được cache trong `storage/framework/cache/content-duplicates-*.txt` (khoá theo nội dung file
+snapshot, tự làm lại khi snapshot đổi). **Quản trị viên nên chạy lệnh sau mỗi lần sửa nội dung** sản phẩm, bài viết,
+trang, danh mục, cửa hàng trong admin (nhất là khi dán chữ từ toshiko.vn), và trước khi bật lại lập chỉ mục.
 
 ## 5. Trang quản trị và phân quyền
 
@@ -217,7 +260,8 @@ giải quyết được việc này. Các hướng xử lý, có thể kết h�
   301 trong nginx). Đường dẫn cũ không cùng dạng với đường dẫn mới thì lập bảng chuyển hướng theo từng URL (Admin →
   Chuyển hướng chỉ xử lý đường dẫn trên tên miền của cửa hàng này). Việc này nằm ngoài mã nguồn ở đây.
 - **(b) Viết lại nội dung đã nhập**: mô tả sản phẩm, bài viết, trang chính sách trên toshiko.com.vn khác hẳn bản trên
-  toshiko.vn (không chỉ đổi vài từ), để hai site không còn là bản sao của nhau.
+  toshiko.vn (không chỉ đổi vài từ), để hai site không còn là bản sao của nhau. Cách làm trong mã: file viết lại và
+  lệnh `content:check-duplicates`, mục [Nội dung viết lại](#nội-dung-viết-lại-chống-trùng-với-toshikovn).
 - **(c) Giữ cửa hàng mới ở chế độ `noindex`** cho tới khi nội dung đã khác biệt (b) hoặc đã có chuyển hướng (a): tắt
   **Admin → Cấu hình → SEO → "Cho phép Google lập chỉ mục website"** (khoá cài đặt `seo.index_site`).
 
@@ -334,7 +378,7 @@ Các đoạn đầu đường dẫn trên là **slug dành riêng** (`config/sit
 - [ ] Rà soát các trang pháp lý/chính sách thật (giao hàng, bảo hành, đổi trả, bảo mật, hướng dẫn đặt hàng/thanh toán/trả góp): nội dung ban đầu nhập từ toshiko.vn; kiểm tra tên công ty, mã số thuế, địa chỉ, hotline, thời hạn đổi trả (`policy.return_days`) khớp thực tế và khớp dữ liệu có cấu trúc.
 - [ ] Chạy `php artisan toshiko:download-images` để ảnh phục vụ từ chính máy chủ (nếu không, ảnh còn trỏ về toshiko.vn, nặng và phụ thuộc site cũ).
 - [ ] Kiểm tra cửa hàng/showroom, hotline, Zalo, Facebook trong Admin → Cài đặt chung.
-- [ ] **Nội dung trùng lặp**: sản phẩm và bài viết được sao từ toshiko.vn, và toshiko.vn vẫn chạy song song. Chọn cách xử lý ở mục [Chạy song song với toshiko.vn](#chạy-song-song-với-toshikovn) (canonical/301 từ site cũ, viết lại nội dung, hoặc giữ `noindex`); trong lúc chuẩn bị, tắt lập chỉ mục (Admin → Cấu hình → SEO).
+- [ ] **Nội dung trùng lặp**: `php artisan content:check-duplicates` không còn mục trùng; production seed với `SEED_REQUIRE_REWRITE=true` (mục [Nội dung viết lại](#nội-dung-viết-lại-chống-trùng-với-toshikovn)). Sản phẩm và bài viết ban đầu được sao từ toshiko.vn, và toshiko.vn vẫn chạy song song. Chọn cách xử lý ở mục [Chạy song song với toshiko.vn](#chạy-song-song-với-toshikovn) (canonical/301 từ site cũ, viết lại nội dung, hoặc giữ `noindex`); trong lúc chuẩn bị, tắt lập chỉ mục (Admin → Cấu hình → SEO).
 
 **Cấu hình**
 - [ ] `APP_URL=https://toshiko.com.vn`; `APP_DEBUG=false`; HTTPS (chứng chỉ cho `toshiko.com.vn` và `www.toshiko.com.vn`) và `SESSION_SECURE_COOKIE=true`.
@@ -361,4 +405,5 @@ Các đoạn đầu đường dẫn trên là **slug dành riêng** (`config/sit
 | `orders:cancel-stale` | Tự huỷ đơn thanh toán online chưa trả tiền quá hạn, trả lại hàng giữ chỗ |
 | `rentals:sync-status`, `rentals:remind-expiring` | Hợp đồng thuê |
 | `seo:audit` | Kiểm tra SEO (mục 8) |
+| `content:check-duplicates` | Kiểm tra nội dung trong database có trùng chữ của toshiko.vn (chuỗi 5 từ); `--type=`, `--max-containment=10`, `--max-run=12`, `--json`; mã thoát 1 khi còn mục trùng (mục 4) |
 | `page-cache:clear`, `page-cache:warm`, `cache:prune-expired` | Cache (mục 9) |

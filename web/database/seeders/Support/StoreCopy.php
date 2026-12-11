@@ -46,7 +46,7 @@ final class StoreCopy
             "{$Kind} nằm tại {$where}.",
             $area !== null ? "Ở {$area}, bạn có thể tìm đến {$kind} theo địa chỉ {$where}." : "Bạn có thể tìm đến {$kind} theo địa chỉ {$where}.",
             "Địa chỉ của {$kind}: {$where}.",
-            "{$name} là một điểm trưng bày sản phẩm Toshiko{$at}, ở {$where}.",
+            "{$name} là showroom trưng bày sản phẩm Toshiko{$at}, ở {$where}.",
         ] : [
             "{$name} là điểm bán sản phẩm Toshiko{$at}, địa chỉ cửa hàng: {$where}.",
             "{$name} (đại lý Toshiko) nằm ở {$where}.",

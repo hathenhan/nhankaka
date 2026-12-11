@@ -15,6 +15,7 @@ use App\Models\Product;
 use App\Models\Store;
 use App\Support\Routing\SlugResolver;
 use Database\Seeders\DatabaseSeeder;
+use Database\Seeders\Support\Snapshot;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -39,6 +40,28 @@ class StoreSeedTest extends TestCase
         'xe-nang-dien' => 'thue-xe-nang-dien',
         'pin-xe-nang' => 'thue-pin-xe-nang',
     ];
+
+    private string $rewriteDir;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // The rewrite overlays under database/seeders/data/rewrite are being written while this
+        // suite runs: seed from the snapshot only (overlays have their own RewriteOverlaySeedTest).
+        $this->rewriteDir = sys_get_temp_dir().'/store-seed-no-rewrite-'.bin2hex(random_bytes(6));
+        mkdir($this->rewriteDir);
+        config(['site.seed.rewrite_path' => $this->rewriteDir, 'site.seed.require_rewrite' => false]);
+        Snapshot::flush();
+    }
+
+    protected function tearDown(): void
+    {
+        @rmdir($this->rewriteDir);
+        Snapshot::flush();
+
+        parent::tearDown();
+    }
 
     public function test_seeding_an_empty_database_builds_the_whole_catalogue(): void
     {
