@@ -172,7 +172,7 @@ HTML,
 <li><strong>Xung điện:</strong> kích thích nhẹ giúp giảm đau, cần dùng đúng hướng dẫn.</li>
 </ul>
 <h2>Lưu ý an toàn</h2>
-<p>Không dùng khi đang sốt, có vết thương hở, mang thai hoặc có máy tạo nhịp tim mà chưa hỏi bác sĩ. Dùng 15–20 phút mỗi lần và nghỉ giữa các lần. Các máy này giúp thư giãn chứ không dùng để thay cho điều trị y tế.</p>
+<p>Không dùng khi đang sốt, có vết thương hở, mang thai hoặc có máy tạo nhịp tim mà chưa hỏi bác sĩ. Dùng 15–20 phút mỗi lần và nghỉ giữa các lần. Các máy này giúp thư giãn chứ không dùng để thay cho việc chữa bệnh.</p>
 HTML,
         'faqs' => [
             ['q' => 'Máy massage cổ vai gáy dùng bao lâu mỗi lần?', 'a' => 'Khoảng 15–20 phút mỗi lần, một đến hai lần một ngày. Nếu thấy đau tăng lên, hãy dừng và hỏi ý kiến bác sĩ.'],
