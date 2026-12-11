@@ -24,7 +24,7 @@ use Illuminate\Database\Seeder;
 /**
  * Stores, CMS pages, blog, banners, a running flash sale, sample coupons and the instalment
  * conversion table. Stores, pages and posts come from the toshiko.vn snapshot; the text of
- * pages and posts from their rewrite overlays (Snapshot::rewrite) when present, and store
+ * pages, posts and blog categories from their rewrite overlays (Snapshot::rewrite) when present, and store
  * descriptions are written from each store's own fields (StoreCopy), so the new store does not
  * repeat toshiko.vn's text.
  */
@@ -36,6 +36,7 @@ class ContentSeeder extends Seeder
         $missing = [
             'pages' => Snapshot::missingRewrites('pages', array_column(Snapshot::read('pages'), 'slug')),
             'posts' => Snapshot::missingRewrites('posts', array_column(Snapshot::read('posts'), 'slug')),
+            'post_categories' => Snapshot::missingRewrites('post_categories', array_column(Snapshot::read('post_categories'), 'slug')),
         ];
 
         $unmapped = $this->stores();
@@ -50,6 +51,7 @@ class ContentSeeder extends Seeder
 
         Snapshot::warnMissingRewrites($this->command, 'pages', $missing['pages'], count(Snapshot::read('pages')));
         Snapshot::warnMissingRewrites($this->command, 'posts', $missing['posts'], count(Snapshot::read('posts')));
+        Snapshot::warnMissingRewrites($this->command, 'post_categories', $missing['post_categories'], count(Snapshot::read('post_categories')));
 
         if ($unmapped > 0) {
             $this->command?->warn("{$unmapped} cửa hàng chưa xác định được tỉnh/thành (province_code để trống).");
@@ -141,11 +143,13 @@ class ContentSeeder extends Seeder
         $categories = [];
 
         foreach (Snapshot::read('post_categories') as $index => $row) {
+            $rewrite = Snapshot::rewrite('post_categories', $row['slug']);
+
             $categories[$row['slug']] = PostCategory::query()->updateOrCreate(['slug' => $row['slug']], [
                 'name' => $row['name'],
-                'description' => $row['description'] ?: null,
-                'meta_title' => $row['meta_title'] ?: null,
-                'meta_description' => $row['meta_description'] ?: null,
+                'description' => Snapshot::rewriteText($rewrite, 'description', $row['description'] ?: null),
+                'meta_title' => Snapshot::rewriteText($rewrite, 'meta_title', $row['meta_title'] ?: null),
+                'meta_description' => Snapshot::rewriteText($rewrite, 'meta_description', $row['meta_description'] ?: null),
                 'sort_order' => $row['sort_order'] ?? ($index + 1) * 10,
                 'is_active' => true,
             ]);

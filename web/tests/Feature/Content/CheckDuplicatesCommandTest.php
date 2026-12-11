@@ -5,6 +5,7 @@ namespace Tests\Feature\Content;
 use App\Models\Category;
 use App\Models\Page;
 use App\Models\Post;
+use App\Models\PostCategory;
 use App\Models\Product;
 use App\Models\Store;
 use App\Services\Content\DuplicateChecker;
@@ -91,11 +92,14 @@ class CheckDuplicatesCommandTest extends TestCase
         Post::factory()->create(['slug' => 'bai-moi', 'title' => 'Bài mới', 'excerpt' => null, 'content' => '<p>'.self::OLD.'</p>', 'meta_title' => null, 'meta_description' => null]);
         Category::factory()->create(['slug' => 'danh-muc-moi', 'short_description' => 'Một mô tả ngắn hoàn toàn mới cho danh mục.', 'content' => null, 'faqs' => [['q' => 'Hỏi gì?', 'a' => self::OLD]]]);
 
+        PostCategory::factory()->create(['slug' => 'tu-van', 'name' => 'Tư vấn', 'description' => self::OLD, 'meta_title' => null, 'meta_description' => null]);
+
         $exit = Artisan::call('content:check-duplicates', ['--json' => true]);
         $report = json_decode(Artisan::output(), true);
 
         $this->assertSame(1, $exit);
-        $this->assertSame(['products', 'posts', 'pages', 'categories', 'stores'], array_keys($report['summary']));
+        $this->assertSame(['products', 'posts', 'post-categories', 'pages', 'categories', 'stores'], array_keys($report['summary']));
+        $this->assertSame(['items' => 1, 'passed' => 0, 'failed' => 1], $report['summary']['post-categories']);
         $this->assertSame(['items' => 1, 'passed' => 0, 'failed' => 1], $report['summary']['posts']);
         $this->assertSame(1, $report['summary']['categories']['failed']);
 
@@ -104,6 +108,20 @@ class CheckDuplicatesCommandTest extends TestCase
         $this->assertSame(100.0, (float) $post['containment']);
         $this->assertSame(count(DuplicateChecker::words(self::OLD)), $post['longest_run']);
         $this->assertEquals(['max_containment' => 10.0, 'max_run' => 12], $report['limits']);
+    }
+
+    public function test_product_image_alts_are_checked(): void
+    {
+        $product = Product::factory()->create(['slug' => 'ghe-b', 'name' => 'Ghế B', 'short_description' => 'Mẫu ghế mới.', 'description' => '<p>Mô tả mới hoàn toàn của chiếc ghế này.</p>', 'highlights' => [], 'promotions' => [], 'warranty_text' => null, 'meta_title' => null, 'meta_description' => null]);
+        $product->images()->create(['path' => 'a.jpg', 'alt' => 'Ghế B – ảnh 2', 'sort_order' => 0, 'is_primary' => true]);
+
+        $this->artisan('content:check-duplicates', ['--type' => 'products'])->assertExitCode(0);
+
+        $product->images()->create(['path' => 'b.jpg', 'alt' => self::OLD, 'sort_order' => 1, 'is_primary' => false]);
+
+        $this->artisan('content:check-duplicates', ['--type' => 'products'])
+            ->expectsOutputToContain('products/ghe-b')
+            ->assertExitCode(1);
     }
 
     public function test_invalid_options_are_rejected(): void

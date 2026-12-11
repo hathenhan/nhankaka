@@ -4,6 +4,7 @@ namespace Tests\Feature\Seed;
 
 use App\Models\Page;
 use App\Models\Post;
+use App\Models\PostCategory;
 use App\Models\Product;
 use App\Models\Store;
 use App\Services\Content\DuplicateChecker;
@@ -62,6 +63,7 @@ class RewriteOverlaySeedTest extends TestCase
             'faqs' => [['question' => 'Câu hỏi mới?', 'answer' => 'Câu trả lời mới.']],
             'meta_title' => 'Tiêu đề SEO mới X11',
             'meta_description' => 'Mô tả SEO mới cho X11.',
+            'image_alts' => ['Xe đạp tập X11 nhìn nghiêng'],
         ]);
 
         $this->artisan('db:seed', ['--class' => ToshikoCatalogSeeder::class, '--force' => true])
@@ -90,6 +92,18 @@ class RewriteOverlaySeedTest extends TestCase
         $this->assertSame(count($row['specs']), $product->specs->count());
         $this->assertGreaterThan(0, $product->images->count());
         $this->assertSame('/xe-dap-tap/'.self::PRODUCT, $product->url);
+
+        // Gallery alts never come from the snapshot: overlay alt, else name (+ position).
+        $alts = $product->images->sortBy('sort_order')->pluck('alt')->values()->all();
+        $this->assertSame('Xe đạp tập X11 nhìn nghiêng', $alts[0]);
+        $this->assertSame($row['name'].' – ảnh 2', $alts[1]);
+        $this->assertSame($row['name'].' – ảnh '.count($alts), end($alts));
+
+        $t63 = collect(Snapshot::read('products'))->firstWhere('slug', 'ghe-massage-toshiko-t63');
+        $t63Alts = Product::query()->where('slug', 'ghe-massage-toshiko-t63')->firstOrFail()->images()->orderBy('sort_order')->pluck('alt')->all();
+        $this->assertSame($t63['name'], $t63Alts[0]);
+        $snapshotAlts = array_filter(array_column($t63['images'], 'alt'), fn ($alt) => $alt !== $t63['name']);
+        $this->assertSame([], array_values(array_intersect($t63Alts, $snapshotAlts)));
 
         // Without an overlay the old text stays.
         $other = collect(Snapshot::read('products'))->firstWhere('slug', 'ghe-massage-toshiko-t63');
@@ -124,10 +138,24 @@ class RewriteOverlaySeedTest extends TestCase
             'meta_description' => 'Mô tả SEO bài mới.',
         ]);
 
+        $this->overlay('post_categories', 'tu-van-ghe-massage', [
+            'slug' => 'tu-van-ghe-massage',
+            'description' => 'Mô tả chuyên mục viết lại.',
+            'meta_title' => 'Tư vấn ghế massage (viết lại)',
+            'meta_description' => 'Mô tả SEO chuyên mục viết lại.',
+        ]);
+
         $this->artisan('db:seed', ['--class' => ContentSeeder::class, '--force' => true])
             ->expectsOutputToContain('7/8 pages chưa có bản viết lại')
             ->expectsOutputToContain('23/24 posts chưa có bản viết lại')
+            ->expectsOutputToContain('7/8 post_categories chưa có bản viết lại')
             ->assertExitCode(0);
+
+        $category = PostCategory::query()->where('slug', 'tu-van-ghe-massage')->firstOrFail();
+        $this->assertSame('Tư vấn ghế massage', $category->name);
+        $this->assertSame('Mô tả chuyên mục viết lại.', $category->description);
+        $this->assertSame('Tư vấn ghế massage (viết lại)', $category->meta_title);
+        $this->assertSame('Mô tả SEO chuyên mục viết lại.', $category->meta_description);
 
         $page = Page::query()->where('slug', 'chinh-sach-bao-hanh')->firstOrFail();
         $this->assertSame('Bảo hành tại Toshiko', $page->title);
@@ -170,7 +198,7 @@ class RewriteOverlaySeedTest extends TestCase
         config(['site.seed.require_rewrite' => true]);
 
         // Overlays that only carry the slug: every field falls back to the snapshot.
-        foreach (['pages', 'posts'] as $kind) {
+        foreach (['pages', 'posts', 'post_categories'] as $kind) {
             foreach (Snapshot::read($kind) as $row) {
                 $this->overlay($kind, $row['slug'], ['slug' => $row['slug']]);
             }

@@ -360,7 +360,7 @@ class ProductPage
             $lines[] = 'Đặt cọc được hoàn lại khi trả thiết bị nguyên vẹn';
         } else {
             $lines[] = $category?->free_shipping
-                ? 'Miễn phí vận chuyển và lắp đặt toàn quốc'
+                ? 'Giao hàng và lắp đặt tận nhà miễn phí trên cả nước'
                 : 'Giao hàng toàn quốc, phí vận chuyển báo khi xác nhận đơn';
 
             if (filled($product->warranty_text)) {
@@ -372,7 +372,7 @@ class ProductPage
             if ($days > 0) {
                 $lines[] = $industrial
                     ? "Đổi mới trong {$days} ngày nếu lỗi do nhà sản xuất"
-                    : "Lỗi 1 đổi 1 trong vòng {$days} ngày đầu";
+                    : "Đổi sản phẩm mới nếu lỗi nhà sản xuất trong {$days} ngày đầu";
             }
         }
 

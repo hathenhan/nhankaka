@@ -138,13 +138,17 @@ database/seeders/data/rewrite/products/<slug>.json   short_description, descript
                                                      benefits, warranty_text, faqs[{question, answer}], meta_title, meta_description
 database/seeders/data/rewrite/posts/<slug>.json      title, excerpt, content_html, cover_image_alt, meta_title, meta_description
 database/seeders/data/rewrite/pages/<slug>.json      title, content_html, meta_title, meta_description
+database/seeders/data/rewrite/post_categories/<slug>.json   description, meta_title, meta_description (chuyên mục blog)
 ```
 
 - Mỗi file một sản phẩm / bài viết / trang, tên file là slug (khớp khoá `slug` trong file). Khi seed, trường có trong file
   thay trường tương ứng của snapshot; trường không có thì giữ bản cũ. HTML viết lại đi qua bộ lọc thẻ như nội dung nhập
-  trong admin, rồi qua bước đổi liên kết toshiko.vn thành đường dẫn tương đối như snapshot. `benefits` và
-  `cover_image_alt` chưa có cột tương ứng nên chưa được dùng.
-- Mục **chưa có** file viết lại vẫn dùng chữ cũ; seeder in cảnh báo kiểu `25/64 products chưa có bản viết lại …`.
+  trong admin, rồi qua bước đổi liên kết toshiko.vn thành đường dẫn tương đối như snapshot. `benefits` không được dùng:
+  khối "Cam kết dịch vụ" trên trang sản phẩm dựng từ cấu hình danh mục, `warranty_text` và cài đặt đổi trả, không từ
+  trường riêng. `cover_image_alt` không được dùng: ảnh bìa bài viết lấy alt từ tiêu đề (đã viết lại).
+- Alt ảnh thư viện sản phẩm không lấy từ toshiko.vn: ảnh chính dùng tên sản phẩm, các ảnh sau là
+  "<tên sản phẩm> – ảnh N"; file viết lại sản phẩm có thể thêm `image_alts` (danh sách theo thứ tự ảnh, ảnh chính trước).
+- Mục **chưa có** file viết lại (sản phẩm, bài viết, trang, chuyên mục blog) vẫn dùng chữ cũ; seeder in cảnh báo kiểu `25/64 products chưa có bản viết lại …`.
 - `SEED_REQUIRE_REWRITE=true` (`config('site.seed.require_rewrite')`) bắt buộc: seeder **dừng với lỗi** trước khi ghi gì
   nếu còn mục chưa có bản viết lại. Bật trên production khi bộ viết lại đã đủ. `SEED_REWRITE_PATH` đổi thư mục (dùng cho
   kiểm thử). File JSON hỏng hoặc slug không khớp cũng làm seeder dừng, kèm tên file.
@@ -153,16 +157,16 @@ database/seeders/data/rewrite/pages/<slug>.json      title, content_html, meta_t
   giữa các lần seed. Tiêu đề/mô tả SEO của trang cửa hàng được dựng từ các trường này (`MetaDefaults::forStore`).
 - Danh mục: chữ nằm trong `database/seeders/data/catalog/*.php` (viết riêng cho cửa hàng mới, đã qua kiểm tra trùng).
 
-**Kiểm tra trùng**: `php artisan content:check-duplicates` so nội dung **đang có trong database** (sản phẩm kèm FAQ, bài
-viết, trang, danh mục kèm nội dung cho thuê và FAQ, cửa hàng) với toàn bộ chữ của snapshot toshiko.vn: tách mỗi văn bản
+**Kiểm tra trùng**: `php artisan content:check-duplicates` so nội dung **đang có trong database** (sản phẩm kèm FAQ và
+alt ảnh, bài viết, chuyên mục blog, trang, danh mục kèm nội dung cho thuê và FAQ, cửa hàng) với toàn bộ chữ của snapshot toshiko.vn: tách mỗi văn bản
 thành chuỗi 5 từ liên tiếp (bỏ thẻ HTML, chữ thường, chuẩn Unicode NFC) và đo **tỷ lệ chuỗi trùng** (mặc định tối đa 10%)
 cùng **đoạn trùng liên tiếp dài nhất** (mặc định tối đa 12 từ). Tên sản phẩm/mã model, tên danh mục, tên, địa chỉ, điện
-thoại, giờ mở cửa của cửa hàng là dữ kiện nên không bị tính là chép. Lệnh in từng mục (tỷ lệ, đoạn dài nhất và đoạn trùng
+thoại, giờ mở cửa của cửa hàng, tên chuyên mục là dữ kiện nên không bị tính là chép. Lệnh in từng mục (tỷ lệ, đoạn dài nhất và đoạn trùng
 với mục không đạt), bảng tổng theo loại, và trả mã thoát 1 khi còn mục trùng.
 
 ```
 php artisan content:check-duplicates                       # tất cả
-php artisan content:check-duplicates --type=products       # products|posts|pages|categories|stores
+php artisan content:check-duplicates --type=products       # products|posts|post-categories|pages|categories|stores
 php artisan content:check-duplicates --max-containment=10 --max-run=12 --json
 ```
 
@@ -405,5 +409,5 @@ Các đoạn đầu đường dẫn trên là **slug dành riêng** (`config/sit
 | `orders:cancel-stale` | Tự huỷ đơn thanh toán online chưa trả tiền quá hạn, trả lại hàng giữ chỗ |
 | `rentals:sync-status`, `rentals:remind-expiring` | Hợp đồng thuê |
 | `seo:audit` | Kiểm tra SEO (mục 8) |
-| `content:check-duplicates` | Kiểm tra nội dung trong database có trùng chữ của toshiko.vn (chuỗi 5 từ); `--type=`, `--max-containment=10`, `--max-run=12`, `--json`; mã thoát 1 khi còn mục trùng (mục 4) |
+| `content:check-duplicates` | Kiểm tra nội dung trong database có trùng chữ của toshiko.vn (chuỗi 5 từ); `--type=` (products, posts, post-categories, pages, categories, stores), `--max-containment=10`, `--max-run=12`, `--json`; mã thoát 1 khi còn mục trùng (mục 4) |
 | `page-cache:clear`, `page-cache:warm`, `cache:prune-expired` | Cache (mục 9) |

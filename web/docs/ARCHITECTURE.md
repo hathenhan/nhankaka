@@ -364,12 +364,15 @@ Behaviour the models guarantee (details in the class docblocks):
   (`site.seed.demo`), `ContentSeeder` (stores, pages, posts, banners, coupons, instalments). All idempotent
   (`updateOrCreate` by slug/code; images, specs, FAQs, variants of a product are rebuilt).
 - **No text of toshiko.vn on toshiko.com.vn.** The snapshot is the source of facts (slugs, prices, specs, images,
-  categories, store NAP data); prose comes from JSON overlays `{site.seed.rewrite_path}/{products,posts,pages}/<slug>.json`
+  categories, store NAP data); prose comes from JSON overlays `{site.seed.rewrite_path}/{products,posts,pages,post_categories}/<slug>.json`
   (default `database/seeders/data/rewrite`, env `SEED_REWRITE_PATH`). `Snapshot::rewrite($kind, $slug)` reads one
   (invalid JSON or a `slug` that does not match the file name throws). A key present in the overlay replaces the
   snapshot field (products: `short_description`, `description_html`, `highlights`, `promotions`, `warranty_text`,
   `faqs[{question, answer}]`, `meta_title`, `meta_description`; posts: `title`, `excerpt`, `content_html`, `meta_*`;
-  pages: `title`, `content_html`, `meta_*`); `benefits` and `cover_image_alt` have no column yet. Overlay HTML goes
+  pages: `title`, `content_html`, `meta_*`; post_categories: `description`, `meta_*`; optional product `image_alts` by
+  image position). `benefits` is unused (the product page's commitments come from category flags, `warranty_text`
+  and settings); `cover_image_alt` is unused (the cover alt is the post title). Gallery alts are never the snapshot's:
+  overlay `image_alts`, else the product name for the primary image and `<name> – ảnh N` for the others. Overlay HTML goes
   through `App\Support\Html\Sanitizer::clean()` then `Snapshot::html()` (toshiko.vn links → relative paths, local images).
 - Before writing, each seeder calls `Snapshot::missingRewrites()`: items without an overlay keep the snapshot text and
   are listed in a console warning (`N/M products chưa có bản viết lại`); with `site.seed.require_rewrite`
@@ -381,9 +384,11 @@ Behaviour the models guarantee (details in the class docblocks):
   NFC, lower case, `\w+` tokens, 5-word shingles; reference set = every string of the snapshot files (except
   slug/url/image keys), cached in `storage/framework/cache/content-duplicates-<hash>.txt` keyed by the files' content.
   `check($texts, $ignore)` returns a `DuplicateReport` (containment %, longest copied run in words); `$ignore` facts
-  (product name/model/SKU, category name, store name/address/phone/hours/province) are cut out before shingling.
+  (product name/model/SKU, category and blog-category name, store name/address/phone/hours/province) are cut out
+  before shingling.
   `php artisan content:check-duplicates {--type=} {--max-containment=10} {--max-run=12} {--json}` checks the database
-  (products + FAQs, posts, pages, categories + rental copy + FAQs, stores) and exits 1 when an item fails.
+  (products + FAQs + image alts, posts, post categories (`--type=post-categories`), pages, categories + rental copy +
+  FAQs, stores) and exits 1 when an item fails.
 
 ## 5. Shared kernel (`app/Support`, `app/Services/{Catalog,Rental}`, `app/Contracts`, `app/Events`)
 

@@ -151,7 +151,7 @@ class ToshikoCatalogSeeder extends Seeder
             'source_url' => $row['source_url'] ?? null,
         ]);
 
-        $this->images($product, $row);
+        $this->images($product, $row, Snapshot::rewriteList($rewrite, 'image_alts', []));
         $this->specs($product, $row);
         $this->faqs($product, Snapshot::rewriteList($rewrite, 'faqs', (array) ($row['faqs'] ?? [])));
         $this->variants($product, $row, $onRequest ? 0 : $price);
@@ -187,9 +187,14 @@ class ToshikoCatalogSeeder extends Seeder
     }
 
     /**
+     * Alt texts are not taken from the snapshot (toshiko.vn's wording): the primary image is
+     * described by the product name, the others by "<name> – ảnh N", unless the overlay gives
+     * `image_alts` (one string per position, primary first).
+     *
      * @param  array<string, mixed>  $row
+     * @param  array<int, mixed>  $alts
      */
-    private function images(Product $product, array $row): void
+    private function images(Product $product, array $row, array $alts = []): void
     {
         $product->images()->delete();
 
@@ -198,19 +203,23 @@ class ToshikoCatalogSeeder extends Seeder
         // The live site's thumbnail is a clean product cut-out, while the first gallery image is
         // usually a banner with large text: the thumbnail is the primary image (cards, tiles, feeds).
         if (! empty($row['thumbnail'])) {
-            $urls[$row['thumbnail']] = $row['name'];
+            $urls[$row['thumbnail']] = true;
         }
 
         foreach ((array) ($row['images'] ?? []) as $image) {
-            $urls[$image['url']] ??= $image['alt'] ?: null;
+            $urls[$image['url']] = true;
         }
 
         $position = 0;
 
-        foreach ($urls as $url => $alt) {
+        foreach (array_keys($urls) as $url) {
+            $alt = is_string($alts[$position] ?? null) && trim($alts[$position]) !== ''
+                ? trim($alts[$position])
+                : ($position === 0 ? $row['name'] : $row['name'].' – ảnh '.($position + 1));
+
             $product->images()->create([
                 'path' => Snapshot::image($url),
-                'alt' => $alt ?? $row['name'],
+                'alt' => $alt,
                 'sort_order' => $position,
                 'is_primary' => $position === 0,
             ]);

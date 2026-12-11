@@ -5,6 +5,7 @@ namespace App\Console\Commands\Content;
 use App\Models\Category;
 use App\Models\Page;
 use App\Models\Post;
+use App\Models\PostCategory;
 use App\Models\Product;
 use App\Models\Store;
 use App\Services\Content\DuplicateChecker;
@@ -15,16 +16,16 @@ use Illuminate\Console\Command;
 
 /**
  * `php artisan content:check-duplicates [--type=all] [--max-containment=10] [--max-run=12] [--json]`:
- * compares the copy now in the database (products with their FAQs, posts, pages, categories with
- * rental copy and FAQs, stores) with the text of the old toshiko.vn site and fails (exit 1) when an
+ * compares the copy now in the database (products with their FAQs and image alts, posts, blog
+ * categories, pages, categories with rental copy and FAQs, stores) with the text of the old toshiko.vn site and fails (exit 1) when an
  * item shares too many 5-word sequences with it. Run it after editing content in the admin panel.
  */
 class CheckDuplicatesCommand extends Command
 {
-    public const TYPES = ['products', 'posts', 'pages', 'categories', 'stores'];
+    public const TYPES = ['products', 'posts', 'post-categories', 'pages', 'categories', 'stores'];
 
     protected $signature = 'content:check-duplicates
-        {--type=all : all|products|posts|pages|categories|stores}
+        {--type=all : all|products|posts|post-categories|pages|categories|stores}
         {--max-containment=10 : Tỷ lệ tối đa (%) chuỗi 5 từ trùng với toshiko.vn}
         {--max-run=12 : Số từ liên tiếp trùng tối đa}
         {--json : In kết quả dạng JSON}';
@@ -133,6 +134,7 @@ class CheckDuplicatesCommand extends Command
         return match ($kind) {
             'products' => $this->products(),
             'posts' => $this->posts(),
+            'post-categories' => $this->postCategories(),
             'pages' => $this->pages(),
             'categories' => $this->categories(),
             'stores' => $this->stores(),
@@ -144,7 +146,7 @@ class CheckDuplicatesCommand extends Command
      */
     private function products(): iterable
     {
-        $query = Product::query()->with('faqs')->orderBy('id');
+        $query = Product::query()->with(['faqs', 'images'])->orderBy('id');
 
         foreach ($query->lazy(100) as $product) {
             $texts = [
@@ -162,6 +164,10 @@ class CheckDuplicatesCommand extends Command
             foreach ($product->faqs as $faq) {
                 $texts[] = $faq->question;
                 $texts[] = $faq->answer;
+            }
+
+            foreach ($product->images as $image) {
+                $texts[] = $image->alt;
             }
 
             // Names and model codes are facts, not copied prose.
@@ -183,6 +189,16 @@ class CheckDuplicatesCommand extends Command
                 $post->meta_title,
                 $post->meta_description,
             ], []];
+        }
+    }
+
+    /**
+     * @return iterable<array{0: string, 1: list<?string>, 2: list<?string>}>
+     */
+    private function postCategories(): iterable
+    {
+        foreach (PostCategory::query()->orderBy('id')->lazy(100) as $category) {
+            yield [$category->slug, [$category->description, $category->meta_title, $category->meta_description], [$category->name]];
         }
     }
 

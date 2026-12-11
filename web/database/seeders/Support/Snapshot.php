@@ -17,7 +17,7 @@ use RuntimeException;
  *
  * The new store must not repeat the old site's text: rewritten copy lives in JSON overlay
  * files, one per item, under config('site.seed.rewrite_path') (default
- * database/seeders/data/rewrite/{products,posts,pages}/<slug>.json). rewrite() reads one;
+ * database/seeders/data/rewrite/{products,posts,pages,post_categories}/<slug>.json). rewrite() reads one;
  * seeders take the prose fields from it and everything else (slugs, prices, specs, images,
  * categories) from the snapshot.
  */
@@ -36,7 +36,7 @@ final class Snapshot
     private static array $rewrites = [];
 
     /** Kinds of overlay files and the snapshot file their slugs come from. */
-    public const REWRITE_KINDS = ['products', 'posts', 'pages'];
+    public const REWRITE_KINDS = ['products', 'posts', 'pages', 'post_categories'];
 
     public static function path(string $file = ''): string
     {
@@ -120,7 +120,7 @@ final class Snapshot
     /**
      * The rewritten copy of one item, or null when it has none yet.
      *
-     * @param  string  $kind  products|posts|pages
+     * @param  string  $kind  products|posts|pages|post_categories
      * @return array<string, mixed>|null
      */
     public static function rewrite(string $kind, string $slug): ?array
