@@ -30,12 +30,12 @@ final class DemoCopy
             'battery-lithium' => "Pin lithium LiFePO4 {$p['v']}V {$p['ah']}Ah cho xe nâng điện, sạc nhanh, không bảo dưỡng, hệ thống quản lý pin BMS bảo vệ toàn diện.",
             'battery-lead' => "Bình ắc quy axit-chì {$p['v']}V {$p['ah']}Ah cho xe nâng điện, giá đầu tư thấp, dễ thay thế, cần châm nước cất định kỳ.",
             'charger' => "Bộ sạc {$p['v']}V {$p['a']}A cho pin xe nâng, nhiều bảo vệ an toàn, hiển thị trạng thái sạc bằng đèn LED.",
-            'massage-gun' => "{$p['name']} {$p['levels']} cấp lực, {$p['heads']} đầu thay, pin dùng khoảng {$p['time']}, giúp thư giãn và phục hồi cơ sau tập luyện.",
+            'massage-gun' => "{$p['name']} {$p['levels']} cấp lực, {$p['heads']} đầu thay, pin dùng khoảng {$p['time']}, giúp cơ bắp thả lỏng và hồi phục sau buổi tập.",
             'massage-foot' => "{$p['name']}: {$p['type']}; giúp thư giãn bàn chân, lưu thông máu và dễ ngủ hơn.",
             'massage-pillow' => "{$p['name']}: {$p['type']}; giúp thư giãn cổ vai gáy khi làm việc hoặc di chuyển.",
             'sauna-room' => "Phòng xông hơi {$p['type']} cho {$p['people']} người, khung gỗ, bộ điều khiển hẹn giờ và ngắt điện an toàn; lắp đặt nhanh trong nhà.",
             'fitness-gear' => "{$p['name']} chắc chắn, gọn nhẹ, tải trọng đến {$p['load']} kg, giúp tập cơ bụng đúng tư thế tại nhà.",
-            'rehab-bike' => "Xe đạp phục hồi chức năng: {$p['type']}; {$p['levels']} cấp kháng lực, chịu tải {$p['load']} kg, êm và an toàn cho người cao tuổi.",
+            'rehab-bike' => "Xe đạp phục hồi chức năng: {$p['type']}; {$p['levels']} cấp kháng lực, chịu tải {$p['load']} kg, vận hành êm, an toàn với người lớn tuổi.",
         };
     }
 
@@ -50,7 +50,7 @@ final class DemoCopy
             str_starts_with($family, 'battery') => 'Sản phẩm cấp nguồn cho xe nâng điện cùng cấp điện áp. Trước khi đặt hàng, hãy kiểm tra kích thước khoang pin và loại giắc cắm của xe để bảo đảm tương thích.',
             $family === 'charger' => 'Bộ sạc dùng cho pin xe nâng cùng điện áp, có bảo vệ quá dòng, quá áp, đảo cực và quá nhiệt; nên dùng đúng công nghệ pin ghi trong thông số.',
             $family === 'sauna-room' => 'Phòng xông hơi lắp ghép nhanh, khung gỗ xử lý chống ẩm, cửa kính cường lực và bộ điều khiển hẹn giờ giúp bạn thư giãn tại nhà an toàn.',
-            default => 'Thiết bị nhỏ gọn, dễ dùng tại nhà hoặc văn phòng, thiết kế an toàn và dễ vệ sinh.',
+            default => 'Thiết bị gọn nhẹ, dùng được ở nhà lẫn văn phòng, an toàn khi thao tác và dễ lau chùi.',
         };
 
         $specs = array_slice(self::specs($family, '', $p), 1, 5);
@@ -58,7 +58,7 @@ final class DemoCopy
 
         return '<p><strong>'.e($name).'</strong> là sản phẩm mẫu của Toshiko. '.$intro.'</p>'
             .'<h2>Thông số nổi bật</h2><ul>'.$items.'</ul>'
-            .'<h2>Lưu ý</h2><p>Đây là sản phẩm mẫu để minh hoạ giao diện cửa hàng. Quý khách vui lòng liên hệ hotline để được tư vấn cấu hình, báo giá và điều kiện giao hàng thực tế.</p>';
+            .'<h2>Lưu ý</h2><p>Đây là sản phẩm mẫu để minh hoạ giao diện cửa hàng. Để biết cấu hình, giá và điều kiện giao hàng thực tế, bạn gọi hotline của cửa hàng.</p>';
     }
 
     /**
@@ -86,7 +86,7 @@ final class DemoCopy
     {
         $promotions = str_starts_with($family, 'ice') || str_starts_with($family, 'forklift') || str_starts_with($family, 'battery') || $family === 'charger'
             ? ['Tư vấn cấu hình và khảo sát mặt bằng miễn phí', 'Hỗ trợ kỹ thuật trọn đời sản phẩm']
-            : ['Miễn phí vận chuyển toàn quốc', 'Lỗi 1 đổi 1 trong 15 ngày đầu'];
+            : ['Giao hàng không tính phí trên cả nước', 'Đổi sản phẩm mới nếu lỗi trong 15 ngày đầu'];
 
         if ($rentable) {
             $promotions[] = 'Có thể thuê theo tháng, đặt cọc được hoàn lại';
@@ -308,12 +308,12 @@ final class DemoCopy
             $family === 'sauna-room' => [
                 ['Cần chuẩn bị gì trước khi lắp?', 'Cần mặt sàn phẳng, ổ cắm riêng đúng công suất và không gian thông thoáng. Kỹ thuật viên sẽ khảo sát và lắp đặt tận nơi.'],
                 ['Một lượt xông nên kéo dài bao lâu?', 'Khoảng 10–20 phút mỗi lượt, nghỉ và uống nước giữa các lượt.'],
-                ['Ai không nên dùng phòng xông hơi?', 'Người có bệnh tim mạch, huyết áp không ổn định, đang sốt, phụ nữ mang thai và trẻ nhỏ cần hỏi ý kiến bác sĩ trước khi dùng.'],
+                ['Ai không nên dùng phòng xông hơi?', 'Người bệnh tim, người huyết áp chưa ổn định, người đang sốt, phụ nữ có thai và trẻ nhỏ nên hỏi bác sĩ trước khi xông.'],
             ],
             default => [
                 ['Sản phẩm dùng bao lâu mỗi lần?', 'Nên dùng 15–20 phút mỗi lần theo hướng dẫn. Dừng lại nếu thấy khó chịu.'],
-                ['Có được bảo hành không?', 'Sản phẩm được bảo hành 12 tháng theo chính sách của cửa hàng.'],
-                ['Ai không nên sử dụng sản phẩm này?', 'Người đang mang thai, có thiết bị cấy ghép điện tử hoặc bệnh lý nền cần hỏi ý kiến bác sĩ trước khi dùng.'],
+                ['Có được bảo hành không?', 'Có, thời hạn bảo hành là 12 tháng theo chính sách của cửa hàng.'],
+                ['Trường hợp nào nên thận trọng khi dùng?', 'Nếu bạn đang mang thai, có thiết bị điện tử cấy trong người hoặc có bệnh lý nền, hãy hỏi bác sĩ trước khi bắt đầu dùng.'],
             ],
         };
 
