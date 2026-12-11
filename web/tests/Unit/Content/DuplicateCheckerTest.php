@@ -21,7 +21,7 @@ class DuplicateCheckerTest extends TestCase
             [
                 'slug' => 'mot hai ba bon nam sau bay',
                 'source_url' => 'https://example.test/mot-hai-ba-bon-nam',
-                'name' => 'Ghế massage Toshiko T9',
+                'name' => 'Ghế massage toàn thân Toshiko T9',
                 'content_html' => '<p>Ghế massage <strong>toàn thân</strong> giúp thư giãn &amp; giảm mỏi vai gáy sau giờ làm việc.</p>',
                 'faqs' => [['question' => 'Bảo hành bao lâu?', 'answer' => 'Động cơ được bảo hành mười năm tại nhà.']],
             ],
@@ -60,10 +60,10 @@ class DuplicateCheckerTest extends TestCase
     {
         $report = $this->checker()->check(['Ghế massage toàn thân giúp thư giãn & giảm mỏi vai gáy sau giờ làm việc.']);
 
-        $this->assertSame(10, $report->shingles);
-        $this->assertSame(10, $report->copied);
+        $this->assertSame(11, $report->shingles);
+        $this->assertSame(11, $report->copied);
         $this->assertSame(100.0, $report->containment());
-        $this->assertSame(14, $report->longestRun);
+        $this->assertSame(15, $report->longestRun);
         $this->assertSame('ghế massage toàn thân giúp thư giãn giảm mỏi vai gáy sau giờ làm việc', $report->runText);
         $this->assertFalse($report->passes());
     }
@@ -75,35 +75,38 @@ class DuplicateCheckerTest extends TestCase
         $this->assertSame(0, $fresh->longestRun);
         $this->assertTrue($fresh->passes());
 
-        // 6 copied words inside 14 new ones: 2 of 16 shingles hit, run of 6 words.
+        // 7 copied words among 22: 3 of 18 shingles hit, run of 7 words.
         $partial = $this->checker()->check(['Hôm nay trời đẹp nên chúng tôi viết rằng động cơ được bảo hành mười năm cho mọi người cùng biết rõ']);
-        $this->assertSame(16, $partial->shingles);
-        $this->assertSame(2, $partial->copied);
-        $this->assertSame(12.5, $partial->containment());
-        $this->assertSame(6, $partial->longestRun);
-        $this->assertSame('động cơ được bảo hành mười', $partial->runText);
+        $this->assertSame(18, $partial->shingles);
+        $this->assertSame(3, $partial->copied);
+        $this->assertEqualsWithDelta(16.67, $partial->containment(), 0.01);
+        $this->assertSame(7, $partial->longestRun);
+        $this->assertSame('động cơ được bảo hành mười năm', $partial->runText);
+        $this->assertSame(['shingles' => 18, 'copied' => 3, 'containment' => 16.7, 'longest_run' => 7, 'run_text' => 'động cơ được bảo hành mười năm'], $partial->toArray());
         $this->assertFalse($partial->passes(10, 12));
-        $this->assertTrue($partial->passes(15, 12));
-        $this->assertFalse($partial->passes(15, 5));
+        $this->assertTrue($partial->passes(20, 12));
+        $this->assertFalse($partial->passes(20, 6));
     }
 
     public function test_shingles_do_not_span_separate_texts(): void
     {
-        // "giúp thư giãn" + "giảm mỏi vai" would be a corpus shingle only if the texts were joined.
-        $report = $this->checker()->check(['toàn thân giúp thư giãn', 'giảm mỏi vai gáy sau']);
+        // Joined, these two texts would be eight copied words.
+        $report = $this->checker()->check(['massage toàn thân giúp', 'thư giãn giảm mỏi']);
 
-        $this->assertSame(2, $report->shingles);
-        $this->assertSame(1, $report->copied); // "toàn thân giúp thư giãn"... is itself a corpus shingle
+        $this->assertSame(0, $report->shingles);
+        $this->assertSame(0, $report->copied);
+        $this->assertSame(0.0, $report->containment());
     }
 
     public function test_ignored_facts_are_cut_out_before_shingling(): void
     {
-        $text = 'Ghế massage Toshiko T9 có mặt tại cửa hàng mới.';
+        $text = 'Ghế massage toàn thân Toshiko T9 có mặt tại cửa hàng mới.';
 
         $plain = $this->checker()->check([$text]);
-        $this->assertGreaterThan(0, $plain->copied); // "ghế massage toshiko t9" + next word overlaps the name? no: name is 4 words
+        $this->assertSame(8, $plain->shingles);
+        $this->assertSame(2, $plain->copied);
 
-        $ignored = $this->checker()->check([$text], ['Ghế massage Toshiko T9', null, '']);
+        $ignored = $this->checker()->check([$text], ['Ghế massage toàn thân Toshiko T9', null, '']);
         $this->assertSame(0, $ignored->copied);
         $this->assertSame(2, $ignored->shingles); // "có mặt tại cửa hàng mới" = 6 words
     }
@@ -111,8 +114,12 @@ class DuplicateCheckerTest extends TestCase
     public function test_corpus_is_cached_by_file_hash(): void
     {
         $checker = $this->checker();
-        $this->assertSame(count(DuplicateChecker::shingles('Ghế massage toàn thân giúp thư giãn & giảm mỏi vai gáy sau giờ làm việc'))
-            + count(DuplicateChecker::shingles('Động cơ được bảo hành mười năm tại nhà')), $checker->corpusSize());
+        $expected = array_unique([
+            ...DuplicateChecker::shingles('Ghế massage toàn thân Toshiko T9'),
+            ...DuplicateChecker::shingles('Ghế massage toàn thân giúp thư giãn & giảm mỏi vai gáy sau giờ làm việc'),
+            ...DuplicateChecker::shingles('Động cơ được bảo hành mười năm tại nhà'),
+        ]);
+        $this->assertSame(count($expected), $checker->corpusSize());
 
         $cached = glob($this->dir.'/cache/content-duplicates-*.txt');
         $this->assertCount(1, $cached);
