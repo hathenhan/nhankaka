@@ -17,6 +17,10 @@ use Illuminate\Database\Seeder;
  * Imports database/seeders/data/toshiko/products.json (the live toshiko.vn catalogue) into
  * the new category tree: products, images, specs, FAQs, colour variants, filter options and
  * extra listing collections. Needs CatalogStructureSeeder first. No reviews or ratings.
+ *
+ * Prose (short description, description, highlights, promotions, warranty, FAQs, meta) comes
+ * from the rewrite overlay database/seeders/data/rewrite/products/<slug>.json when there is one
+ * (Snapshot::rewrite), so the new store does not repeat toshiko.vn's text.
  */
 class ToshikoCatalogSeeder extends Seeder
 {
@@ -43,6 +47,9 @@ class ToshikoCatalogSeeder extends Seeder
         $products = Snapshot::read('products');
         usort($products, static fn (array $a, array $b): int => ($a['sort_order'] ?? 0) <=> ($b['sort_order'] ?? 0));
 
+        // Before any write: validates every overlay and fails when SEED_REQUIRE_REWRITE is on.
+        $missing = Snapshot::missingRewrites('products', array_column($products, 'slug'));
+
         $imported = 0;
 
         foreach ($products as $row) {
@@ -53,6 +60,7 @@ class ToshikoCatalogSeeder extends Seeder
         $inactive = CategoryActivation::sync();
 
         $this->command?->info("Đã nhập {$imported} sản phẩm từ snapshot toshiko.vn.");
+        Snapshot::warnMissingRewrites($this->command, 'products', $missing, $imported);
 
         if ($inactive !== []) {
             $this->command?->warn('Danh mục con chưa có sản phẩm (đã tắt): '.implode(', ', $inactive));
@@ -94,9 +102,17 @@ class ToshikoCatalogSeeder extends Seeder
         $price = (int) ($row['price'] ?? 0);
         $onRequest = (bool) ($row['price_on_request'] ?? false) || $price <= 0;
         $listPrice = (int) ($row['list_price'] ?? 0);
-        $description = Snapshot::html($row['description_html'] ?? null);
+        $rewrite = Snapshot::rewrite('products', $row['slug']);
 
-        $highlights = array_values(array_filter((array) ($row['highlights'] ?? [])));
+        $description = $rewrite !== null && array_key_exists('description_html', $rewrite)
+            ? Snapshot::rewriteHtml(Snapshot::rewriteText($rewrite, 'description_html', null))
+            : Snapshot::html($row['description_html'] ?? null);
+
+        $short = $rewrite !== null
+            ? Snapshot::rewriteText($rewrite, 'short_description', null) ?? Snapshot::shortDescription(null, Snapshot::rewriteText($rewrite, 'meta_description', null), $description)
+            : Snapshot::shortDescription($row['short_description'] ?? null, $row['meta_description'] ?? null, $description);
+
+        $highlights = Snapshot::rewriteList($rewrite, 'highlights', array_values(array_filter((array) ($row['highlights'] ?? []))));
 
         if ($highlights === []) {
             $highlights = array_slice(array_values(array_filter(array_column((array) ($row['features'] ?? []), 'name'))), 0, 5);
@@ -111,10 +127,10 @@ class ToshikoCatalogSeeder extends Seeder
             'name' => $row['name'],
             'sku' => $sku,
             'model' => $row['model'] ?: null,
-            'short_description' => Snapshot::shortDescription($row['short_description'] ?? null, $row['meta_description'] ?? null, $description),
+            'short_description' => $short,
             'description' => $description,
             'highlights' => $highlights,
-            'promotions' => array_values((array) ($row['promotions'] ?? [])),
+            'promotions' => Snapshot::rewriteList($rewrite, 'promotions', array_values((array) ($row['promotions'] ?? []))),
             'price' => $onRequest ? 0 : $price,
             'list_price' => ! $onRequest && $listPrice > $price ? $listPrice : null,
             'price_on_request' => $onRequest,
@@ -122,22 +138,22 @@ class ToshikoCatalogSeeder extends Seeder
             'allows_rental' => false,
             'installment_available' => in_array('Trả góp 0%', $badges, true) || $price >= 3_000_000,
             'stock_status' => in_array($row['stock_status'] ?? 'in_stock', ['in_stock', 'out_of_stock', 'preorder', 'contact'], true) ? $row['stock_status'] : 'in_stock',
-            'warranty_text' => $row['warranty_text'] ?: null,
+            'warranty_text' => Snapshot::rewriteText($rewrite, 'warranty_text', $row['warranty_text'] ?: null),
             'video_url' => $row['video_url'] ?: null,
             'sold_count' => (int) ($row['sold_count'] ?? 0),
             'is_active' => true,
             'is_featured' => $featured,
             'is_hot_sale' => in_array('Hot Sale', $badges, true) || (bool) ($row['is_hot_sale'] ?? false),
             'is_demo' => false,
-            'meta_title' => $row['meta_title'] ?: null,
-            'meta_description' => $row['meta_description'] ?: null,
+            'meta_title' => Snapshot::rewriteText($rewrite, 'meta_title', $row['meta_title'] ?: null),
+            'meta_description' => Snapshot::rewriteText($rewrite, 'meta_description', $row['meta_description'] ?: null),
             'weight_kg' => $this->weight($row),
             'source_url' => $row['source_url'] ?? null,
         ]);
 
         $this->images($product, $row);
         $this->specs($product, $row);
-        $this->faqs($product, $row);
+        $this->faqs($product, Snapshot::rewriteList($rewrite, 'faqs', (array) ($row['faqs'] ?? [])));
         $this->variants($product, $row, $onRequest ? 0 : $price);
 
         $extra = array_values(array_filter(array_map(
@@ -223,13 +239,13 @@ class ToshikoCatalogSeeder extends Seeder
     }
 
     /**
-     * @param  array<string, mixed>  $row
+     * @param  array<int, mixed>  $faqs  [{question, answer}] from the overlay or the snapshot
      */
-    private function faqs(Product $product, array $row): void
+    private function faqs(Product $product, array $faqs): void
     {
         $product->faqs()->delete();
 
-        foreach (array_values((array) ($row['faqs'] ?? [])) as $position => $faq) {
+        foreach (array_values(array_filter($faqs, 'is_array')) as $position => $faq) {
             $question = trim((string) ($faq['question'] ?? ''));
             $answer = trim((string) ($faq['answer'] ?? ''));
 

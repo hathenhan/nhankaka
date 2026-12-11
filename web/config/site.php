@@ -134,6 +134,10 @@ return [
         'demo' => filter_var(env('SEED_DEMO', true), FILTER_VALIDATE_BOOLEAN),
         'admin_email' => env('ADMIN_EMAIL'),
         'admin_password' => env('ADMIN_PASSWORD'),
+        // Rewritten copy (JSON overlays per product / post / page) that replaces the text of
+        // the toshiko.vn snapshot; require_rewrite makes seeding fail when an item has none.
+        'rewrite_path' => env('SEED_REWRITE_PATH', database_path('seeders/data/rewrite')),
+        'require_rewrite' => filter_var(env('SEED_REQUIRE_REWRITE', false), FILTER_VALIDATE_BOOLEAN),
     ],
 
     'admin' => [

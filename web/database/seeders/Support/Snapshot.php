@@ -3,14 +3,23 @@
 namespace Database\Seeders\Support;
 
 use App\Models\Product;
+use App\Support\Html\Sanitizer;
 use App\Support\Vn;
+use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Storage;
+use JsonException;
 use RuntimeException;
 
 /**
  * Read access to the toshiko.vn snapshot under database/seeders/data/toshiko (see its
  * README) plus the helpers every importing seeder shares: image resolution, link
  * rewriting and short-description clean-up. Pure data, no database writes.
+ *
+ * The new store must not repeat the old site's text: rewritten copy lives in JSON overlay
+ * files, one per item, under config('site.seed.rewrite_path') (default
+ * database/seeders/data/rewrite/{products,posts,pages}/<slug>.json). rewrite() reads one;
+ * seeders take the prose fields from it and everything else (slugs, prices, specs, images,
+ * categories) from the snapshot.
  */
 final class Snapshot
 {
@@ -22,6 +31,12 @@ final class Snapshot
 
     /** @var array<string, string>|null old category slug => new path */
     private static ?array $pathMap = null;
+
+    /** @var array<string, array<string, mixed>|false> overlay file => data (false: no file) */
+    private static array $rewrites = [];
+
+    /** Kinds of overlay files and the snapshot file their slugs come from. */
+    public const REWRITE_KINDS = ['products', 'posts', 'pages'];
 
     public static function path(string $file = ''): string
     {
@@ -89,6 +104,152 @@ final class Snapshot
         self::$files = [];
         self::$imageMap = null;
         self::$pathMap = null;
+        self::$rewrites = [];
+    }
+
+    /**
+     * Directory of the rewrite overlays (config site.seed.rewrite_path), or of one kind.
+     */
+    public static function rewritePath(string $kind = ''): string
+    {
+        $base = rtrim((string) (config('site.seed.rewrite_path') ?: database_path('seeders/data/rewrite')), '/');
+
+        return $kind === '' ? $base : $base.'/'.$kind;
+    }
+
+    /**
+     * The rewritten copy of one item, or null when it has none yet.
+     *
+     * @param  string  $kind  products|posts|pages
+     * @return array<string, mixed>|null
+     */
+    public static function rewrite(string $kind, string $slug): ?array
+    {
+        if (! in_array($kind, self::REWRITE_KINDS, true)) {
+            throw new RuntimeException("Unknown rewrite kind: {$kind}");
+        }
+
+        $file = self::rewritePath($kind).'/'.$slug.'.json';
+
+        if (array_key_exists($file, self::$rewrites)) {
+            return self::$rewrites[$file] ?: null;
+        }
+
+        if (! is_file($file)) {
+            self::$rewrites[$file] = false;
+
+            return null;
+        }
+
+        try {
+            $data = json_decode((string) file_get_contents($file), true, 512, JSON_THROW_ON_ERROR);
+        } catch (JsonException $e) {
+            throw new RuntimeException("Rewrite file is not valid JSON: {$file} ({$e->getMessage()})", 0, $e);
+        }
+
+        if (! is_array($data) || array_is_list($data)) {
+            throw new RuntimeException("Rewrite file must hold a JSON object: {$file}");
+        }
+
+        if (isset($data['slug']) && $data['slug'] !== $slug) {
+            throw new RuntimeException("Rewrite file {$file} carries slug \"{$data['slug']}\", expected \"{$slug}\"");
+        }
+
+        return self::$rewrites[$file] = $data;
+    }
+
+    /**
+     * Slugs among $slugs that have no rewrite yet. Reads (and so validates) every overlay
+     * before anything is written; throws when config site.seed.require_rewrite is on and
+     * an item has none, so production can insist on rewritten copy.
+     *
+     * @param  list<string>  $slugs
+     * @return list<string>
+     */
+    public static function missingRewrites(string $kind, array $slugs): array
+    {
+        $missing = array_values(array_filter($slugs, static fn (string $slug): bool => self::rewrite($kind, $slug) === null));
+
+        if ($missing !== [] && config('site.seed.require_rewrite')) {
+            throw new RuntimeException(sprintf(
+                'SEED_REQUIRE_REWRITE đang bật nhưng %d/%d %s chưa có bản viết lại trong %s: %s',
+                count($missing),
+                count($slugs),
+                $kind,
+                self::rewritePath($kind),
+                implode(', ', array_slice($missing, 0, 10)).(count($missing) > 10 ? ', …' : '')
+            ));
+        }
+
+        return $missing;
+    }
+
+    /**
+     * Console warning for items that still use the old site's text.
+     *
+     * @param  list<string>  $missing
+     */
+    public static function warnMissingRewrites(?Command $command, string $kind, array $missing, int $total): void
+    {
+        if ($missing === []) {
+            return;
+        }
+
+        $command?->warn(sprintf(
+            '%d/%d %s chưa có bản viết lại (%s) nên vẫn dùng văn bản của toshiko.vn: %s',
+            count($missing),
+            $total,
+            $kind,
+            self::rewritePath($kind),
+            implode(', ', array_slice($missing, 0, 5)).(count($missing) > 5 ? ', …' : '')
+        ));
+    }
+
+    /**
+     * A prose field of an overlay: the overlay value when the key is present (null and
+     * blank give null), else the fallback from the snapshot.
+     *
+     * @param  array<string, mixed>|null  $rewrite
+     */
+    public static function rewriteText(?array $rewrite, string $key, ?string $fallback): ?string
+    {
+        if ($rewrite === null || ! array_key_exists($key, $rewrite)) {
+            return $fallback;
+        }
+
+        $value = is_string($rewrite[$key]) ? trim($rewrite[$key]) : null;
+
+        return $value === '' ? null : $value;
+    }
+
+    /**
+     * A list field of an overlay (list of strings, or of objects such as FAQs).
+     *
+     * @param  array<string, mixed>|null  $rewrite
+     * @param  array<int, mixed>  $fallback
+     * @return array<int, mixed>
+     */
+    public static function rewriteList(?array $rewrite, string $key, array $fallback): array
+    {
+        if ($rewrite === null || ! array_key_exists($key, $rewrite)) {
+            return $fallback;
+        }
+
+        $items = is_array($rewrite[$key]) ? $rewrite[$key] : [];
+
+        return array_values(array_filter(
+            array_map(static fn (mixed $item): mixed => is_string($item) ? trim($item) : $item, $items),
+            static fn (mixed $item): bool => $item !== '' && $item !== null
+        ));
+    }
+
+    /**
+     * Rewritten HTML: allow-list sanitised like admin input (the overlays are hand-written),
+     * then the same link and image rewriting as snapshot HTML.
+     */
+    public static function rewriteHtml(?string $html): ?string
+    {
+        return self::html(Sanitizer::clean($html));
     }
 
     /**

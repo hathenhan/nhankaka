@@ -13,46 +13,46 @@ return [
         // Home tile artwork: a product cut-out on a white background (shown with mix-blend-multiply).
         'image' => 'https://toshiko.vn/storage/files/Images_product_2025/ghe-massage-toshiko-t9-600x600-le-50px.jpg',
         'is_featured' => true,
-        'short_description' => 'Ghế massage toàn thân Toshiko chính hãng: con lăn 3D, 4D, 5D, nhiệt hồng ngoại, túi khí và trả góp 0%. Miễn phí giao lắp toàn quốc, bảo hành động cơ dài hạn.',
-        'meta_title' => 'Ghế massage toàn thân chính hãng, giá tốt',
-        'meta_description' => 'Mua ghế massage Toshiko chính hãng: con lăn 3D, 4D, 5D, nhiệt hồng ngoại, trả góp 0%, miễn phí giao lắp toàn quốc, bảo hành dài hạn.',
+        'short_description' => 'Các mẫu ghế massage Toshiko với con lăn 3D, 4D, 5D, sưởi hồng ngoại và túi khí, mua được trả góp 0%. Giao và lắp đặt không tính phí khắp cả nước, động cơ được bảo hành dài hạn.',
+        'meta_title' => 'Ghế massage Toshiko: con lăn 3D–5D, trả góp 0%',
+        'meta_description' => 'Chọn ghế massage Toshiko có con lăn 3D, 4D, 5D, sưởi hồng ngoại và túi khí. Trả góp 0%, giao lắp không mất phí trên cả nước, bảo hành dài hạn.',
         'content' => <<<'HTML'
 <h2>Ghế massage là gì và ai nên dùng?</h2>
-<p>Ghế massage là thiết bị mô phỏng thao tác xoa bóp của kỹ thuật viên bằng hệ thống con lăn, túi khí, nhiệt hồng ngoại và rung. Chỉ cần ngồi thư giãn 15–30 phút mỗi ngày, bạn có thể giảm mỏi vai gáy, đau lưng do ngồi lâu, cải thiện giấc ngủ và giữ tinh thần thoải mái sau giờ làm việc. Ghế đặc biệt phù hợp với nhân viên văn phòng, người lớn tuổi, người hay đứng lâu hoặc vận động nhiều.</p>
-<h2>Cách chọn ghế massage phù hợp</h2>
-<h3>1. Công nghệ con lăn</h3>
-<p>Con lăn 3D có thể tiến sâu hoặc lùi ra để thay đổi lực ấn, phù hợp nhu cầu thư giãn hằng ngày. Con lăn 4D bổ sung thay đổi tốc độ và nhịp, cho cảm giác gần với tay người thật. Các dòng 5D và 6D cao cấp còn có cảm biến dáng người và sóng âm trị liệu, hợp với người cần chăm sóc cột sống chuyên sâu.</p>
+<p>Về bản chất, đây là chiếc ghế có cơ cấu bên trong – con lăn, túi khí, bộ sưởi hồng ngoại, mô-tơ rung – làm thay phần việc xoa, ấn, bóp mà kỹ thuật viên vẫn làm bằng tay. Mỗi ngày dành 15–30 phút ngồi ghế có thể giúp vai gáy bớt mỏi, lưng đỡ ê ẩm sau nhiều giờ ngồi, ngủ ngon hơn và tinh thần nhẹ nhõm hơn khi tan làm. Nhóm dùng ghế nhiều nhất thường là dân văn phòng, ông bà cao tuổi, người làm nghề phải đứng cả ngày hay thường xuyên vận động mạnh.</p>
+<h2>Ba tiêu chí khi chọn ghế</h2>
+<h3>1. Loại con lăn</h3>
+<p>Con lăn 3D tiến vào hoặc lùi ra để chỉnh lực ấn, đủ cho việc thư giãn thường ngày. Con lăn 4D làm được thêm việc đổi nhịp và tốc độ, nên cảm giác giống bàn tay người hơn. Các dòng 5D và 6D cao cấp còn có cảm biến dáng người và sóng âm trị liệu, hợp với người cần chăm sóc cột sống chuyên sâu.</p>
 <h3>2. Hình dáng ray massage</h3>
 <ul>
-<li><strong>Ray S:</strong> đi theo đường cong tự nhiên của cột sống, giá mềm, phù hợp người mới dùng.</li>
+<li><strong>Ray S:</strong> uốn theo dáng cong của sống lưng, giá mềm, phù hợp người mới dùng.</li>
 <li><strong>Ray L:</strong> kéo dài xuống mông và đùi, massage được cả vùng hông.</li>
 <li><strong>Ray SL:</strong> kết hợp hai kiểu, bao phủ gần như toàn bộ lưng và chân, thường có ở dòng cao cấp.</li>
 </ul>
 <h3>3. Tính năng đi kèm</h3>
 <ul>
 <li>Nhiệt hồng ngoại giúp ấm cơ, giảm đau mỏi nhanh hơn.</li>
-<li>Túi khí ở vai, tay, hông và bắp chân tăng hiệu quả thư giãn.</li>
-<li>Chế độ không trọng lực (Zero Gravity) giảm áp lực lên cột sống.</li>
+<li>Túi khí bố trí quanh vai, cánh tay, hông và bắp chân giúp phần ép bóp trọn vẹn hơn.</li>
+<li>Tư thế Zero Gravity (không trọng lực) ngả người ra sau để cột sống được nâng đỡ nhẹ nhàng.</li>
 <li>Điều khiển cảm ứng, giọng nói hoặc ứng dụng điện thoại cho người ít thao tác.</li>
 </ul>
 <h2>Nên chọn mức giá nào?</h2>
-<p>Với ngân sách dưới 15 triệu đồng, bạn có thể chọn ghế phổ thông con lăn 3D đủ dùng cho gia đình nhỏ. Từ 15 đến 30 triệu đồng là phân khúc phổ biến nhất với con lăn 4D, ray SL và nhiều chương trình tự động. Trên 30 triệu đồng là dòng cao cấp, ghế nội địa Nhật hoặc ghế có công nghệ sóng âm trị liệu, vật liệu da cao cấp và độ bền vượt trội.</p>
-<h2>Lưu ý khi sử dụng</h2>
+<p>Với ngân sách dưới 15 triệu đồng, bạn có thể chọn ghế phổ thông con lăn 3D đủ dùng cho gia đình nhỏ. Từ 15 đến 30 triệu đồng là phân khúc phổ biến nhất với con lăn 4D, ray SL và nhiều chương trình tự động. Trên 30 triệu đồng là dòng cao cấp, ghế nội địa Nhật hoặc ghế tích hợp sóng âm trị liệu, bọc da cao cấp và bền hơn hẳn.</p>
+<h2>Dùng ghế sao cho an toàn</h2>
 <ul>
 <li>Mỗi lần dùng 15–30 phút, không quá hai lần một ngày.</li>
 <li>Không dùng ghế khi vừa ăn no, đang sốt hoặc có chấn thương cấp tính.</li>
-<li>Phụ nữ mang thai, người đặt máy tạo nhịp tim hoặc mắc bệnh xương khớp nặng cần hỏi ý kiến bác sĩ trước.</li>
+<li>Người đang mang thai, người gắn máy tạo nhịp tim hay có bệnh xương khớp nặng nên được bác sĩ đồng ý trước khi dùng.</li>
 <li>Đặt ghế cách tường khoảng 50 cm để ghế ngả hết cỡ.</li>
 </ul>
-<h2>Vì sao mua ghế massage tại Toshiko?</h2>
-<p>Toshiko bảo hành động cơ tới 10 năm, bảo trì trọn đời, miễn phí vận chuyển và lắp đặt tại nhà, lỗi 1 đổi 1 trong 15 ngày đầu. Bạn có thể ngồi thử tại showroom hoặc nhận tư vấn qua hotline trước khi quyết định. Thanh toán linh hoạt với trả góp 0% qua thẻ tín dụng và công ty tài chính.</p>
+<h2>Mua ghế ở Toshiko được gì?</h2>
+<p>Động cơ ghế được bảo hành đến 10 năm, kèm chế độ bảo trì trọn đời. Ghế được chở tới và lắp đặt tận nhà không tính phí; nếu ghế lỗi trong 15 ngày đầu, bạn được đổi sang sản phẩm mới. Trước khi chốt mẫu, bạn có thể ghé showroom để ngồi thử hoặc gọi hotline nhờ tư vấn. Muốn chia nhỏ chi phí thì có trả góp 0% bằng thẻ tín dụng hoặc thông qua các công ty tài chính.</p>
 HTML,
         'faqs' => [
-            ['q' => 'Nên mua ghế massage con lăn 3D hay 4D?', 'a' => 'Ghế 3D phù hợp ngân sách vừa phải và nhu cầu thư giãn hằng ngày. Ghế 4D có thêm thay đổi tốc độ và nhịp nên cảm giác tự nhiên hơn, đáng đầu tư nếu bạn dùng thường xuyên hoặc cần giảm đau mỏi rõ rệt.'],
-            ['q' => 'Ghế massage có tốt cho người đau lưng không?', 'a' => 'Ghế giúp giãn cơ và giảm mỏi lưng do ngồi lâu. Với thoát vị đĩa đệm hoặc đau lưng kéo dài, bạn nên hỏi ý kiến bác sĩ và bắt đầu với cường độ nhẹ, thời gian ngắn.'],
+            ['q' => 'Nên mua ghế massage con lăn 3D hay 4D?', 'a' => 'Nếu ngân sách vừa phải và chủ yếu cần thư giãn sau ngày làm việc, ghế 3D là đủ. Ghế 4D chỉnh được cả nhịp lẫn tốc độ con lăn nên cảm giác tự nhiên hơn, đáng đầu tư nếu bạn dùng thường xuyên hoặc cần giảm đau mỏi rõ rệt.'],
+            ['q' => 'Ghế massage có tốt cho người đau lưng không?', 'a' => 'Ghế giúp cơ lưng giãn ra và bớt mỏi khi phải ngồi nhiều. Trường hợp thoát vị đĩa đệm hay đau lưng kéo dài, hãy hỏi bác sĩ trước, sau đó dùng mức lực thấp trong thời gian ngắn rồi tăng dần.'],
             ['q' => 'Mỗi ngày nên ngồi ghế massage bao lâu?', 'a' => 'Khoảng 15–30 phút mỗi lần, tối đa hai lần một ngày. Dùng quá lâu có thể gây mỏi cơ thay vì thư giãn.'],
-            ['q' => 'Ghế massage Toshiko bảo hành bao lâu?', 'a' => 'Tuỳ model, ghế được bảo hành động cơ tới 10 năm và bảo trì trọn đời. Thông tin chi tiết nằm ở từng trang sản phẩm.'],
-            ['q' => 'Có hỗ trợ trả góp khi mua ghế massage không?', 'a' => 'Có. Toshiko hỗ trợ trả góp 0% qua thẻ tín dụng kỳ hạn 3, 6, 9, 12 tháng và qua công ty tài chính HD SAISON, Home Credit với đơn từ 3.000.000đ.'],
+            ['q' => 'Thời gian bảo hành của ghế massage Toshiko là bao lâu?', 'a' => 'Tuỳ model, ghế được bảo hành động cơ tới 10 năm và bảo trì trọn đời. Thông tin chi tiết nằm ở từng trang sản phẩm.'],
+            ['q' => 'Có hỗ trợ trả góp khi mua ghế massage không?', 'a' => 'Có. Bạn có thể trả góp 0% bằng thẻ tín dụng với kỳ hạn 3, 6, 9 hoặc 12 tháng, hoặc làm hồ sơ với HD SAISON, Home Credit cho đơn hàng từ 3.000.000đ.'],
             ['q' => 'Ghế có cần lắp đặt không?', 'a' => 'Ghế được giao tận nhà, kỹ thuật viên lắp đặt, hướng dẫn sử dụng và chạy thử miễn phí trên toàn quốc.'],
         ],
     ],
@@ -104,13 +104,13 @@ HTML,
         // Home tile artwork: a product cut-out on a white background (shown with mix-blend-multiply).
         'image' => 'https://toshiko.vn/storage/files/%E1%BA%A2nh%20s%E1%BA%A3n%20ph%E1%BA%A9m/X12(1).jpg',
         'is_featured' => true,
-        'short_description' => 'Xe đạp tập thể dục tại nhà Toshiko: khung chắc, chạy êm, kháng lực đa cấp, màn hình LCD. Phù hợp cả người cao tuổi và người phục hồi chức năng.',
-        'meta_title' => 'Xe đạp tập thể dục tại nhà chính hãng, giá tốt',
-        'meta_description' => 'Xe đạp tập Toshiko chính hãng: khung chắc, chạy êm, kháng lực đa cấp, bảo hành 36 tháng, miễn phí vận chuyển và lắp đặt tại nhà.',
+        'short_description' => 'Xe đạp tập Toshiko dùng trong nhà: khung chắc, đạp êm, kháng lực nhiều cấp, màn hình LCD. Dùng được cho cả ông bà lớn tuổi lẫn người đang tập phục hồi chức năng.',
+        'meta_title' => 'Xe đạp tập Toshiko: êm, bền, kháng lực nhiều cấp',
+        'meta_description' => 'Xe đạp tập Toshiko khung chắc, đạp êm, kháng lực nhiều cấp. Bảo hành 36 tháng, được giao và lắp đặt tận nhà không tính phí, trả góp 0%.',
         'content' => <<<'HTML'
 <h2>Vì sao nên tập xe đạp tại nhà?</h2>
-<p>Xe đạp tập là thiết bị cardio ít tác động lên khớp gối và cổ chân hơn chạy bộ, nên phù hợp cả người lớn tuổi, người thừa cân và người đang phục hồi sau chấn thương. Bạn có thể đạp khi xem tivi, đọc sách hoặc làm việc nhẹ, dễ duy trì thói quen hơn so với tập ngoài trời.</p>
-<h2>Các loại xe đạp tập phổ biến</h2>
+<p>So với chạy bộ, đạp xe là bài cardio nhẹ nhàng hơn với đầu gối và cổ chân, vì thế hợp với người cao tuổi, người thừa cân và cả người vừa qua chấn thương đang tập lại. Bạn có thể đạp khi xem tivi, đọc sách hoặc làm việc nhẹ, dễ duy trì thói quen hơn so với tập ngoài trời.</p>
+<h2>Bốn kiểu xe đạp tập thường gặp</h2>
 <ul>
 <li><strong>Spin bike:</strong> tư thế cúi người như xe đạp thể thao, cường độ cao, đốt mỡ nhanh, phù hợp người trẻ.</li>
 <li><strong>Xe đạp tập cơ học (upright):</strong> yên và tay lái cao, tư thế gần với ngồi thẳng, dễ dùng cho mọi lứa tuổi.</li>
@@ -124,20 +124,20 @@ HTML,
 <li>Tải trọng khung từ 120 kg trở lên cho độ ổn định.</li>
 <li>Số cấp kháng lực: từ 8 cấp trở lên để tăng cường độ dần dần.</li>
 <li>Yên và tay lái điều chỉnh được chiều cao để hợp chiều cao người dùng.</li>
-<li>Màn hình hiển thị thời gian, quãng đường, calo và nhịp tim.</li>
+<li>Màn hình báo thời gian tập, quãng đường, calo đã đốt và nhịp tim.</li>
 <li>Bánh xe di chuyển và chân cân bằng để đặt gọn trong nhà.</li>
 </ul>
-<h2>Tập bao nhiêu là đủ?</h2>
-<p>Người mới nên bắt đầu 15–20 phút mỗi ngày với kháng lực nhẹ, sau đó tăng dần lên 30–45 phút. Khởi động 3–5 phút và giãn cơ sau khi tập để hạn chế đau mỏi.</p>
+<h2>Mỗi ngày đạp bao lâu?</h2>
+<p>Mới tập thì 15–20 phút mỗi ngày với kháng lực thấp là vừa, quen dần mới nâng lên 30–45 phút. Khởi động 3–5 phút và giãn cơ sau khi tập để hạn chế đau mỏi.</p>
 <h2>Xe đạp tập tại Toshiko</h2>
-<p>Các mẫu Toshiko bảo hành 36 tháng, bảo trì trọn đời, miễn phí vận chuyển và lắp đặt tại nhà, hỗ trợ trả góp 0% và đổi lỗi trong 15 ngày đầu.</p>
+<p>Xe đạp tập Toshiko được bảo hành 36 tháng và bảo trì trọn đời. Xe được giao, lắp đặt tận nhà không tính phí, có thể mua trả góp 0%, và được đổi nếu phát sinh lỗi trong 15 ngày đầu.</p>
 HTML,
         'faqs' => [
-            ['q' => 'Xe đạp tập có giúp giảm cân không?', 'a' => 'Có, nếu tập đều 30–45 phút mỗi buổi, 4–5 buổi mỗi tuần và kiểm soát khẩu phần ăn. Xe đạp tập ít gây áp lực lên khớp nên dễ duy trì lâu dài.'],
+            ['q' => 'Xe đạp tập có giúp giảm cân không?', 'a' => 'Có, nếu tập đều 30–45 phút mỗi buổi, 4–5 buổi mỗi tuần và kiểm soát khẩu phần ăn. Đạp xe nhẹ cho khớp nên bạn dễ giữ được thói quen lâu dài.'],
             ['q' => 'Người cao tuổi nên chọn loại xe nào?', 'a' => 'Nên chọn xe đạp tập phục hồi chức năng hoặc xe có yên rộng, tựa lưng, bàn đạp có quai giữ chân và kháng lực nhẹ.'],
             ['q' => 'Xe đạp tập từ tính khác ma sát thế nào?', 'a' => 'Từ tính êm, bền và ít bảo dưỡng; ma sát có giá thấp hơn nhưng ồn và cần thay má phanh định kỳ.'],
-            ['q' => 'Xe có cần lắp ráp phức tạp không?', 'a' => 'Toshiko giao và lắp đặt tại nhà miễn phí, kèm hướng dẫn điều chỉnh yên, tay lái và kháng lực.'],
-            ['q' => 'Tải trọng xe đạp tập tối đa là bao nhiêu?', 'a' => 'Tuỳ model, thường từ 120 đến 150 kg. Thông số cụ thể có trong bảng thông số của từng sản phẩm.'],
+            ['q' => 'Xe có cần lắp ráp phức tạp không?', 'a' => 'Không. Toshiko mang xe đến, lắp đặt miễn phí tại nhà và chỉ cách chỉnh yên, tay lái, kháng lực.'],
+            ['q' => 'Tải trọng xe đạp tập tối đa là bao nhiêu?', 'a' => 'Tuỳ model, thường từ 120 đến 150 kg. Con số chính xác của mỗi mẫu được ghi ở phần thông số kỹ thuật trên trang sản phẩm.'],
         ],
     ],
     [
@@ -172,7 +172,7 @@ HTML,
 <li><strong>Xung điện:</strong> kích thích nhẹ giúp giảm đau, cần dùng đúng hướng dẫn.</li>
 </ul>
 <h2>Lưu ý an toàn</h2>
-<p>Không dùng khi đang sốt, có vết thương hở, mang thai hoặc có máy tạo nhịp tim mà chưa hỏi bác sĩ. Dùng 15–20 phút mỗi lần và nghỉ giữa các lần. Sản phẩm chỉ hỗ trợ thư giãn, không thay thế điều trị y tế.</p>
+<p>Không dùng khi đang sốt, có vết thương hở, mang thai hoặc có máy tạo nhịp tim mà chưa hỏi bác sĩ. Dùng 15–20 phút mỗi lần và nghỉ giữa các lần. Các máy này giúp thư giãn chứ không dùng để thay cho điều trị y tế.</p>
 HTML,
         'faqs' => [
             ['q' => 'Máy massage cổ vai gáy dùng bao lâu mỗi lần?', 'a' => 'Khoảng 15–20 phút mỗi lần, một đến hai lần một ngày. Nếu thấy đau tăng lên, hãy dừng và hỏi ý kiến bác sĩ.'],
@@ -260,7 +260,7 @@ HTML,
             ['q' => 'Ghế nâng hạ P1 phù hợp với ai?', 'a' => 'P1 dành cho người cao tuổi, người sau tai biến hoặc khuyết tật khó di chuyển cần hỗ trợ đứng lên, ngồi xuống và chuyển vị trí an toàn.'],
             ['q' => 'Xe lăn kết hợp giường P9 có tiện không?', 'a' => 'P9 kết hợp xe lăn và giường 4 trong 1 nên có thể đổi tư thế linh hoạt, phù hợp gia đình có người cần nằm nhiều nhưng vẫn cần di chuyển.'],
             ['q' => 'Thiết bị có dùng được khi mất điện không?', 'a' => 'Tuỳ model. Nhiều mẫu có pin dự phòng; thông tin cụ thể có trong bảng thông số từng sản phẩm.'],
-            ['q' => 'Thiết bị có thể mua trả góp không?', 'a' => 'Có. Các đơn từ 3.000.000đ được hỗ trợ trả góp 0% qua thẻ tín dụng và công ty tài chính.'],
+            ['q' => 'Thiết bị có thể mua trả góp không?', 'a' => 'Có. Đơn từ 3.000.000đ có thể chia kỳ trả góp 0% bằng thẻ tín dụng hoặc qua công ty tài chính.'],
             ['q' => 'Có hướng dẫn sử dụng cho người chăm sóc không?', 'a' => 'Kỹ thuật viên Toshiko hướng dẫn trực tiếp khi lắp đặt và gửi kèm tài liệu sử dụng.'],
         ],
     ],

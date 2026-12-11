@@ -18,16 +18,26 @@ use App\Models\Store;
 use App\Support\Provinces;
 use App\Support\Vn;
 use Database\Seeders\Support\Snapshot;
+use Database\Seeders\Support\StoreCopy;
 use Illuminate\Database\Seeder;
 
 /**
  * Stores, CMS pages, blog, banners, a running flash sale, sample coupons and the instalment
- * conversion table. Stores, pages and posts come from the toshiko.vn snapshot.
+ * conversion table. Stores, pages and posts come from the toshiko.vn snapshot; the text of
+ * pages and posts from their rewrite overlays (Snapshot::rewrite) when present, and store
+ * descriptions are written from each store's own fields (StoreCopy), so the new store does not
+ * repeat toshiko.vn's text.
  */
 class ContentSeeder extends Seeder
 {
     public function run(): void
     {
+        // Before any write: validates every overlay and fails when SEED_REQUIRE_REWRITE is on.
+        $missing = [
+            'pages' => Snapshot::missingRewrites('pages', array_column(Snapshot::read('pages'), 'slug')),
+            'posts' => Snapshot::missingRewrites('posts', array_column(Snapshot::read('posts'), 'slug')),
+        ];
+
         $unmapped = $this->stores();
         $this->pages();
         $this->blog();
@@ -37,6 +47,9 @@ class ContentSeeder extends Seeder
         $this->installments();
 
         $this->command?->info('Đã nạp nội dung: cửa hàng, trang, bài viết, banner, flash sale, mã giảm giá, trả góp.');
+
+        Snapshot::warnMissingRewrites($this->command, 'pages', $missing['pages'], count(Snapshot::read('pages')));
+        Snapshot::warnMissingRewrites($this->command, 'posts', $missing['posts'], count(Snapshot::read('posts')));
 
         if ($unmapped > 0) {
             $this->command?->warn("{$unmapped} cửa hàng chưa xác định được tỉnh/thành (province_code để trống).");
@@ -53,6 +66,7 @@ class ContentSeeder extends Seeder
         foreach (Snapshot::read('stores') as $index => $row) {
             $province = Provinces::fromLegacyName($row['province'] ?? null);
             $unmapped += $province === null ? 1 : 0;
+            $phone = Vn::normalizePhone($row['phone'] ?? null) ?? ($row['phone'] ?: null);
 
             Store::query()->updateOrCreate(['slug' => $row['slug']], [
                 'name' => $row['name'],
@@ -60,13 +74,22 @@ class ContentSeeder extends Seeder
                 'region' => $row['region'],
                 'province_code' => $province,
                 'address' => $row['address'],
-                'phone' => Vn::normalizePhone($row['phone'] ?? null) ?? ($row['phone'] ?: null),
+                'phone' => $phone,
                 'opening_hours' => $row['opening_hours'] ?: null,
                 'latitude' => $row['latitude'],
                 'longitude' => $row['longitude'],
                 'map_url' => $row['map_url'] ?: null,
                 'image_path' => Snapshot::image($row['image'] ?? null),
-                'description' => $row['description'] ?: null,
+                // Written from the store's own fields: the snapshot description is toshiko.vn's text.
+                'description' => StoreCopy::describe([
+                    'slug' => $row['slug'],
+                    'name' => $row['name'],
+                    'type' => $row['type'],
+                    'address' => $row['address'],
+                    'province' => Provinces::name($province),
+                    'phone' => $phone,
+                    'opening_hours' => $row['opening_hours'] ?: null,
+                ]),
                 'is_active' => true,
                 'sort_order' => $row['sort_order'] ?? $index,
             ]);
@@ -81,13 +104,14 @@ class ContentSeeder extends Seeder
 
         foreach (Snapshot::read('pages') as $index => $row) {
             $slugs[] = $row['slug'];
+            $rewrite = Snapshot::rewrite('pages', $row['slug']);
 
             Page::query()->updateOrCreate(['slug' => $row['slug']], [
-                'title' => $row['title'],
-                'content' => Snapshot::html($row['content_html']),
+                'title' => Snapshot::rewriteText($rewrite, 'title', $row['title']) ?? $row['title'],
+                'content' => $this->rewrittenHtml($rewrite, $row['content_html']),
                 'footer_group' => $row['footer_group'] ?: null,
-                'meta_title' => $row['meta_title'] ?: null,
-                'meta_description' => $row['meta_description'] ?: null,
+                'meta_title' => Snapshot::rewriteText($rewrite, 'meta_title', $row['meta_title'] ?: null),
+                'meta_description' => Snapshot::rewriteText($rewrite, 'meta_description', $row['meta_description'] ?: null),
                 'is_active' => true,
                 'sort_order' => $row['sort_order'] ?? ($index + 1) * 10,
             ]);
@@ -128,20 +152,35 @@ class ContentSeeder extends Seeder
         }
 
         foreach (Snapshot::read('posts') as $row) {
+            $rewrite = Snapshot::rewrite('posts', $row['slug']);
+
             Post::query()->updateOrCreate(['slug' => $row['slug']], [
                 'post_category_id' => ($categories[$row['category_slug']] ?? null)?->id,
-                'title' => $row['title'],
-                'excerpt' => $row['excerpt'] ?: null,
-                'content' => Snapshot::html($row['content_html']),
+                'title' => Snapshot::rewriteText($rewrite, 'title', $row['title']) ?? $row['title'],
+                'excerpt' => Snapshot::rewriteText($rewrite, 'excerpt', $row['excerpt'] ?: null),
+                'content' => $this->rewrittenHtml($rewrite, $row['content_html']),
                 'image_path' => Snapshot::image($row['cover_image'] ?? null),
                 'author_name' => 'Toshiko',
                 'is_published' => true,
                 'published_at' => $row['published_at'],
-                'meta_title' => $row['meta_title'] ?: null,
-                'meta_description' => $row['meta_description'] ?: null,
+                'meta_title' => Snapshot::rewriteText($rewrite, 'meta_title', $row['meta_title'] ?: null),
+                'meta_description' => Snapshot::rewriteText($rewrite, 'meta_description', $row['meta_description'] ?: null),
                 'source_url' => $row['source_url'] ?? null,
             ]);
         }
+    }
+
+    /**
+     * The overlay's content_html when it has one, else the snapshot HTML. The column is not
+     * nullable: an emptied overlay falls back to the snapshot.
+     *
+     * @param  array<string, mixed>|null  $rewrite
+     */
+    private function rewrittenHtml(?array $rewrite, ?string $snapshotHtml): string
+    {
+        $html = Snapshot::rewriteText($rewrite, 'content_html', null);
+
+        return (string) ($html !== null ? Snapshot::rewriteHtml($html) : null) ?: (string) Snapshot::html($snapshotHtml);
     }
 
     private function banners(): void
