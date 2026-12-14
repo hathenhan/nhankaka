@@ -16,7 +16,7 @@
   /* nền sân khấu là tím thương hiệu; lớp #light (nền sáng) phủ lên trên và khép lại thành "vầng trăng" ở cảnh kết */
   #stage { position: relative; overflow: hidden; background: var(--purple); font-family: "Be Vietnam Pro", system-ui, sans-serif; }
   #stage > * { position: absolute; }
-  #sky, #light, #back, #fx, #end { left: 0; top: 0; width: 100%; height: 100%; }
+  #sky, #light, #back, #mascot, #fx, #end { left: 0; top: 0; width: 100%; height: 100%; }
   #bg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
   #top { display: flex; flex-direction: column; align-items: center; justify-content: center; }
   .phase { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
@@ -35,7 +35,6 @@
   .slogan .au { color: var(--gold); }
   #url { display: flex; align-items: center; justify-content: center; }
   #url span { background: var(--gold); color: var(--deep); font-family: "Montserrat", sans-serif; font-weight: 800; letter-spacing: -0.01em; border-radius: 24px; box-shadow: 0 8px 0 rgba(36, 19, 47, 0.38); }
-  #toshi svg { display: block; overflow: visible; }
   #play { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(27, 18, 38, 0.6); color: #fff; font: 600 22px "Be Vietnam Pro", system-ui, sans-serif; cursor: pointer; z-index: 10; }
 </style>
 </head>
@@ -44,7 +43,7 @@
   <svg id="sky" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
   <div id="light"><svg id="bg" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg></div>
   <svg id="back" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
-  <div id="toshi"></div>
+  <canvas id="mascot" aria-label="Toshi, mascot của Toshiko"></canvas>
   <div id="top"></div>
   <div id="end"></div>
   <div id="url"><span>toshiko.vn</span></div>
@@ -52,7 +51,8 @@
 </div></div>
 <button id="play" type="button">▶ Bấm để phát có tiếng</button>
 
-<script src="toshi.js"></script>
+<script src="assets/mascot/layers.js"></script>
+<script src="mascot_rig.js"></script>
 <script src="assets/timeline.js"></script>
 <script>
 (function () {
@@ -60,37 +60,44 @@
   const TL = window.TOSHI_TIMELINE;
   const Q = new URLSearchParams(location.search);
   const WIDE = Q.get('layout') === 'wide';
-  const C = Toshi.C;
+  const C = { purple: '#5B2982', deep: '#3E1A5C', ink: '#24132F', gold: '#FBB61B', goldLight: '#FFCC60', goldDark: '#EAA222', tint: '#F1EAF7' };
 
   // ---------------------------------------------------------------- bố cục
-  // end = cảnh kết theo Brand Kit: logo dọc "vàng + chữ trắng" trên nền tím toshiko-purple,
-  //       logo rộng 25–35% khung (bản dọc 33,5%, bản ngang 30%; lúc "nảy" theo nhạc vẫn dưới 35%), quanh logo chừa vùng an toàn = chiều cao viên kim cương.
+  // moon = "vầng trăng" sáng sau lưng mascot ở cảnh kết (mascot có nhiều mảng tím nên luôn đứng trên nền sáng).
+  // end  = cảnh kết theo Brand Kit: logo dọc "vàng + chữ trắng" trên nền tím toshiko-purple, logo rộng 25–35% khung
+  //        (bản dọc 33,5%, bản ngang 30%; lúc "nảy" theo nhạc vẫn dưới 35%), quanh logo chừa vùng an toàn = chiều cao viên kim cương.
   const L = WIDE
-    ? { W: 1920, H: 1080, toshi: { left: 190, top: 166, s: 0.8 }, top: { left: 1010, top: 270, width: 800, height: 470 },
-        end: { cx: 1475, logoW: 576, logoTop: 268, sloganTop: 596, sloganSize: 50, urlTop: 716, moonR: 452 } }
-    : { W: 1080, H: 1920, toshi: { left: 80, top: 592, s: 0.92 }, top: { left: 0, top: 205, width: 1080, height: 410 },
-        end: { cx: 540, logoW: 362, logoTop: 214, sloganTop: 426, sloganSize: 58, urlTop: 1662, moonR: 520 } };
+    ? { W: 1920, H: 1080, moon: { x: 590, y: 552, r: 462 }, top: { left: 1010, top: 270, width: 800, height: 470 },
+        end: { cx: 1475, logoW: 576, logoTop: 268, sloganTop: 596, sloganSize: 50, urlTop: 716 } }
+    : { W: 1080, H: 1920, moon: { x: 540, y: 1093, r: 520 }, top: { left: 0, top: 150, width: 1080, height: 410 },
+        end: { cx: 540, logoW: 362, logoTop: 214, sloganTop: 426, sloganSize: 58, urlTop: 1662 } };
   const LOGO_SRC = 'assets/brand/toshiko-logo-doc-vang-chutrang.png';   // file gốc trong Brand Kit (2771 x 1188), không vẽ lại
   const LOGO_AR = 2771 / 1188;
   const E = L.end;
   E.logoH = E.logoW / LOGO_AR;
   E.clear = 0.27 * E.logoH;                                              // chiều cao viên kim cương = 316/1188 chiều cao logo
+  const MOON = L.moon;
+  // Mascot: hình tròn nhỏ nhất bao trọn nhân vật có tâm (584, 642), bán kính 651 px trên ảnh gốc -> đặt gọn trong vầng trăng
+  const ENC = { x: 584, y: 642, r: 651 };
+  const S = (MOON.r - 22) / ENC.r;
+  const VIEW = { scale: S, x: MOON.x - ENC.x * S, y: MOON.y - ENC.y * S };
+  const sx = (x) => VIEW.x + x * S, sy = (y) => VIEW.y + y * S;        // điểm ảnh gốc của mascot -> toạ độ sân khấu
+  const PT = MascotRig.POINTS;
+  const JUMP = WIDE ? { h: 104, stretch: 0.04 } : { h: 196, stretch: 0.06 };   // bản ngang ít khoảng trống phía trên hơn
   const stage = document.getElementById('stage');
   stage.style.width = L.W + 'px'; stage.style.height = L.H + 'px';
-  const toshiEl = document.getElementById('toshi');
-  Object.assign(toshiEl.style, { left: L.toshi.left + 'px', top: L.toshi.top + 'px', width: 1000 * L.toshi.s + 'px', height: 1100 * L.toshi.s + 'px' });
   const topEl = document.getElementById('top');
   Object.assign(topEl.style, { left: L.top.left + 'px', top: L.top.top + 'px', width: L.top.width + 'px', height: L.top.height + 'px' });
   const urlEl = document.getElementById('url');
   Object.assign(urlEl.style, { left: E.cx - 400 + 'px', top: E.urlTop + 'px', width: '800px' });
   Object.assign(urlEl.firstElementChild.style, { fontSize: '48px', padding: '20px 44px 22px' });
-  // toạ độ sân khấu của một điểm trong hệ toạ độ mascot (viewBox 1000 x 1100)
-  const sx = (x) => L.toshi.left + x * L.toshi.s, sy = (y) => L.toshi.top + y * L.toshi.s;
+  let rig = null;
 
   // ---------------------------------------------------------------- toán
   const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
   const lerp = (a, b, t) => a + (b - a) * t;
   const prog = (t, a, b) => clamp((t - a) / (b - a));
+  const smooth = (a, b, x) => { const k = prog(x, a, b); return k * k * (3 - 2 * k); };
   const easeOut = (t) => 1 - Math.pow(1 - t, 3);
   const easeIn = (t) => t * t * t;
   const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -98,142 +105,127 @@
   const TAU = Math.PI * 2;
   const wobble = (tau, f = 3, d = 6) => (tau < 0 ? 0 : Math.exp(-d * tau) * Math.sin(TAU * f * tau));   // dao động tắt dần
   const bump = (t, t0, dur) => { const p = (t - t0) / dur; return p <= 0 || p >= 1 ? 0 : Math.sin(Math.PI * p); };
+  const pulse = (t, t0, d = 6) => (t <= t0 ? 0 : 1.2 * Math.exp(-d * (t - t0)) * (1 - Math.exp(-45 * (t - t0))));   // nảy lên nhanh rồi lắng xuống
+  const inside = (t, a, b) => t >= a && t < b;
+  const r1 = (v) => Math.round(v * 10) / 10;
   function rngFactory(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let x = Math.imul(s ^ (s >>> 15), 1 | s); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; }
+  // ngôi sao bốn cánh và trái tim (hình trang trí; không phải logo)
+  function star4(cx, cy, R, k) {
+    const q = R * (k == null ? 0.2 : k);
+    return `M${r1(cx)} ${r1(cy - R)}Q${r1(cx + q)} ${r1(cy - q)} ${r1(cx + R)} ${r1(cy)}Q${r1(cx + q)} ${r1(cy + q)} ${r1(cx)} ${r1(cy + R)}Q${r1(cx - q)} ${r1(cy + q)} ${r1(cx - R)} ${r1(cy)}Q${r1(cx - q)} ${r1(cy - q)} ${r1(cx)} ${r1(cy - R)}Z`;
+  }
+  const heartPath = (s) => `M0 ${r1(0.92 * s)}C${r1(-1.55 * s)} ${r1(-0.15 * s)} ${r1(-0.78 * s)} ${r1(-1.22 * s)} 0 ${r1(-0.42 * s)}C${r1(0.78 * s)} ${r1(-1.22 * s)} ${r1(1.55 * s)} ${r1(-0.15 * s)} 0 ${r1(0.92 * s)}Z`;
 
   // ---------------------------------------------------------------- mốc thời gian (giây)
   const V = {}; TL.voice.forEach((v) => (V[v.id] = v));
   const vt = (id, d = 0) => (V[id] ? V[id].start + d : d);
   const T = {
-    pop: 1.0,
-    waveUp: 1.72, wave0: 2.0, waveEnd: 3.5,
+    pop: 1.0,                     // ngôi sao chạm đất, Toshi bật ra
+    wave0: 2.0, waveEnd: 3.5,     // vẫy tay chào: mỗi phách một cái
     hop: 4.22,                    // nhún nhảy khi xưng tên "Toshi"
-    lucky0: 4.95, lucky1: 6.2,    // dáng mèo may mắn + nháy mắt
-    show: 6.78, glint: 7.6,       // khoe "đôi tay vàng" (lấp lánh ở chữ "vàng")
-    knead0: 8.0, knead1: 10.0,    // nhào bột mát-xa: mỗi phách một nhịp
-    jump: 10.62, land: 11.05,     // nhảy lên, đáp xuống giơ hai tay -> hiện logo
+    like0: 4.95, like1: 6.2,      // nhấc ngón cái + nháy mắt (chữ "đồng hành")
+    heart: 7.5, heart2: 8.0,      // chữ "trái tim": trái tim trên ngực đập hai nhịp
+    icons: [8.5, 9.0, 9.5],       // ba biểu tượng sản phẩm nảy lần lượt theo phách
+    all: 10.0,                    // cả ba cùng nảy
+    jump: 10.62, land: 11.05,     // nhảy lên, đáp xuống -> hiện logo
     settle: 13.4, final: 14.0, end: TL.duration,
   };
-  const KNEADS = []; for (let t = T.knead0; t <= T.knead1 + 1e-6; t += 0.5) KNEADS.push(t);
 
-  // ---------------------------------------------------------------- tư thế tay
-  const REST = { sx: 110, sy: 690, angle: 9, len: 150, bend: 0, pawAng: 171, scale: 1, pads: false, front: false };
-  const UP = { sx: 142, sy: 716, angle: 137, len: 286, bend: 104, pawAng: 14, scale: 1.08, pads: true, front: true };
-  const SHOW = { sx: 140, sy: 708, angle: 44, len: 176, bend: 26, pawAng: 8, scale: 1.12, pads: true, front: false };
-  const KNEAD = { sx: 138, sy: 706, angle: -21, len: 160, bend: 0, pawAng: 0, scale: 0.96, pads: true, front: false };
-  function mixArm(a, b, p) {
-    const o = {};
-    for (const k of ['sx', 'sy', 'angle', 'len', 'bend', 'pawAng', 'scale']) o[k] = lerp(a[k], b[k], p);
-    o.pads = p > 0.5 ? b.pads : a.pads; o.front = p > 0.5 ? b.front : a.front;
-    return o;
-  }
-  // track: [[t0, t1, trạng thái, hàm ease]] — chuyển dần sang trạng thái mới trong khoảng [t0, t1]
-  function track(keys, init, t) {
-    let cur = init;
-    for (const [t0, t1, to, ease] of keys) {
-      if (t <= t0) break;
-      const p = (ease || easeInOut)(prog(t, t0, t1));
-      cur = mixArm(cur, to, p);
-    }
-    return cur;
-  }
-  const ARM_B = [[T.waveUp, T.wave0, UP, backOut], [T.waveEnd + 0.05, 3.95, REST], [T.lucky0, T.lucky0 + 0.32, UP, backOut], [T.lucky1 + 0.1, T.show, REST], [T.show, T.show + 0.34, SHOW, backOut], [7.8, T.knead0, KNEAD], [T.knead1 + 0.3, T.jump, REST], [T.jump + 0.12, T.land, UP, backOut]];
-  const ARM_A = [[T.show, T.show + 0.34, SHOW, backOut], [7.8, T.knead0, KNEAD], [T.knead1 + 0.3, T.jump, REST], [T.jump + 0.12, T.land, UP, backOut], [T.settle, T.settle + 0.42, REST]];
-
-  const BLINKS = [1.62, 3.72, 4.7, 6.55, 7.3, 10.5, 12.7, 15.1];
-  const blink = (t) => { let o = 1; for (const b of BLINKS) { const p = (t - b) / 0.17; if (p > 0 && p < 1) o = Math.min(o, Math.abs(1 - 2 * p)); } return o; };
-  const inside = (t, a, b) => t >= a && t < b;
+  const BLINKS = [1.62, 3.72, 4.7, 6.55, 8.28, 10.5, 12.7, 15.1];
+  const blink = (t) => { let o = 0; for (const b of BLINKS) { const p = (t - b) / 0.17; if (p > 0 && p < 1) o = Math.max(o, 1 - Math.abs(1 - 2 * p)); } return smooth(0.15, 0.45, o); };
+  const talking = (t) => { let o = 0; for (const v of TL.voice) o = Math.max(o, prog(t, v.start - 0.07, v.start + 0.03) * (1 - prog(t, v.start + v.dur + 0.02, v.start + v.dur + 0.2))); return o; };
+  // các khoảng có nét lấp lánh cạnh bàn tay: lúc vẫy chào, lúc nháy mắt, và cảnh kết
+  const SPARK = [[T.pop + 0.24, T.waveEnd + 0.1], [5.2, T.like1 + 0.1], [T.land + 0.08, T.end + 1]];
 
   // ---------------------------------------------------------------- tư thế Toshi tại thời điểm t
   function poseAt(t) {
     const f = clamp(Math.floor(t * TL.fps), 0, TL.lip.length - 1);
     const fr = t * TL.fps - f;
     const lip = lerp(TL.lip[f], TL.lip[Math.min(f + 1, TL.lip.length - 1)], fr);
-
-    const p = { cushion: true, shadow: true };
-    // --- xuất hiện: phóng to từ đệm, co giãn đàn hồi
+    const p = { icons: [0, 0, 0], spark: [0, 0, 0] };
+    // --- xuất hiện: phóng to từ điểm đứng, co giãn đàn hồi
     const tp = t - T.pop;
     const grow = tp < 0 ? 0 : easeOut(clamp(tp / 0.16));
     const q = wobble(tp, 3, 6);
-    let sY = grow * (1 + 0.24 * q), sX = grow * (1 - 0.15 * q);
-    let dy = 0, cush = 0;
+    let sY = grow * (1 + 0.16 * q), sX = grow * (1 - 0.1 * q);
+    let dy = 0, air = 0;
     // --- nhịp thở + nhún theo nhạc
-    const breath = Math.sin(TAU * 0.5 * t);
-    sY *= 1 + 0.008 * breath; sX *= 1 - 0.004 * breath;
+    p.breath = tp > 0.6 ? Math.sin(TAU * 0.5 * t) : 0;
     const beatPulse = (a, b, amt) => { if (!inside(t, a, b)) return; const ph = ((t - a) % 0.5) / 0.5; const k = Math.exp(-5 * ph) * amt; sY *= 1 - k; sX *= 1 + 0.6 * k; };
-    beatPulse(T.wave0, T.waveEnd, 0.035); beatPulse(T.land + 0.45, T.settle, 0.03);
-    // --- cú nhún nhảy nhỏ (xưng tên) và cú nhảy lớn (sang cảnh logo)
-    const hop = (t0, up, h) => {
-      const pre = bump(t, t0 - 0.16, 0.16); sY *= 1 - 0.09 * pre; sX *= 1 + 0.06 * pre;
+    beatPulse(T.wave0, T.waveEnd, 0.03); beatPulse(T.heart2, T.all + 0.4, 0.016); beatPulse(T.land + 0.45, T.settle, 0.026);
+    // --- cú nhún nhảy nhỏ (xưng tên) và cú nhảy lớn (sang cảnh logo); h tính theo điểm ảnh gốc
+    const hop = (t0, up, h, st) => {
+      const pre = bump(t, t0 - 0.16, 0.16); sY *= 1 - 0.06 * pre; sX *= 1 + 0.04 * pre;
       const pj = (t - t0) / up;
-      if (pj > 0 && pj < 1) { dy -= h * Math.sin(Math.PI * pj); sY *= 1 + 0.07 * Math.sin(Math.PI * pj); sX *= 1 - 0.045 * Math.sin(Math.PI * pj); }
-      const w = wobble(t - (t0 + up), 3.2, 7); sY *= 1 - 0.1 * w * (t > t0 + up ? 1 : 0) - (t > t0 + up ? 0.1 * Math.exp(-9 * (t - t0 - up)) : 0); sX *= 1 + (t > t0 + up ? 0.07 * Math.exp(-9 * (t - t0 - up)) : 0);
-      if (t > t0 + up) cush = Math.max(cush, Math.exp(-7 * (t - t0 - up)));
+      if (pj > 0 && pj < 1) { const a = Math.sin(Math.PI * pj); dy -= h * a; air = Math.max(air, a * Math.min(1, h / 150)); sY *= 1 + st * a; sX *= 1 - 0.66 * st * a; }
+      if (t > t0 + up) { const k = Math.exp(-9 * (t - t0 - up)); sY *= 1 - 0.06 * wobble(t - t0 - up, 3.2, 7) - 0.065 * k; sX *= 1 + 0.045 * k; }
     };
-    hop(T.hop, 0.34, 46); hop(T.jump, T.land - T.jump, 150);
-    if (tp > 0) cush = Math.max(cush, 0.9 * Math.exp(-6 * tp) * Math.abs(Math.cos(TAU * 3 * tp)));
-    p.squashX = sX; p.squashY = sY; p.dy = dy; p.cushionSquash = clamp(cush);
+    hop(T.hop, 0.34, 54, 0.06); hop(T.jump, T.land - T.jump, JUMP.h, JUMP.stretch);
+    p.sx = sX; p.sy = sY; p.y = dy; p.air = air; p.grow = grow;
+    p.lean = (tp > 0.5 ? 0.9 * Math.sin(TAU * 0.25 * t + 0.4) : 0) + (inside(t, T.wave0, T.waveEnd) ? 1.1 * Math.sin(TAU * 1 * (t - T.wave0)) : 0) + 5 * wobble(tp, 2.6, 5);
 
-    // --- tay
-    let a = track(ARM_A, REST, t), b = track(ARM_B, REST, t);
-    const wave = (arm, t0, t1, freq, amp, lag) => {
-      if (!inside(t, t0, t1 + 0.3)) return;
-      const env = prog(t, t0 - 0.1, t0 + 0.1) * (1 - prog(t, t1, t1 + 0.3));
-      arm.angle += env * amp * Math.sin(TAU * freq * (t - t0) + Math.PI / 2) - env * amp * 0.2;
-      arm.pawAng += env * amp * 1.5 * Math.sin(TAU * freq * (t - t0) + Math.PI / 2 - lag);
+    // --- tay vẫy: xoay quanh vai, bàn tay gập trễ một nhịp
+    let arm = 9 * wobble(tp, 3, 5), hand = 12 * wobble(tp - 0.04, 3, 5);
+    const wave = (t0, t1, freq, aArm, aHand, lag) => {
+      if (!inside(t, t0 - 0.12, t1 + 0.3)) return;
+      const env = prog(t, t0 - 0.12, t0 + 0.08) * (1 - prog(t, t1, t1 + 0.3));
+      const ph = TAU * freq * (t - t0);
+      arm += env * (0.3 * aArm + aArm * Math.sin(ph)); hand += env * aHand * Math.sin(ph - lag);
     };
-    wave(b, T.wave0, T.waveEnd - 0.12, 2, 12, 0.9);                 // vẫy chào: mỗi phách một cái
-    wave(b, T.lucky0 + 0.35, T.lucky1, 2, 7, 0.9);                  // dáng mèo vẫy khách
-    wave(b, T.land + 0.5, T.settle, 2, 5, 0.6); wave(a, T.land + 0.5, T.settle, 2, 5, 0.6);
-    wave(b, T.settle + 0.3, T.end + 1, 1, 9, 0.9);                  // vẫy chậm lúc kết
-    const glint = bump(t, T.glint - 0.05, 0.36);                    // đôi tay "loé sáng" ở chữ "vàng"
-    a.scale *= 1 + 0.13 * glint; b.scale *= 1 + 0.13 * glint;
-    let headBob = 0;
-    KNEADS.forEach((tk, i) => {                                      // nhào bột: trái, phải, trái...
-      const press = bump(t, tk - 0.06, 0.34);
-      const arm = i % 2 === 0 ? a : b, other = i % 2 === 0 ? b : a;
-      if (inside(t, T.knead0 - 0.1, T.knead1 + 0.45)) { arm.len += 32 * press; arm.scale *= 1 - 0.07 * press; other.len -= 16 * press; other.scale *= 1 + 0.04 * press; headBob += 5 * press; }
-    });
-    p.armA = a; p.armB = b;
+    wave(T.wave0, T.waveEnd - 0.12, 2, 7, 14, 0.9);                 // vẫy chào
+    wave(T.land + 0.5, T.settle, 2, 4.5, 9, 0.7);                   // mừng rỡ ở cảnh logo
+    wave(T.settle + 0.3, T.end + 1, 1, 6, 12, 0.9);                 // vẫy chậm lúc kết
+    arm += -6 * bump(t, T.jump, T.land - T.jump) + 8 * wobble(t - T.land, 3, 6);
+    arm += 3 * easeInOut(prog(t, T.like0, T.like0 + 0.3)) * (1 - easeInOut(prog(t, T.like1, T.like1 + 0.4)));
 
-    // --- đầu, tai, đuôi
-    let tilt = 2.2 * Math.sin(TAU * 0.42 * t + 0.6);
-    tilt += 5 * prog(t, T.waveUp, T.wave0) * (1 - prog(t, T.waveEnd, 3.9)) + (inside(t, T.wave0, T.waveEnd) ? 2 * Math.sin(TAU * 2 * (t - T.wave0)) : 0);
-    tilt += 6 * easeInOut(prog(t, T.lucky0, T.lucky0 + 0.3)) * (1 - easeInOut(prog(t, T.lucky1, T.lucky1 + 0.4)));
-    tilt += -4 * prog(t, 3.8, 4.1) * (1 - prog(t, 4.6, 4.95));
-    tilt += 5 * easeInOut(prog(t, T.settle + 0.3, T.settle + 0.7));
-    if (inside(t, T.knead0, T.knead1 + 0.3)) tilt += 2.5 * Math.sin(TAU * 1 * (t - T.knead0));
-    p.headTilt = tilt * (tp > 0.2 ? 1 : 0);
-    p.headDy = headBob - 0.02 * dy + 10 * wobble(tp, 3, 6);
-    const twitch = wobble(t - 3.3, 7, 9) + wobble(t - 6.4, 7, 9) + wobble(t - 12.3, 7, 9) + wobble(t - 15.3, 7, 9);
-    p.earL = 7 * twitch - 9 * wobble(tp, 3.4, 5) - 0.05 * dy; p.earR = -5 * twitch + 9 * wobble(tp, 3.4, 5) + 0.05 * dy;
-    const excited = prog(t, T.land, T.land + 0.3) * (1 - prog(t, T.settle, T.settle + 0.5));
-    const showing = easeInOut(prog(t, T.show - 0.08, T.show + 0.22)) * (1 - easeInOut(prog(t, 7.75, 8.0)));
-    p.tail = 7 * Math.sin(TAU * 0.55 * t) * (1 - showing) - 30 * showing + 9 * excited * Math.sin(TAU * 2.5 * t) + 14 * wobble(tp, 2.6, 4) + 0.06 * dy;
-    p.pendant = 12 * wobble(tp, 2.2, 3.5) + 14 * wobble(t - T.hop - 0.34, 2.2, 3.5) + 18 * wobble(t - T.land, 2.2, 3.2) + (inside(t, T.wave0, T.waveEnd) ? 4 * Math.sin(TAU * 2 * (t - T.wave0)) : 0);
+    // --- đầu
+    let tilt = 1.5 * Math.sin(TAU * 0.42 * t + 0.6);
+    tilt += inside(t, T.wave0, T.waveEnd) ? 1.6 * Math.sin(TAU * 2 * (t - T.wave0)) : 0;
+    tilt += -3.2 * easeInOut(prog(t, 3.8, 4.1)) * (1 - easeInOut(prog(t, 4.6, 4.95)));
+    tilt += 3 * easeInOut(prog(t, T.like0, T.like0 + 0.3)) * (1 - easeInOut(prog(t, T.like1, T.like1 + 0.4)));
+    tilt += -2.4 * easeInOut(prog(t, T.heart - 0.3, T.heart)) * (1 - easeInOut(prog(t, T.all + 0.2, T.all + 0.5)));
+    tilt += 2.6 * easeInOut(prog(t, T.settle + 0.3, T.settle + 0.7));
+    p.headTilt = clamp(tilt, -5, 5) * (tp > 0.2 ? 1 : 0);
+    let nod = 0;
+    for (const tk of [T.heart, T.heart2, ...T.icons, T.all]) nod += 4 * bump(t, tk - 0.04, 0.3);
+    p.headDy = 9 * wobble(tp, 3, 6) + nod - 0.02 * dy;
+    // tay vẫy né nhẹ khi đầu nghiêng về phía nó
+    p.arm = arm + Math.max(0, p.headTilt) * 0.8; p.hand = hand;
 
-    // --- mắt, miệng
+    // --- mắt, mày, miệng
     const bl = blink(t);
-    const happy = inside(t, T.pop, T.pop + 0.5) || inside(t, 2.92, 3.42) || inside(t, T.knead0 + 0.45, T.knead1 + 0.05) || inside(t, T.land - 0.05, T.land + 0.42);
-    const wink = inside(t, T.lucky0 + 0.3, T.lucky1 - 0.05) || inside(t, 13.74, 14.72);
-    p.happyL = happy; p.happyR = happy || wink;
-    p.eyeL = bl; p.eyeR = bl;
-    p.lookX = 0.5 * Math.sin(TAU * 0.2 * t); p.lookY = -0.3;
-    let m = lip;
-    if (inside(t, T.pop + 0.05, T.pop + 0.5)) m = Math.max(m, 0.75);                  // "yay" lúc bật ra
-    if (inside(t, T.land - 0.05, T.land + 0.42)) m = Math.max(m, 0.85);
-    if (wink) m = Math.max(m, 0.35);
-    if (inside(t, 14.0, T.end)) m = Math.max(m, 0.3 * prog(t, 14.0, 14.2));
+    const span = (a, b) => prog(t, a, a + 0.07) * (1 - prog(t, b - 0.07, b));          // vào / ra trong 2 khung hình
+    const happy = Math.max(inside(t, T.pop - 0.01, T.pop + 0.42) ? 1 - prog(t, T.pop + 0.35, T.pop + 0.42) : 0, span(2.92, 3.42), span(T.land - 0.05, T.land + 0.42));
+    const wink = Math.max(span(T.like0 + 0.3, T.like1 - 0.05), span(13.74, 14.72));
+    p.eyeL = happy > 0 ? happy : bl; p.eyeLStyle = happy > 0 ? 'happy' : 'closed';
+    p.eyeR = Math.max(happy, wink) > 0 ? Math.max(happy, wink) : bl; p.eyeRStyle = Math.max(happy, wink) > 0 ? 'happy' : 'closed';
+    p.brow = 5 * happy + 5 * bump(t, T.hop - 0.12, 0.55) + 3 * wink + 4 * bump(t, T.heart - 0.1, 0.6);
+    const talk = talking(t);
+    let m = lerp(0.68, 0.1 + 1.02 * lip, talk);                     // lúc im: miệng cười mở vừa; lúc nói: theo âm lượng giọng
+    if (inside(t, T.pop + 0.02, T.pop + 0.5)) m = Math.max(m, 1.12);  // "yay" lúc bật ra
+    if (inside(t, T.land - 0.05, T.land + 0.42)) m = Math.max(m, 1.12);
+    if (wink > 0) m = Math.max(m, lerp(m, 0.85, wink));
+    if (t >= T.final) m = lerp(m, 1, prog(t, T.final, T.final + 0.2));
     p.mouth = m;
-    p.blush = 1;
 
-    // --- ngôi sao: bay lên khỏi đầu, lấp lánh theo nhạc
-    const sp = clamp(tp / 0.5);
-    p.starScale = tp < 0 ? 0 : backOut(clamp(tp / 0.42), 2.6);
-    p.starDy = (1 - easeOut(sp)) * 230 + 7 * Math.sin(TAU * 0.6 * t) - 0.35 * dy;
-    p.starRot = 7 * Math.sin(TAU * 0.33 * t) + 180 * (1 - easeOut(clamp(tp / 0.7))) + 360 * easeInOut(prog(t, T.final, T.final + 0.7));
-    const glowAt = (t0, amt, d = 2.6) => (t >= t0 ? amt * Math.exp(-d * (t - t0)) : 0);
-    p.starGlow = clamp(glowAt(T.pop, 1) + glowAt(T.hop + 0.1, 0.8) + glowAt(T.lucky0 + 0.3, 0.9, 1.6) + glowAt(T.land, 0.9) + glowAt(13.5, 0.6, 4) + glowAt(13.75, 0.7, 4) + glowAt(T.final, 1, 1.1) + 0.12);
-    p.sparkle = tp < 0.3 ? 0 : 0.55 + 0.45 * Math.sin(TAU * 1.3 * t);
+    // --- trái tim và ba biểu tượng trên bụng
+    p.heart = clamp(pulse(t, T.heart, 5) + 0.85 * pulse(t, T.heart2, 5) + 0.5 * pulse(t, T.all, 5));
+    T.icons.forEach((ti, i) => { p.icons[i] = clamp(pulse(t, ti, 5.5) + 0.85 * pulse(t, T.all, 5.5)); });
+    // --- ngón cái
+    p.thumb = 9 * easeInOut(prog(t, T.like0, T.like0 + 0.24)) * (1 - easeInOut(prog(t, T.like1, T.like1 + 0.3))) + 5 * wobble(t - T.like0 - 0.24, 3, 6) + 8 * pulse(t, T.all, 5);
+    // --- khăn bay: mạnh hơn khi vừa chuyển động
+    const gust = (t0, amt, d = 2.6) => (t >= t0 ? amt * Math.exp(-d * (t - t0)) : 0);
+    p.cape = TAU * 0.85 * t; p.capeAmp = (tp > 0 ? 0.5 : 0) + gust(T.pop, 1.3) + gust(T.hop + 0.3, 0.8) + gust(T.land, 1.5) + (inside(t, T.wave0, T.waveEnd) ? 0.25 : 0);
+    // --- nét lấp lánh cạnh bàn tay
+    for (let i = 0; i < 3; i++) {
+      let k = 0;
+      for (const [a, b] of SPARK) {
+        if (t < a || t > b + 0.2) continue;
+        const pin = clamp((t - a - 0.06 * i) / 0.24);
+        k = Math.max(k, (pin <= 0 ? 0 : backOut(pin, 2.6)) * (1 - easeIn(prog(t, b, b + 0.2))) * (1 + 0.09 * Math.sin(TAU * 2 * t - i * 1.1)));
+      }
+      p.spark[i] = k;
+    }
     p.hidden = tp < 0;
     return p;
   }
@@ -242,9 +234,8 @@
   const bg = document.getElementById('bg');
   bg.setAttribute('viewBox', `0 0 ${L.W} ${L.H}`);
   const lightEl = document.getElementById('light');
-  const center = { x: sx(500), y: sy(600) };
+  const center = { x: MOON.x, y: MOON.y };
   // "vầng trăng": ở cảnh kết, nền sáng khép lại thành hình tròn sau lưng Toshi, phần còn lại là tím thương hiệu
-  const MOON = { x: sx(500), y: sy(545), r: E.moonR };
   const RMAX = Math.max(Math.hypot(MOON.x, MOON.y), Math.hypot(L.W - MOON.x, MOON.y), Math.hypot(MOON.x, L.H - MOON.y), Math.hypot(L.W - MOON.x, L.H - MOON.y)) + 12;
   lightEl.style.background = `radial-gradient(circle ${RMAX.toFixed(0)}px at ${MOON.x}px ${MOON.y}px, #FFFFFF 0%, #F9F5FC 36%, #F1EAF7 70%, #E5D9EE 100%)`;
   const IRIS = { t0: T.jump + 0.06, t1: T.land + 0.1 };
@@ -258,10 +249,12 @@
   for (let i = 0; i < NB; i++) {
     let x, y, tries = 0;
     do { x = 60 + rnd() * (L.W - 120); y = 80 + rnd() * (L.H - 160); tries++; }
-    while (tries < 40 && (Math.hypot((x - center.x) / 1.0, (y - center.y) / 1.25) < 430 * L.toshi.s || (x > L.top.left + 40 && x < L.top.left + L.top.width - 40 && y > L.top.top - 10 && y < L.top.top + L.top.height + 10)));
+    while (tries < 60 && (Math.hypot(x - center.x, (y - center.y) / 1.12) < 640 * S || (x > L.top.left + 40 && x < L.top.left + L.top.width - 40 && y > L.top.top - 10 && y < L.top.top + L.top.height + 10)));
     bgStars.push({ x, y, r: 10 + rnd() * 22, f: 0.25 + rnd() * 0.5, ph: rnd() * TAU, gold: rnd() < 0.62, drift: 6 + rnd() * 14 });
   }
-  function renderBg(t) {
+  const sky = document.getElementById('sky'); sky.setAttribute('viewBox', `0 0 ${L.W} ${L.H}`);
+  const back = document.getElementById('back'); back.setAttribute('viewBox', `0 0 ${L.W} ${L.H}`);
+  function renderBg(t, p) {
     const ir = irisR(t);
     lightEl.style.clipPath = ir == null ? 'none' : `circle(${ir.toFixed(1)}px at ${MOON.x}px ${MOON.y}px)`;
     const R = Math.hypot(L.W, L.H);
@@ -273,7 +266,7 @@
       d += `M0 0L${(R * Math.cos(a0)).toFixed(1)} ${(R * Math.sin(a0)).toFixed(1)}L${(R * Math.cos(a1)).toFixed(1)} ${(R * Math.sin(a1)).toFixed(1)}Z`;
     }
     const rayOp = 0.55 * easeOut(prog(t, T.pop - 0.05, T.pop + 0.5)) + 0.25 * Math.max(0, Math.exp(-3 * (t - T.land))) * (t > T.land ? 1 : 0);
-    const haloR = 470 * L.toshi.s * (0.2 + 0.8 * easeOut(prog(t, T.pop - 0.1, T.pop + 0.45))) * (1 + 0.012 * Math.sin(TAU * 0.5 * t));
+    const haloR = 640 * S * (0.2 + 0.8 * easeOut(prog(t, T.pop - 0.1, T.pop + 0.45))) * (1 + 0.012 * Math.sin(TAU * 0.5 * t));
     let s = `<defs><radialGradient id="bgHalo" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.95"/><stop offset="0.62" stop-color="#FFFFFF" stop-opacity="0.75"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>` +
       `<radialGradient id="bgRayFade" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#fff"/><stop offset="0.55" stop-color="#fff" stop-opacity="0.75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><mask id="bgRayMask"><circle cx="${center.x}" cy="${center.y}" r="${(R * 0.62).toFixed(0)}" fill="url(#bgRayFade)"/></mask></defs>`;
     s += `<g mask="url(#bgRayMask)" opacity="${rayOp.toFixed(3)}"><path transform="translate(${center.x} ${center.y}) rotate(${rot.toFixed(2)})" d="${d}" fill="#DCCBEA" opacity="0.6"/></g>`;
@@ -283,22 +276,23 @@
       const sc = 0.55 + 0.45 * tw;
       const yy = st.y - ((st.drift * t) % 60) * 0.25;
       const op = (0.25 + 0.6 * tw) * prog(t, 0.0, 0.5);
-      s += `<path transform="translate(${st.x.toFixed(1)} ${yy.toFixed(1)}) rotate(${(10 * Math.sin(st.ph + t * st.f)).toFixed(1)}) scale(${sc.toFixed(3)})" d="${Toshi.star4(0, 0, st.r, 0.2)}" fill="${st.gold ? C.gold : '#C8A8DE'}" opacity="${op.toFixed(3)}"/>`;
+      s += `<path transform="translate(${st.x.toFixed(1)} ${yy.toFixed(1)}) rotate(${(10 * Math.sin(st.ph + t * st.f)).toFixed(1)}) scale(${sc.toFixed(3)})" d="${star4(0, 0, st.r, 0.2)}" fill="${st.gold ? C.gold : '#C8A8DE'}" opacity="${op.toFixed(3)}"/>`;
     }
     bg.innerHTML = s;
-    back.innerHTML = rings(t) + particles(t, true);
+    // bóng đổ dưới chân: nhỏ và nhạt đi khi Toshi nhảy lên
+    const sh = p.grow * (1 - 0.45 * p.air);
+    const shadow = `<defs><radialGradient id="gShadow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="${C.deep}" stop-opacity="0.34"/><stop offset="0.6" stop-color="${C.deep}" stop-opacity="0.16"/><stop offset="1" stop-color="${C.deep}" stop-opacity="0"/></radialGradient></defs>` +
+      `<ellipse cx="${sx(PT.feet[0] + 6).toFixed(1)}" cy="${sy(PT.feet[1] - 8).toFixed(1)}" rx="${(390 * S * sh * p.sx / Math.max(p.grow, 0.01)).toFixed(1)}" ry="${(44 * S * sh).toFixed(1)}" fill="url(#gShadow)" opacity="${(p.grow * (1 - 0.4 * p.air)).toFixed(3)}"/>`;
+    back.innerHTML = shadow + rings(t) + particles(t, true);
     sky.innerHTML = ir == null ? '' : skyStars(t);
   }
 
   // ---------------------------------------------------------------- cảnh kết: sao vàng lấp lánh trên nền tím
   // thưa, nhỏ và nằm ngoài vùng an toàn của logo (nền quanh logo phải sạch)
-  const sky = document.getElementById('sky'); sky.setAttribute('viewBox', `0 0 ${L.W} ${L.H}`);
-  const back = document.getElementById('back'); back.setAttribute('viewBox', `0 0 ${L.W} ${L.H}`);
   const KEEP = [   // [x0, y0, x1, y1]: các vùng không đặt sao
     [E.cx - E.logoW / 2 - 2.2 * E.clear, E.logoTop - 2.2 * E.clear, E.cx + E.logoW / 2 + 2.2 * E.clear, E.logoTop + E.logoH + 2.2 * E.clear],
     [E.cx - 470, E.sloganTop - 40, E.cx + 470, E.sloganTop + E.sloganSize + 60],
     [E.cx - 300, E.urlTop - 50, E.cx + 300, E.urlTop + 150],
-    [sx(120), sy(940), sx(880), sy(1110)],                               // đệm ngồi
   ];
   const srn = rngFactory(7531);
   const skyPts = [];
@@ -314,30 +308,39 @@
     let s = '';
     for (const st of skyPts) {
       const tw = 0.5 + 0.5 * Math.sin(TAU * st.f * t + st.ph);
-      s += `<path transform="translate(${st.x.toFixed(1)} ${st.y.toFixed(1)}) scale(${((0.32 + 0.68 * tw) * (0.4 + 0.6 * show)).toFixed(3)})" d="${Toshi.star4(0, 0, st.r, 0.2)}" fill="${C.gold}" opacity="${((0.86 + 0.14 * tw) * show).toFixed(3)}"/>`;
+      s += `<path transform="translate(${st.x.toFixed(1)} ${st.y.toFixed(1)}) scale(${((0.32 + 0.68 * tw) * (0.4 + 0.6 * show)).toFixed(3)})" d="${star4(0, 0, st.r, 0.2)}" fill="${C.gold}" opacity="${((0.86 + 0.14 * tw) * show).toFixed(3)}"/>`;
     }
     return s;
   }
 
-  // ---------------------------------------------------------------- hiệu ứng: sao rơi lúc mở đầu + chùm sao vàng
+  // ---------------------------------------------------------------- hiệu ứng: sao rơi lúc mở đầu, chùm sao vàng, trái tim
   const fx = document.getElementById('fx');
   fx.setAttribute('viewBox', `0 0 ${L.W} ${L.H}`);
   const prn = rngFactory(424242);
   const parts = [];
+  // o.arc = [a0, a1]: chỉ toả trong một cung (rad; 0 = sang phải, -PI/2 = lên trên); o.rx / o.ry: sinh ra trên một vành quanh (x, y)
   function burst(t0, x, y, n, speed, size, life, up, o) {
     o = o || {};
     for (let i = 0; i < n; i++) {
-      const a = (i / n) * TAU + prn() * 0.6, v = speed * (0.55 + 0.6 * prn());
-      parts.push({ t0: t0 + prn() * 0.05, x: x + (o.rx || 0) * Math.cos(a), y: y + (o.ry || 0) * Math.sin(a), vx: Math.cos(a) * v, vy: Math.sin(a) * v - (up || 0), r: size * (0.5 + 0.8 * prn()), life: life * (0.7 + 0.5 * prn()), rot: prn() * 90, spin: (prn() - 0.5) * 300, gold: prn() < 0.8, back: !!o.back });
+      const a = o.arc ? lerp(o.arc[0], o.arc[1], (i + prn()) / n) : (i / n) * TAU + prn() * 0.6, v = speed * (0.55 + 0.6 * prn());
+      parts.push({ t0: t0 + prn() * 0.05, x: x + (o.rx || 0) * Math.cos(a), y: y + (o.ry || 0) * Math.sin(a), vx: Math.cos(a) * v, vy: Math.sin(a) * v - (up || 0), r: size * (0.5 + 0.8 * prn()), life: life * (0.7 + 0.5 * prn()), rot: prn() * 90, spin: (prn() - 0.5) * 300, gold: prn() < (o.gold == null ? 0.8 : o.gold), alt: o.alt || '#C8A8DE', back: !!o.back, heart: !!o.heart, g: o.g == null ? 620 : o.g });
     }
   }
-  const S = L.toshi.s;
-  burst(T.pop, sx(500), sy(770), 18, 1500, 30, 0.95, 320, { back: true });                       // Toshi bật ra: sao toé từ phía sau
-  burst(T.hop + 0.36, sx(500), sy(990), 8, 620, 18, 0.6, 260, { back: true });
-  for (const px of [238, 762]) burst(T.glint, sx(px), sy(835), 7, 300, 17, 0.6, 200, { rx: 86 * S, ry: 86 * S });   // lấp lánh quanh đôi tay vàng
-  KNEADS.forEach((tk, i) => burst(tk + 0.1, sx(i % 2 === 0 ? 428 : 572), sy(905), 4, 300, 15, 0.55, 260, { rx: 70 * S, ry: 50 * S }));
-  burst(T.land, sx(500), sy(940), 16, WIDE ? 1050 : 1250, 26, 0.9, 520, { back: true });
-  burst(T.final, sx(500), sy(116), 10, 420, 18, 0.9, 160, { rx: 96 * S, ry: 96 * S, back: true });
+  burst(T.pop, sx(585), sy(820), 18, 1500, 30, 0.95, 320, { back: true });                         // Toshi bật ra: sao toé từ phía sau
+  burst(T.hop + 0.36, sx(585), sy(1200), 8, 620, 18, 0.6, 260, { back: true });
+  // trái tim nhỏ toả sang hai bên ngực (không bay ngang mặt, không che hình gia đình trên biểu tượng)
+  const HEARTS = { rx: 122 * S, ry: 104 * S, heart: true, g: 0, gold: 0.7, alt: C.goldLight };
+  [[T.heart + 0.04, 4, 17], [T.heart2 + 0.04, 3, 15]].forEach(([t0, n, size]) => {
+    burst(t0, sx(PT.heart[0]), sy(PT.heart[1] - 10), n, 230, size, 1.0, 110, Object.assign({ arc: [-0.95, 0.45] }, HEARTS));
+    burst(t0, sx(PT.heart[0]), sy(PT.heart[1] - 10), n, 230, size, 1.0, 110, Object.assign({ arc: [Math.PI - 0.45, Math.PI + 0.95] }, HEARTS));
+  });
+  // ba biểu tượng sản phẩm: vài ngôi sao vàng bật lên phía trên từng ô (không che ô), rồi cả hàng cùng toả
+  T.icons.forEach((ti, i) => burst(ti + 0.02, sx(PT.icons[i][0]), sy(PT.icons[i][1]), 3, 300, 13, 0.5, 130, { rx: 62 * S, ry: 62 * S, arc: [-2.35, -0.8], gold: 1, g: 520 }));
+  const ROW = [(PT.icons[0][0] + PT.icons[2][0]) / 2, PT.icons[1][1]];
+  burst(T.all + 0.02, sx(ROW[0]), sy(ROW[1]), 4, 380, 15, 0.55, 150, { rx: 205 * S, ry: 78 * S, arc: [-0.7, 0.7], gold: 1 });
+  burst(T.all + 0.02, sx(ROW[0]), sy(ROW[1]), 4, 380, 15, 0.55, 150, { rx: 205 * S, ry: 78 * S, arc: [Math.PI - 0.7, Math.PI + 0.7], gold: 1 });
+  burst(T.land, sx(585), sy(1190), 16, WIDE ? 1050 : 1250, 26, 0.9, 520, { back: true, alt: C.goldLight });
+  burst(T.final, sx(560), sy(40), 10, 420, 18, 0.9, 160, { rx: 120 * S, ry: 96 * S, back: true, alt: C.goldLight });
   // ánh lấp lánh quanh logo: loé tại chỗ, nằm ngoài vùng an toàn, chỉ ở hai bên và phía trên (không bay ngang qua logo hay slogan)
   const glints = [];
   const LG = { x: E.cx, y: E.logoTop + E.logoH / 2, rx: E.logoW / 2 + 1.7 * E.clear + 30, ry: E.logoH / 2 + 1.5 * E.clear + 26 };
@@ -355,31 +358,54 @@
   glintArc(T.land + 0.16, 6, -Math.PI - 0.3, 0.3);                                       // logo hiện ra
   glintArc(13.5, 1, -Math.PI + 0.12, -Math.PI + 0.12); glintArc(13.75, 1, -0.12, -0.12);    // hai nốt nhạc hiệu
   glintArc(T.final, 6, -Math.PI - 0.3, 0.3);                                             // hợp âm kết
-  const land = { x: sx(500), y: sy(962) - 62 * L.toshi.s };
+  const land = { x: sx(PT.feet[0]), y: sy(PT.feet[1]) - 70 * S };
+  const GRAD = `<defs><linearGradient id="fxGold" x1="0.15" y1="0.05" x2="0.85" y2="0.95"><stop offset="0" stop-color="${C.goldLight}"/><stop offset="0.55" stop-color="${C.gold}"/><stop offset="1" stop-color="${C.goldDark}"/></linearGradient>` +
+    `<radialGradient id="fxGlow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#FFE3A1" stop-opacity="0.9"/><stop offset="0.5" stop-color="${C.gold}" stop-opacity="0.32"/><stop offset="1" stop-color="${C.gold}" stop-opacity="0"/></radialGradient></defs>`;
   function renderFx(t) {
-    let s = `<defs><linearGradient id="fxGold" x1="0.15" y1="0.05" x2="0.85" y2="0.95"><stop offset="0" stop-color="${C.goldLight}"/><stop offset="0.55" stop-color="${C.gold}"/><stop offset="1" stop-color="${C.goldDark}"/></linearGradient>` +
-      `<radialGradient id="fxGlow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#FFE3A1" stop-opacity="0.9"/><stop offset="0.5" stop-color="${C.gold}" stop-opacity="0.32"/><stop offset="1" stop-color="${C.gold}" stop-opacity="0"/></radialGradient></defs>`;
-    // ngôi sao rơi xuống đệm rồi "hoá" thành Toshi
+    let s = GRAD;
+    // ngôi sao rơi xuống rồi "hoá" thành Toshi
     if (t < T.pop + 0.08) {
       const fall = easeIn(prog(t, 0.08, 0.8));
       const y = lerp(-140, land.y, fall) - 46 * bump(t, 0.8, 0.2) * (t < 1 ? 1 : 0);
       const sq = bump(t, 0.76, 0.1);
-      const R = 68 * L.toshi.s;
+      const R = 84 * S;
       const sc = (1 + 0.45 * easeIn(prog(t, 0.9, T.pop))) * (1 - prog(t, T.pop, T.pop + 0.08));
       const rot = 540 * (1 - easeOut(prog(t, 0.08, 0.86)));
       for (let k = 1; k <= 5; k++) {                                   // vệt sáng phía sau
         const tk = t - k * 0.035; if (tk < 0.08 || t > 0.82) continue;
         const yk = lerp(-140, land.y, easeIn(prog(tk, 0.08, 0.8)));
-        s += `<path transform="translate(${land.x} ${yk.toFixed(1)}) scale(${(1 - k * 0.14).toFixed(2)})" d="${Toshi.star4(0, 0, R, 0.22)}" fill="${C.gold}" opacity="${(0.22 - k * 0.035).toFixed(3)}"/>`;
+        s += `<path transform="translate(${land.x} ${yk.toFixed(1)}) scale(${(1 - k * 0.14).toFixed(2)})" d="${star4(0, 0, R, 0.22)}" fill="${C.gold}" opacity="${(0.22 - k * 0.035).toFixed(3)}"/>`;
       }
       s += `<circle cx="${land.x}" cy="${y.toFixed(1)}" r="${(R * 2.4 * sc).toFixed(1)}" fill="url(#fxGlow)" opacity="${(0.55 + 0.45 * prog(t, 0.86, T.pop)).toFixed(2)}"/>`;
-      s += `<g transform="translate(${land.x} ${y.toFixed(1)}) rotate(${rot.toFixed(1)}) scale(${(sc * (1 + 0.25 * sq)).toFixed(3)} ${(sc * (1 - 0.3 * sq)).toFixed(3)})"><path d="${Toshi.star4(0, 0, R, 0.22)}" fill="url(#fxGold)" stroke="${C.ink}" stroke-width="${(9 * L.toshi.s).toFixed(1)}" stroke-linejoin="round"/><path d="${Toshi.star4(-12 * L.toshi.s, -14 * L.toshi.s, 20 * L.toshi.s, 0.3)}" fill="#fff" opacity="0.75"/></g>`;
+      s += `<g transform="translate(${land.x} ${y.toFixed(1)}) rotate(${rot.toFixed(1)}) scale(${(sc * (1 + 0.25 * sq)).toFixed(3)} ${(sc * (1 - 0.3 * sq)).toFixed(3)})"><path d="${star4(0, 0, R, 0.22)}" fill="url(#fxGold)"/><path d="${star4(-12 * S, -14 * S, 22 * S, 0.3)}" fill="#fff" opacity="0.75"/></g>`;
+    }
+    // nhịp tim: vòng trái tim vàng toả ra từ biểu tượng trên ngực (bám theo vị trí thật của ngực lúc đó)
+    if (rig) {
+      for (const t0 of [T.heart, T.heart2]) {
+        const k = prog(t, t0, t0 + 0.62); if (k <= 0 || k >= 1) continue;
+        const [hx, hy] = rig.project(PT.heart[0], PT.heart[1]);
+        s += `<path transform="translate(${hx.toFixed(1)} ${(hy - 6 * S).toFixed(1)})" d="${heartPath((84 + 150 * easeOut(k)) * S)}" fill="none" stroke="${C.gold}" stroke-width="${(15 * S * Math.pow(1 - k, 1.1)).toFixed(1)}" stroke-linejoin="round" opacity="${clamp((1 - k) * 2.4).toFixed(3)}"/>`;
+      }
+    }
+    // biểu tượng sản phẩm: vòng sáng vàng toả ra quanh ô vừa nảy lên; cuối cùng một vòng ôm cả hàng
+    if (rig) {
+      T.icons.forEach((t0, i) => {
+        const k = prog(t, t0, t0 + 0.44); if (k <= 0 || k >= 1) return;
+        const [ix, iy] = rig.project(PT.icons[i][0], PT.icons[i][1]);
+        s += `<circle cx="${ix.toFixed(1)}" cy="${iy.toFixed(1)}" r="${(lerp(56, 98, easeOut(k)) * S).toFixed(1)}" fill="none" stroke="${C.gold}" stroke-width="${(12 * S * Math.pow(1 - k, 1.2)).toFixed(1)}" opacity="${clamp((1 - k) * 2.4).toFixed(3)}"/>`;
+      });
+      const ka = prog(t, T.all, T.all + 0.5);
+      if (ka > 0 && ka < 1) {
+        const [rx0, ry0] = rig.project(ROW[0], ROW[1] + 4);
+        const w = lerp(192, 250, easeOut(ka)) * S, h = lerp(58, 92, easeOut(ka)) * S;
+        s += `<rect x="${(rx0 - w).toFixed(1)}" y="${(ry0 - h).toFixed(1)}" width="${(2 * w).toFixed(1)}" height="${(2 * h).toFixed(1)}" rx="${(h * 0.62).toFixed(1)}" fill="none" stroke="${C.gold}" stroke-width="${(13 * S * Math.pow(1 - ka, 1.2)).toFixed(1)}" opacity="${clamp((1 - ka) * 2.4).toFixed(3)}"/>`;
+      }
     }
     s += particles(t, false);
     for (const g of glints) {
       const k = (t - g.t0) / g.life; if (k <= 0 || k >= 1) continue;
       const sc = Math.pow(Math.sin(Math.PI * k), 0.8);
-      s += `<g transform="translate(${g.x.toFixed(1)} ${g.y.toFixed(1)}) rotate(${(g.rot + 50 * k).toFixed(1)}) scale(${sc.toFixed(3)})"><path d="${Toshi.star4(0, 0, g.r, 0.12)}" fill="url(#fxGold)"/><path d="${Toshi.star4(0, 0, g.r * 0.34, 0.12)}" fill="#fff" opacity="0.8"/></g>`;
+      s += `<g transform="translate(${g.x.toFixed(1)} ${g.y.toFixed(1)}) rotate(${(g.rot + 50 * k).toFixed(1)}) scale(${sc.toFixed(3)})"><path d="${star4(0, 0, g.r, 0.12)}" fill="url(#fxGold)"/><path d="${star4(0, 0, g.r * 0.34, 0.12)}" fill="#fff" opacity="0.8"/></g>`;
     }
     fx.innerHTML = s;
   }
@@ -390,7 +416,7 @@
   function rings(t) {
     let s = '';
     // lúc bật ra: vòng sáng toả từ sau lưng Toshi; lúc đáp xuống: "vầng trăng" toả một nhịp sóng ra ngoài
-    const list = [[T.pop, sx(500), sy(760), 260 * L.toshi.s, 780 * L.toshi.s, 0.8], [T.land + 0.06, MOON.x, MOON.y, MOON.r * 0.98, Math.min(MOON.r * 1.42, toSafe - 16), 1]];
+    const list = [[T.pop, sx(585), sy(700), 330 * S, 1000 * S, 0.8], [T.land + 0.06, MOON.x, MOON.y, MOON.r * 0.98, Math.min(MOON.r * 1.42, toSafe - 16), 1]];
     for (const [t0, cx, cy, r0, r1, solid] of list) {
       const pr = prog(t, t0, t0 + 0.5);
       if (pr <= 0 || pr >= 1) continue;
@@ -399,33 +425,38 @@
     }
     return s;
   }
-  function particles(t, back) {
+  function particles(t, isBack) {
     let s = '';
     for (const p of parts) {
-      if (p.back !== back) continue;
+      if (p.back !== isBack) continue;
       const tau = t - p.t0; if (tau < 0 || tau > p.life) continue;
       const k = tau / p.life;
       const drag = (1 - Math.exp(-2.4 * tau)) / 2.4;
-      const x = p.x + p.vx * drag, y = p.y + p.vy * drag + 620 * tau * tau;
+      const x = p.x + p.vx * drag, y = p.y + p.vy * drag + p.g * tau * tau;
       const sc = backOut(clamp(tau / 0.12)) * (1 - easeIn(k));
       if (sc <= 0.01) continue;
-      s += `<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(p.rot + p.spin * tau).toFixed(1)}) scale(${sc.toFixed(3)})" d="${Toshi.star4(0, 0, p.r, 0.2)}" fill="${p.gold ? C.gold : '#FFFFFF'}" stroke="${C.ink}" stroke-width="${p.r > 22 ? 5 : 4}" stroke-linejoin="round" opacity="${(1 - k * k).toFixed(3)}"/>`;
+      const tf = `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(p.heart ? 14 * Math.sin(p.rot + 5 * tau) : p.rot + p.spin * tau).toFixed(1)}) scale(${sc.toFixed(3)})`;
+      s += p.heart
+        ? `<path transform="${tf}" d="${heartPath(p.r)}" fill="${p.gold ? C.gold : p.alt}" opacity="${(1 - Math.pow(k, 4)).toFixed(3)}"/>`
+        : `<path transform="${tf}" d="${star4(0, 0, p.r, 0.2)}" fill="${p.gold ? (isBack ? C.gold : 'url(#fxGold)') : p.alt}" opacity="${(1 - Math.pow(k, 4)).toFixed(3)}"/>`;
     }
     return s;
   }
 
   // ---------------------------------------------------------------- chữ
-  const starIcon = (size) => `<svg width="${size}" height="${size}" viewBox="-50 -50 100 100"><path d="${Toshi.star4(0, 0, 46, 0.2)}" fill="${C.gold}"/></svg>`;
+  const starIcon = (size) => `<svg width="${size}" height="${size}" viewBox="-50 -50 100 100"><path d="${star4(0, 0, 46, 0.2)}" fill="${C.gold}"/></svg>`;
+  const heartIcon = (size) => `<svg width="${size}" height="${size}" viewBox="-50 -50 100 100"><path d="${heartPath(34)}" fill="${C.gold}"/></svg>`;
   function letters(text) {
     return Array.from(text.normalize('NFC')).map((ch) => (ch === ' ' ? '<span class="sp"></span>' : `<span class="ch">${ch}</span>`)).join('');
   }
   const K = WIDE ? 0.94 : 1;
   const KC = WIDE ? 0.88 : 1;
   const chip = `font-size:${43 * KC}px;padding:${17 * KC}px ${36 * KC}px ${19 * KC}px ${28 * KC}px`;
+  // các số cộng vào vt(...) là mốc từng từ trong bản thu (đo bằng tools/pick_voice_takes.py): chữ hiện đúng lúc Toshi đọc tới
   const PH = [
     { id: 'A', tIn: vt('chao', 0.02), tOut: 3.52, html: `<div class="line" style="font-size:${172 * K}px">${letters('Xin chào')}</div><div class="line" data-t="${vt('chao', 0.44)}" style="font-size:${136 * K}px;margin-top:${10 * K}px"><span class="hl"><span class="bar"></span>${letters('cả nhà!')}</span></div>` },
-    { id: 'B', tIn: vt('ten', 0.02), tOut: 6.5, pillAt: vt('ten', 0.78), html: `<div class="line small" style="font-size:${70 * K}px">${letters('Mình là')}</div><div class="line" data-t="${vt('ten', 0.34)}" style="font-size:${204 * K}px;margin-top:${2 * K}px"><span class="hl"><span class="bar"></span>${letters('Toshi')}</span></div><div class="pill" style="${chip}">${starIcon(40 * KC)}<span>Chú mèo may mắn của Toshiko</span></div>` },
-    { id: 'C', tIn: vt('tay', 0.14), tOut: 10.52, pillAt: vt('tay', 1.66), html: `<div class="line" style="font-size:${118 * K}px">${letters('Đôi tay ')}<span class="hl"><span class="bar"></span>${letters('vàng')}</span></div><div class="line" data-t="${vt('tay', 1.18)}" style="font-size:${118 * K}px;margin-top:${10 * K}px">${letters('tận tâm')}</div><div class="pill" style="${chip}">${starIcon(40 * KC)}<span>Chăm sóc sức khỏe cho cả gia đình</span></div>` },
+    { id: 'B', tIn: vt('ten', 0.02), tOut: 6.5, pillAt: vt('ten', 0.86), html: `<div class="line small" style="font-size:${70 * K}px">${letters('Mình là')}</div><div class="line" data-t="${vt('ten', 0.34)}" style="font-size:${196 * K}px;margin-top:${2 * K}px"><span class="hl"><span class="bar"></span>${letters('Toshi')}</span></div><div class="pill" style="${chip}">${starIcon(40 * KC)}<span>Người bạn đồng hành của Toshiko</span></div>` },
+    { id: 'C', tIn: vt('tay', 0.14), tOut: 10.4, pillAt: vt('tay', 1.72), html: `<div class="line" style="font-size:${118 * K}px">${letters('Cả ')}<span class="hl"><span class="bar"></span>${letters('trái tim')}</span></div><div class="line" data-t="${vt('tay', 1.26)}" style="font-size:${118 * K}px;margin-top:${10 * K}px">${letters('tận tâm')}</div><div class="pill" style="${chip}">${heartIcon(40 * KC)}<span>Chăm sóc sức khỏe cho cả gia đình</span></div>` },
   ];
   // cảnh kết: logo gốc + slogan (mỗi tiếng hiện đúng lúc Toshi đọc tới; "xuất sắc" tô vàng)
   const SLOGAN = [['Tận', 0.66], ['tâm', 0.86], ['nâng', 1.10], ['tầm', 1.34], ['xuất', 1.58, true], ['sắc', 1.74, true]];
@@ -475,9 +506,9 @@
     if (ev) {
       const lp = prog(t, END.tIn, END.tIn + 0.45);
       const beat = (t0, d) => (t >= t0 ? Math.exp(-d * (t - t0)) : 0);
-      const pulse = 0.02 * (beat(13.5, 5) + beat(13.75, 5) + 1.5 * beat(14, 3));
+      const pls = 0.02 * (beat(13.5, 5) + beat(13.75, 5) + 1.5 * beat(14, 3));
       END.logo.style.opacity = clamp(lp * 7).toFixed(3);            // hiện gần như tức thì: logo không bị pha màu với nền
-      END.logo.style.transform = `scale(${((0.6 + 0.4 * backOut(lp, 1.6)) * (1 + pulse)).toFixed(4)})`;
+      END.logo.style.transform = `scale(${((0.6 + 0.4 * backOut(lp, 1.6)) * (1 + pls)).toFixed(4)})`;
       END.chars.forEach((c) => {
         const tau = t - c.t0;
         const pin = clamp(tau / 0.26);
@@ -493,21 +524,22 @@
   // ---------------------------------------------------------------- vẽ một khung hình
   function renderAt(t) {
     t = clamp(t, 0, TL.duration);
-    renderBg(t);
     const p = poseAt(t);
-    if (p.hidden) { p.squashX = 0.001; p.squashY = 0.001; p.shadow = true; }
-    toshiEl.innerHTML = Toshi.svg(p, { uid: 'v', width: 1000 * L.toshi.s, label: false });
+    renderBg(t, p);
+    if (rig) rig.draw(p.hidden ? Object.assign({}, p, { alpha: 0 }) : p, VIEW);
     renderFx(t);
     renderText(t);
   }
   window.renderAt = renderAt;
-  window.SCENE = { duration: TL.duration, fps: TL.fps, width: L.W, height: L.H, end: { logoW: E.logoW, logoH: E.logoH, clear: E.clear, logoShare: E.logoW / L.W, moon: MOON } };
+  window.poseAt = poseAt;
+  window.SCENE = { duration: TL.duration, fps: TL.fps, width: L.W, height: L.H, view: VIEW, marks: T, end: { logoW: E.logoW, logoH: E.logoH, clear: E.clear, logoShare: E.logoW / L.W, moon: MOON } };
 
-  // nạp sẵn font chữ + logo để khung hình đầu tiên đã đúng kiểu chữ
+  // nạp sẵn font chữ, logo và các lớp ảnh của mascot để khung hình đầu tiên đã đúng
   function ready() {
     const fonts = ['800 100px "Montserrat"', '700 60px "Montserrat"', '500 40px "Be Vietnam Pro"', '600 40px "Be Vietnam Pro"', '700 40px "Be Vietnam Pro"'];
     const imgs = Array.from(document.images).map((im) => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()));
-    return Promise.all(fonts.map((f) => document.fonts.load(f, 'Xin chào cả nhà! Mình là Toshi Đôi tay vàng tận tâm nâng tầm xuất sắc toshiko.vn')).concat(imgs)).then(() => document.fonts.ready);
+    const mascot = MascotRig.create(document.getElementById('mascot'), { ratio: Number(Q.get('ratio') || 1) }).then((r) => { rig = r; window.RIG = r; });
+    return Promise.all(fonts.map((f) => document.fonts.load(f, 'Xin chào cả nhà! Mình là Toshi Cả trái tim tận tâm nâng tầm xuất sắc toshiko.vn')).concat(imgs, [mascot])).then(() => document.fonts.ready);
   }
 
   // ---------------------------------------------------------------- xem trực tiếp trong trình duyệt

@@ -22,12 +22,12 @@ from build_audio import VOICE, SYNTH_SPEED, SR, process_voice  # noqa: E402
 # Lời mong đợi khi máy nghe lại (tên riêng Toshi/Toshiko máy thường nghe thành "tô xi"/"toxico")
 EXPECT = {
     'chao': 'xin chào cả nhà',
-    'ten': 'mình là tô xi chú mèo may mắn của toxico',
-    'tay': 'với đôi tay vàng mình tận tâm chăm sóc sức khỏe cho cả gia đình',
+    'ten': 'mình là tô xi người bạn đồng hành của toxico',
+    'tay': 'với cả trái tim mình tận tâm chăm sóc sức khỏe cho cả gia đình',
     'slogan': 'toxico tận tâm nâng tầm xuất sắc',
 }
 # Cụm từ bắt buộc phải nghe ra đúng trong cả năm điều kiện
-MUST = {'ten': ['mình là', 'chú mèo may mắn'], 'slogan': ['tận tâm nâng tầm xuất sắc'], 'tay': ['đôi tay vàng', 'tận tâm chăm sóc sức khỏe cho cả gia đình'], 'chao': ['xin chào cả nhà']}
+MUST = {'ten': ['mình là', 'người bạn đồng hành'], 'slogan': ['tận tâm nâng tầm xuất sắc'], 'tay': ['cả trái tim', 'tận tâm chăm sóc sức khỏe cho cả gia đình'], 'chao': ['xin chào cả nhà']}
 # Thanh điệu cần soi kỹ: (cụm từ làm mốc, vị trí chữ thanh ngang, vị trí chữ phải thấp hơn) tính theo từ trong cụm
 TONE = {'slogan': ('tận tâm nâng tầm xuất', 1, 3)}
 

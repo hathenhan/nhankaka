@@ -31,10 +31,10 @@ FPS = 30
 # ---- Lời thoại: text = phụ đề hiển thị, tts = cách viết để máy đọc đúng âm "Toshi/Toshiko" ----
 VOICE = [
     {"id": "chao", "start": 2.00, "text": "Xin chào cả nhà!", "tts": "Xin chào cả nhà!"},
-    {"id": "ten", "start": 3.75, "text": "Mình là Toshi, chú mèo may mắn của Toshiko.",
-     "tts": "Mình là Tô xi, chú mèo may mắn của Tô xi cô."},
-    {"id": "tay", "start": 7.00, "text": "Với đôi tay vàng, mình tận tâm chăm sóc sức khỏe cho cả gia đình.",
-     "tts": "Với đôi tay vàng, mình tận tâm chăm sóc sức khỏe cho cả gia đình."},
+    {"id": "ten", "start": 3.75, "text": "Mình là Toshi, người bạn đồng hành của Toshiko.",
+     "tts": "Mình là Tô xi, người bạn đồng hành của Tô xi cô."},
+    {"id": "tay", "start": 7.00, "text": "Với cả trái tim, mình tận tâm chăm sóc sức khỏe cho cả gia đình.",
+     "tts": "Với cả trái tim, mình tận tâm chăm sóc sức khỏe cho cả gia đình."},
     # Câu slogan: đọc chậm hơn một chút và hạ nhạc sâu hơn để nghe rõ từng thanh điệu.
     # "lower": giọng máy đọc chữ "tầm" (thanh huyền) chưa đủ thấp, lẫn với "tâm" khi có nhạc nền, nên hạ riêng
     # âm tiết đó 2 nửa cung. Mốc giây gắn với bản thu assets/voice/slogan.wav — nếu chọn lại bản đọc thì đo lại
@@ -171,6 +171,20 @@ def pop():
     return fade(x, 0.0005, 0.02)
 
 
+def heartbeat():
+    """Nhịp tim "thình-thịch": hai tiếng trầm, mềm (có thêm hoạ âm để loa điện thoại vẫn nghe được)."""
+    def thump(f0, dur=0.17):
+        t = tt(int(dur * SR))
+        ph = 2 * np.pi * np.cumsum(f0 + 46 * np.exp(-42 * t)) / SR
+        return fade((np.sin(ph) + 0.4 * np.sin(2 * ph) + 0.12 * np.sin(3 * ph)) * np.exp(-21 * t), 0.002, 0.03)
+    out = np.zeros(int(0.42 * SR))
+    a, b = thump(78), thump(92)
+    out[:len(a)] += a
+    i = int(0.15 * SR)
+    out[i:i + len(b)] += 0.62 * b
+    return out / (np.abs(out).max() + 1e-9)
+
+
 def whoosh(dur=0.42, up=True):
     n = int(dur * SR)
     x = rng.standard_normal(n)
@@ -265,14 +279,18 @@ def compose():
     # chuông nhỏ theo nhịp vẫy tay (2.0, 2.5, 3.0 s)
     for i, t in enumerate([2.0, 2.5, 3.0]):
         sfx.add(bell(n2f(['G6', 'A6', 'C7'][i]), 0.6), t, 0.07, pan=0.45)
-    # "ting" khi Toshi nháy mắt ở chữ "may mắn", và khi khoe đôi tay ở chữ "vàng"
+    # "ting" khi Toshi nháy mắt, giơ ngón cái ở chữ "đồng hành"
     sfx.add(bell(n2f('E7'), 0.5), 5.25, 0.06, pan=0.3)
-    sfx.add(bell(n2f('C7'), 0.7), 7.60, 0.07); sfx.add(sparkle(0.5, 6), 7.60, 0.07)
-    # tiếng "bóp bóp" khi Toshi nhào bột mát-xa (8.0–10.0 s, mỗi phách một nhịp, đổi bên trái/phải)
-    for i, t in enumerate(np.arange(8.0, 10.01, BEAT)):
-        sfx.add(woodblock(n2f('G5') if i % 2 == 0 else n2f('C6')), t, 0.13, pan=-0.4 if i % 2 == 0 else 0.4)
+    # trái tim trên ngực đập ở chữ "trái tim" (7.5 và 8.0 s): nhịp tim "thình-thịch" + tiếng chuông ấm
+    for t, g in [(7.5, 0.30), (8.0, 0.26)]:
+        sfx.add(heartbeat(), t, g)
+    sfx.add(bell(n2f('C7'), 0.7), 7.50, 0.06); sfx.add(sparkle(0.5, 6), 7.50, 0.06)
+    # ba biểu tượng sản phẩm nảy lần lượt (8.5, 9.0, 9.5 s): ba nốt gõ đi lên, từ trái sang phải; 10.0 s cả ba cùng nảy
+    for (nm, t), pan in zip([('G5', 8.5), ('A5', 9.0), ('C6', 9.5)], [-0.4, 0.0, 0.4]):
+        sfx.add(woodblock(n2f(nm)), t, 0.14, pan=pan)
+    sfx.add(woodblock(n2f('E6')), 10.0, 0.14); sfx.add(bell(n2f('E6'), 0.6), 10.0, 0.06)
     # "plip" khi chữ hiện ra
-    for t in [2.03, 3.78, 7.15, 8.19]:
+    for t in [2.03, 3.78, 7.15, 8.27]:
         sfx.add(woodblock(n2f('E6')), t, 0.07)
     # chuyển sang cảnh logo
     sfx.add(whoosh(0.36, up=True), 10.72, 0.12)

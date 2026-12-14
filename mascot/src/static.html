@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Toshi — hình tĩnh</title>
+<style>
+  html, body { margin: 0; background: transparent; }
+  #wrap { position: relative; overflow: hidden; }
+  #bg, #c { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+</style>
+</head>
+<body>
+<!-- Trang phụ cho export_static.js: vẽ mascot ở một tư thế bất kỳ, nền trong suốt hoặc có nền (ảnh đại diện). -->
+<div id="wrap"><div id="bg"></div><canvas id="c"></canvas></div>
+<script src="assets/mascot/layers.js"></script>
+<script src="mascot_rig.js"></script>
+<script>
+(function () {
+  'use strict';
+  const wrap = document.getElementById('wrap'), bg = document.getElementById('bg'), cv = document.getElementById('c');
+  let rig = null;
+  window.READY = MascotRig.create(cv, { ratio: 1 }).then((r) => { rig = r; return true; });
+  /** o = { size: [w, h], pose, view: { scale, x, y }, bg: HTML của lớp nền (bỏ trống = trong suốt) } */
+  window.drawStatic = function (o) {
+    wrap.style.width = o.size[0] + 'px'; wrap.style.height = o.size[1] + 'px';
+    bg.innerHTML = o.bg || '';
+    rig.draw(o.pose || {}, o.view);
+    return [cv.width, cv.height];
+  };
+})();
+</script>
+</body>
+</html>
