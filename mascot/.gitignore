@@ -1,1 +1,4 @@
 src/build/
+# Ảnh có người thật (ảnh gốc, mặt nạ, tấm nền, thành phẩm ghép): chỉ đưa lên kho khi được đồng ý
+src/assets/thuyen/
+dong-hanh/

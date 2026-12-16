@@ -20,6 +20,7 @@ Bản mascot đầu tiên (chú mèo vẽ vector) đã được thay bằng hìn
 | `sheets/*.html`, `sheets/frames/` | Nguồn của 4 bảng trên và 6 khung hình trích từ video |
 | `fonts/` | Montserrat và Be Vietnam Pro, dùng khi dựng video và bảng |
 | `src/` | Mã nguồn: tách lớp, bộ khung chuyển động, cảnh video, âm thanh, công cụ xuất |
+| `dong-hanh/` | Cảnh “Toshi đồng hành” trên mũi thuyền: ảnh tĩnh, video, ảnh động. Chỉ có ở máy dựng, không đưa lên kho (xem mục dưới) |
 
 ## Sáu biểu cảm
 
@@ -115,6 +116,39 @@ trên dáng chuẩn: trắng 52%, tím 39%, vàng 6%, hồng 3%.
 
 Các quy tắc về nền, cỡ in và ảnh đại diện là đề xuất; Brand Kit chưa có quy định riêng cho mascot.
 
+## Cảnh “Toshi đồng hành” (ảnh con thuyền)
+
+Bối cảnh chính là ảnh nhân vật đứng dang tay trên mũi thuyền giữa sông núi đầy hoa. Toshi đứng bên phải nhân vật,
+trên thảm cỏ, tay vẫy về phía trước: hai người cùng đưa con thuyền Toshiko tới chân trời mới.
+
+- **Giữ nguyên ảnh gốc:** con thuyền và nhân vật đứng yên, giữ nguyên từng điểm ảnh; không chỉnh mặt hay dáng người.
+- **Chuyển động** (vòng lặp 6 giây, nối liền): cảnh phía sau nghiêng nhẹ qua lại quanh tâm khung hình (tối đa ~0,3°)
+  như thuyền lắc trên sóng; mặt nước gợn chạy về phía người xem; mây trôi chậm; nắng chiếu từ góc trên bên trái;
+  cánh hoa đỏ, tím, vàng, hồng (theo màu cây hoa trên sườn núi) bay trong gió; Toshi vẫy tay, cười tít mắt,
+  tim đập hai nhịp, giơ ngón cái, ba biểu tượng sản phẩm nảy lần lượt.
+- **Thêm vào ảnh:** Toshi và bóng của Toshi trên thảm cỏ, nắng, cánh hoa. Cỡ và chỗ đứng của Toshi là đề xuất
+  (cao cỡ 2/3 người lớn đứng cùng độ sâu), sửa ở `TOSHI` trong `src/scene_thuyen.html`.
+
+| Tệp | Nội dung |
+|---|---|
+| `dong-hanh/toshi-dong-hanh.png`, `.jpg` | Ảnh tĩnh 1086 × 1448 (khung hình lúc Toshi vẫy chào; trời, núi đúng như ảnh gốc) |
+| `dong-hanh/toshi-dong-hanh.mp4` | Video 1086 × 1448, 30 khung hình/giây, vòng lặp phát hai lần (12 giây), không có tiếng |
+| `dong-hanh/toshi-dong-hanh.gif` | Ảnh động lặp vô hạn, rộng 540 px, 15 khung hình/giây |
+
+Ảnh gốc có người thật nên ảnh gốc và mọi thứ dựng từ nó (`src/assets/thuyen/`, `dong-hanh/`) nằm trong `.gitignore`,
+không đưa lên kho; trên kho chỉ có mã nguồn. Dựng lại (cần ảnh gốc đặt ở `src/assets/thuyen/anh.png`):
+
+```bash
+cd mascot/src
+python3 tools/tach_nguoi.py assets/thuyen/anh.png assets/thuyen/mat-na-nguoi.png   # tách người (rembg, chạy tại chỗ)
+python3 tools/prep_canh.py assets/thuyen/anh.png assets/thuyen/mat-na-nguoi.png assets/thuyen
+bash xuat_dong_hanh.sh                                                             # ../dong-hanh: ảnh tĩnh, MP4, GIF
+```
+
+- Mở `src/scene_thuyen.html` trong trình duyệt để xem cảnh chạy trực tiếp; thêm `?tat=lac,nuoc,may,hoa,nang,toshi,bong`
+  để tắt bớt lớp khi so sánh.
+- Các số đo đường bờ, mép boong trong `tools/prep_canh.py` là của riêng tấm ảnh này; đổi ảnh thì phải đo lại.
+
 ## Lời thoại của video
 
 | Giây | Lời |
@@ -168,3 +202,5 @@ chính thức nên thu giọng người thật trên nền `audio/toshi-xin-chao
 - Giọng đọc: Piper TTS, giọng `vi_VN-vais1000-medium`, giấy phép CC BY 4.0. Khi đăng video cần ghi nguồn giọng đọc.
 - Nhạc nền và hiệu ứng: tự soạn, tổng hợp bằng mã trong `src/build_audio.py`.
 - Tách nền: mô hình BiRefNet-general qua thư viện rembg; khử viền bằng pymatting.
+- Cảnh “Toshi đồng hành”: ảnh bối cảnh do chủ dự án cung cấp; tách người bằng BiRefNet-portrait (rembg), tách mép
+  mềm bằng pymatting, tất cả chạy tại chỗ.

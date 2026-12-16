@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Toshi đồng hành — cảnh con thuyền</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  html, body { margin: 0; height: 100%; background: #0E1F12; overflow: hidden; }
+  #fit { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  #stage { position: relative; overflow: hidden; background: #000; isolation: isolate; }
+  #stage > canvas, #stage > img { position: absolute; left: 0; top: 0; }
+  #bg, #far, #nguoi, #near, #rays { width: 100%; height: 100%; }
+  #ground { mix-blend-mode: multiply; }
+  #rays { mix-blend-mode: screen; }
+</style>
+</head>
+<body>
+<!--
+  Cảnh "Toshi đồng hành": ảnh nhân vật trên mũi thuyền làm bối cảnh chính, Toshi đứng cạnh.
+  Máy ảnh coi như đặt trên thuyền: con thuyền và nhân vật trong ảnh đứng yên, giữ nguyên từng điểm ảnh; cảnh phía sau
+  (trời, núi, mặt nước) đung đưa rất nhẹ theo nhịp thuyền, nước gợn, mây trôi; thêm nắng, cánh hoa và Toshi cử động.
+  Vòng lặp 6 giây, khung cuối nối liền khung đầu. window.renderAt(t) vẽ đúng khung hình ở giây t (render_canh.js dùng hàm này).
+  Ảnh nền nạp từ assets/thuyen/canh.js (do tools/prep_canh.py sinh ra).
+  Thêm ?tat=lac,nuoc,may,hoa,nang,toshi,bong vào địa chỉ để tắt bớt lớp khi cần so sánh.
+-->
+<div id="fit"><div id="stage">
+  <canvas id="rig"></canvas>      <!-- nguồn vẽ Toshi (WebGL); nằm dưới ảnh nền nên không lộ ra -->
+  <canvas id="bg"></canvas>       <!-- ảnh nền: thuyền đứng yên, cảnh phía sau đung đưa, nước gợn, mây trôi -->
+  <canvas id="far"></canvas>      <!-- cánh hoa ở xa: bay trên sông, khuất sau mạn thuyền và sau lưng hai nhân vật -->
+  <img id="nguoi" alt="">         <!-- nhân vật trong ảnh -->
+  <canvas id="ground"></canvas>   <!-- bóng của Toshi trên thảm cỏ (nhân màu) -->
+  <canvas id="toshi"></canvas>    <!-- Toshi -->
+  <canvas id="near"></canvas>     <!-- cánh hoa ở gần -->
+  <canvas id="rays"></canvas>     <!-- nắng: quầng sáng và tia nắng (cộng sáng) -->
+</div></div>
+
+<script src="assets/thuyen/canh.js"></script>
+<script src="assets/mascot/layers.js"></script>
+<script src="mascot_rig.js"></script>
+<script>
+(function () {
+  'use strict';
+  const D = window.CANH;
+  const Q = new URLSearchParams(location.search);
+  const RENDER = Q.has('render');
+  const OFF = new Set((Q.get('tat') || '').split(',').filter(Boolean));
+  const W = D.size[0], H = D.size[1];
+  const T = 6, FPS = 30, TAU = Math.PI * 2;
+
+  // ---------------------------------------------------------------- tiện ích
+  const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+  const prog = (t, a, b) => clamp((t - a) / (b - a));
+  const smooth = (a, b, x) => { const k = clamp((x - a) / (b - a)); return k * k * (3 - 2 * k); };
+  const easeIn = (k) => k * k * k;
+  const easeInOut = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+  const backOut = (k, s = 1.9) => 1 + (s + 1) * Math.pow(k - 1, 3) + s * Math.pow(k - 1, 2);
+  const bump = (t, t0, dur) => { const p = (t - t0) / dur; return p > 0 && p < 1 ? Math.sin(Math.PI * p) : 0; };
+  const fract = (x) => x - Math.floor(x);
+  const mix = (a, b, k) => a + (b - a) * k;
+  function rng(seed) {                                         // mulberry32: mỗi lần chạy cho đúng một dãy số
+    return function () { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  }
+  const $ = (id) => document.getElementById(id);
+  const loadImage = (src) => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('Không nạp được ảnh')); im.src = src; });
+
+  // ---------------------------------------------------------------- bố cục
+  // Toshi đứng trên thảm cỏ, bên phải nhân vật (nhìn từ phía người xem), hơi nhích về phía máy ảnh.
+  // Nhân vật cao 623 px với chân ở y = 1305; ở độ sâu của Toshi (y = 1338) con số đó là 663 px, nên Toshi cao cỡ 2/3 người lớn.
+  const TOSHI = { x: 752, y: 1338, h: 445 };
+  const S = TOSHI.h / 1226;                                     // 1226 px = chiều cao hình trên ảnh gốc của mascot
+  const FEET = MascotRig.POINTS.feet;
+  const BOX = { left: TOSHI.x - 262, top: TOSHI.y - 522, w: 548, h: 566 };   // khung vẽ quanh Toshi (px của cảnh)
+  const RATIO = 2;                                              // vẽ Toshi gấp đôi độ phân giải rồi thu lại cho mịn
+  const VIEW = { scale: S, x: TOSHI.x - FEET[0] * S - BOX.left, y: TOSHI.y - FEET[1] * S - BOX.top };
+
+  const stage = $('stage'), fitEl = $('fit');
+  stage.style.width = W + 'px'; stage.style.height = H + 'px';
+  function fit() {
+    if (RENDER) return;
+    const k = Math.min(innerWidth / W, innerHeight / H);
+    fitEl.style.transform = `translate(${((innerWidth - W * k) / 2).toFixed(1)}px, ${((innerHeight - H * k) / 2).toFixed(1)}px) scale(${k.toFixed(4)})`;
+  }
+  addEventListener('resize', fit); fit();
+  for (const id of ['rig', 'ground', 'toshi']) {
+    const el = $(id);
+    el.style.left = BOX.left + 'px'; el.style.top = BOX.top + 'px'; el.style.width = BOX.w + 'px'; el.style.height = BOX.h + 'px';
+  }
+  for (const id of ['far', 'near', 'rays']) { $(id).width = W; $(id).height = H; }
+  for (const id of ['ground', 'toshi']) { $(id).width = BOX.w * RATIO; $(id).height = BOX.h * RATIO; }
+
+  // ---------------------------------------------------------------- thuyền đung đưa
+  // Máy ảnh đặt trên thuyền: con thuyền, nhân vật và Toshi đứng yên trong khung, còn cảnh phía sau nghiêng qua lại quanh
+  // tâm khung hình (tối đa ~0,3°) như khi thuyền lắc nhẹ trên sóng. Tâm khung hình nằm sát nhân vật nên quanh người cảnh
+  // gần như không xê dịch (dưới 0,5 px ở đầu, ~1,5 px ở bàn tay); đường chân trời ở hai mép ảnh nghiêng rõ hơn (~2,5 px).
+  // Lặp đúng số nguyên lần trong một vòng và bằng 0 ở khung ảnh tĩnh (STILL), nên ảnh tĩnh giữ cảnh đúng như ảnh gốc.
+  const STILL = 1.17;
+  function swayAt(t) {
+    if (OFF.has('lac')) return [1, 0, 0, 0];
+    const s = TAU * (t - STILL) / T;
+    const roll = (0.26 * Math.sin(s) + 0.07 * Math.sin(2 * s)) * Math.PI / 180;
+    return [Math.cos(roll), Math.sin(roll), 0, 0];
+  }
+
+  // ---------------------------------------------------------------- ảnh nền: cảnh phía sau đung đưa, nước gợn, mây trôi (WebGL)
+  const BG_VS = `#version 300 es
+  in vec2 aPos; out vec2 vUV;
+  void main() { vUV = vec2(aPos.x * 0.5 + 0.5, 0.5 - aPos.y * 0.5); gl_Position = vec4(aPos, 0.0, 1.0); }`;
+  const BG_FS = `#version 300 es
+  precision highp float;
+  in vec2 vUV; out vec4 outColor;
+  uniform sampler2D uPhoto, uPlate, uMask;                     // ảnh gốc; cảnh phía sau (đã xoá thuyền, người); mặt nạ
+  uniform vec2 uSize, uCenter;
+  uniform float uPh, uPhC;                                     // vị trí trong vòng lặp (0..1): của sóng nước, của mây
+  uniform float uHor;                                          // y của đường chân trời (px)
+  uniform vec4 uShore;                                         // đường bờ xa: y bên trái, x bắt đầu dốc, độ dốc, mức hạ tối đa
+  uniform vec4 uSway;                                          // cảnh phía sau: cos, sin của góc nghiêng; dời ngang, dời dọc (px)
+  uniform vec2 uOn;                                            // bật / tắt: nước, mây
+  const float TAU = 6.283185307179586;
+
+  // Một lớp sóng chạy về phía người xem (thuyền đang tiến về phía trước). Trên mặt nước nhìn nghiêng, sóng càng xa càng
+  // dày nên toạ độ dọc là ln(q), với q = khoảng cách tới đường chân trời; lớp nào dày hơn ~6 px mới được vẽ (wg).
+  // N là số chu kỳ trong một vòng lặp (số nguyên) để khung cuối nối liền khung đầu.
+  void wave(float K, float M, float N, float P0, vec2 A, float lq, float u, float q, inout vec2 d, inout float sl) {
+    float ph = K * lq + M * u - TAU * N * uPh + P0;
+    float wg = smoothstep(0.75 * K, 1.7 * K, q);
+    d += wg * A * vec2(cos(ph + 0.6), sin(ph));
+    sl += wg * A.y * cos(ph);
+  }
+
+  void main() {
+    vec2 px = vUV * uSize;
+    vec3 col = texture(uPhoto, vUV).rgb;
+    float show = texture(uMask, vUV).r;                        // chỗ cảnh phía sau lộ ra (ngoài thân thuyền)
+    if (show > 0.002) {
+      // toạ độ trên cảnh phía sau (cảnh nghiêng quanh tâm khung hình và dời đi vài px theo nhịp thuyền)
+      vec2 r = px - uCenter - uSway.zw;
+      vec2 b = uCenter + vec2(uSway.x * r.x + uSway.y * r.y, -uSway.y * r.x + uSway.x * r.y);
+      vec3 back = texture(uPlate, b / uSize).rgb;
+
+      // Mây trôi sang trái: hai lớp lệch nhau nửa chu kỳ, lớp này mờ dần thì lớp kia rõ dần nên không thấy điểm nối.
+      // Ở uPhC = 0 (khung ảnh tĩnh) mây nằm đúng như ảnh gốc.
+      float sky = texture(uMask, b / uSize).g;
+      if (sky > 0.002 && uOn.y > 0.5) {
+        float p1 = fract(uPhC), p2 = fract(uPhC + 0.5);
+        vec2 v = vec2(-9.0, 0.6) * sky;                       // quãng mây đi trong một vòng lặp (px); sát đường núi thì đứng yên
+        vec3 c1 = texture(uPlate, (b - v * (p1 - 0.5)) / uSize).rgb;
+        vec3 c2 = texture(uPlate, (b - v * (p2 - 0.5)) / uSize).rgb;
+        back = mix(c1, c2, abs(2.0 * p1 - 1.0));
+      }
+
+      float shoreY = uShore.x + clamp((b.x - uShore.y) * uShore.z, 0.0, uShore.w);
+      float wat = clamp((b.y - shoreY - 4.0) / 14.0, 0.0, 1.0);   // sát bờ xa: gợn yếu dần
+      if (wat > 0.002 && uOn.x > 0.5) {
+        float q = max(b.y - uHor, 4.0);
+        float lq = log(q);
+        float u = (b.x - 0.5 * uSize.x) / pow(q, 0.85);
+        float pers = pow(q / 650.0, 0.6);                      // gần máy ảnh gợn rõ, càng xa càng lặng
+        vec2 d = vec2(0.0); float sl = 0.0;
+        wave( 21.0,   2.5, 1.0, 0.0, vec2(0.70, 1.60), lq, u, q, d, sl);
+        wave( 34.0,  -5.0, 2.0, 1.7, vec2(0.50, 1.30), lq, u, q, d, sl);
+        wave( 58.0,   8.0, 3.0, 4.1, vec2(0.40, 0.90), lq, u, q, d, sl);
+        wave( 95.0, -13.0, 4.0, 2.6, vec2(0.25, 0.55), lq, u, q, d, sl);
+        wave(160.0,  21.0, 5.0, 5.2, vec2(0.15, 0.35), lq, u, q, d, sl);
+        wave(260.0, -34.0, 7.0, 0.9, vec2(0.10, 0.25), lq, u, q, d, sl);
+        back = texture(uPlate, (b + d * pers * wat) / uSize).rgb;
+        back *= 1.0 + 0.030 * sl * sqrt(pers) * wat;           // sườn sóng hứng sáng / khuất sáng
+      }
+      col = mix(col, back, show);
+    }
+    outColor = vec4(col, 1.0);
+  }`;
+
+  function makeBackground(canvas, imgs) {
+    canvas.width = W; canvas.height = H;
+    const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, preserveDrawingBuffer: true });
+    if (!gl) throw new Error('Trình duyệt không hỗ trợ WebGL2');
+    const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error('Lỗi shader: ' + gl.getShaderInfoLog(s)); return s; };
+    const pr = gl.createProgram();
+    gl.attachShader(pr, sh(gl.VERTEX_SHADER, BG_VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, BG_FS));
+    gl.bindAttribLocation(pr, 0, 'aPos'); gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error('Lỗi liên kết shader: ' + gl.getProgramInfoLog(pr));
+    gl.useProgram(pr);
+    const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);   // một tam giác phủ kín khung
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);                              // giữ nguyên số màu của ảnh
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    ['anh', 'nen', 'matna'].forEach((name, i) => {
+      gl.activeTexture(gl.TEXTURE0 + i);
+      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, imgs[name]);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.uniform1i(gl.getUniformLocation(pr, ['uPhoto', 'uPlate', 'uMask'][i]), i);
+    });
+    gl.uniform2f(gl.getUniformLocation(pr, 'uSize'), W, H);
+    gl.uniform2f(gl.getUniformLocation(pr, 'uCenter'), W / 2, H / 2);
+    gl.uniform1f(gl.getUniformLocation(pr, 'uHor'), D.horizon);
+    gl.uniform4f(gl.getUniformLocation(pr, 'uShore'), D.shore[0], D.shore[1], D.shore[2], D.shore[3]);
+    gl.uniform2f(gl.getUniformLocation(pr, 'uOn'), OFF.has('nuoc') ? 0 : 1, OFF.has('may') ? 0 : 1);
+    const u = { ph: gl.getUniformLocation(pr, 'uPh'), phC: gl.getUniformLocation(pr, 'uPhC'), sway: gl.getUniformLocation(pr, 'uSway') };
+    gl.viewport(0, 0, W, H);
+    return {
+      draw(t) {
+        gl.uniform1f(u.ph, t / T);
+        gl.uniform1f(u.phC, fract((t - STILL) / T));
+        gl.uniform4fv(u.sway, swayAt(t));
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      },
+    };
+  }
+
+  // ---------------------------------------------------------------- cánh hoa
+  // Màu lấy theo các cây hoa trên sườn núi trong ảnh: đỏ phượng, tím bằng lăng, vàng, hồng.
+  const PETAL_COLORS = [['#F2536D', '#C92C4E'], ['#B86AD8', '#8B3FB2'], ['#F9CC3C', '#E3A01C'], ['#F9B6CD', '#EA7FA6'], ['#FFF3F6', '#F5C9D8'], ['#F2536D', '#C92C4E'], ['#B86AD8', '#8B3FB2']];
+  // Mỗi cánh hoa "sống" một quãng của vòng lặp: hiện dần, bay theo gió (từ phải sang trái, cùng chiều tà khăn của Toshi), rồi mờ dần.
+  // Vị trí chỉ phụ thuộc vào phần lẻ của (t / T - off) nên vòng lặp nối liền.
+  function petalPos(p, k) {                                    // vị trí ở phần k (0..1) của quãng đời cánh hoa
+    const tau = k * p.life * T, sw = TAU * p.swF * k + p.swP;
+    return [p.x0 + p.vx * tau + p.swA * Math.sin(sw), p.y0 + p.vy * tau + 0.4 * p.swA * Math.cos(sw)];
+  }
+  function makePetals(n, seed, o) {
+    const r = rng(seed), list = [];
+    const span = (a) => a[0] + r() * (a[1] - a[0]);
+    while (list.length < n) {
+      const depth = r();                                       // 0 = xa (nhỏ, chậm) .. 1 = gần (lớn, nhanh)
+      const p = {
+        off: r(), life: span(o.life), x0: span(o.x), y0: span(o.y),
+        vx: mix(o.vx[0], o.vx[1], depth) * (0.85 + 0.3 * r()), vy: mix(o.vy[0], o.vy[1], depth) * (0.8 + 0.4 * r()),
+        size: mix(o.size[0], o.size[1], depth), blur: o.blur ? mix(o.blur[0], o.blur[1], r()) : 0,
+        col: PETAL_COLORS[Math.floor(r() * PETAL_COLORS.length)], alpha: span(o.alpha),
+        swA: span(o.sway), swF: 1 + Math.floor(r() * 2), swP: r() * TAU,
+        rot0: r() * TAU, spin: (r() < 0.5 ? -1 : 1) * (0.4 + 0.9 * r()), flipF: 1 + Math.floor(r() * 3), flipP: r() * TAU,
+      };
+      let ok = true;                                           // bỏ cánh hoa nào có đường bay cắt qua vùng cần tránh
+      for (let j = 0; j <= 60 && ok; j++) {
+        const [x, y] = petalPos(p, j / 60), m = p.size + 3 * p.blur;
+        for (const b of o.avoid || []) if (x > b[0] - m && x < b[2] + m && y > b[1] - m && y < b[3] + m) ok = false;
+      }
+      if (ok) list.push(p);
+    }
+    return list;
+  }
+  const FAR_PETALS = makePetals(54, 20261, { life: [0.62, 0.9], x: [60, W + 260], y: [-60, 900], vx: [-30, -82], vy: [22, 62], size: [4.2, 9.5], alpha: [0.85, 1], sway: [5, 14] });
+  // vùng cần tránh (px của cảnh): khuôn mặt nhân vật, khuôn mặt và ngực (logo) của Toshi
+  const KEEP_CLEAR = [[425, 660, 565, 800], [636, 940, 884, 1250]];
+  const NEAR_PETALS = makePetals(9, 777, { life: [0.46, 0.72], x: [W * 0.40, W + 220], y: [-180, H * 0.46], vx: [-190, -300], vy: [110, 210], size: [14, 30], blur: [1.4, 3.8], alpha: [0.86, 0.96], sway: [14, 30], avoid: KEEP_CLEAR });
+
+  function drawPetals(ctx, list, t, behind) {
+    ctx.clearRect(0, 0, W, H);
+    if (OFF.has('hoa')) return;
+    for (const p of list) {
+      const u = fract(t / T - p.off);
+      if (u >= p.life) continue;
+      const k = u / p.life;
+      const a = smooth(0, 0.14, k) * (1 - smooth(0.80, 1, k)) * p.alpha;
+      if (a <= 0.003) continue;
+      const [x, y] = petalPos(p, k);
+      if (x < -60 || x > W + 60 || y < -60 || y > H + 60) continue;
+      const flip = Math.cos(TAU * p.flipF * k + p.flipP);      // cánh hoa lật qua lật lại khi rơi
+      ctx.save();
+      if (p.blur) ctx.filter = `blur(${p.blur.toFixed(2)}px)`;
+      ctx.globalAlpha = a;
+      ctx.translate(x, y); ctx.rotate(p.rot0 + p.spin * TAU * k); ctx.scale(1, 0.28 + 0.72 * Math.abs(flip));
+      const s = p.size;
+      ctx.fillStyle = flip > 0 ? p.col[0] : p.col[1];
+      ctx.beginPath(); ctx.moveTo(-s, 0); ctx.quadraticCurveTo(-0.15 * s, -0.66 * s, s, 0); ctx.quadraticCurveTo(-0.15 * s, 0.66 * s, -s, 0); ctx.fill();
+      if (s > 9) {                                             // cánh lớn: thêm vệt sáng dọc sống cánh
+        ctx.globalAlpha = a * 0.35; ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath(); ctx.moveTo(-0.7 * s, -0.04 * s); ctx.quadraticCurveTo(0, -0.34 * s, 0.75 * s, -0.02 * s); ctx.quadraticCurveTo(0, -0.14 * s, -0.7 * s, -0.04 * s); ctx.fill();
+      }
+      ctx.restore();
+    }
+    if (behind) {                                              // chỉ giữ phần nằm trước cảnh phía sau: khuất sau thân thuyền, lan can
+      ctx.globalCompositeOperation = 'destination-in';
+      ctx.drawImage(behind, 0, 0);
+      ctx.globalCompositeOperation = 'source-over';
+    }
+  }
+
+  // ---------------------------------------------------------------- nắng
+  // Mặt trời nằm ngoài góc trên bên trái (cùng phía với hướng sáng trên người Toshi và bóng mờ dưới giày nhân vật).
+  const SUN = [-120, -160];
+  const RAYS = (() => {
+    const r = rng(4242), list = [];
+    const angles = [21, 28.5, 35, 41, 47.5, 54, 61, 67];        // độ, tính từ phương ngang
+    for (const deg of angles) list.push({ a: (deg + (r() - 0.5) * 2) * Math.PI / 180, w: (1.1 + 1.7 * r()) * Math.PI / 180, len: 1050 + 520 * r(), i: 0.13 + 0.11 * r(), m: 1 + Math.floor(r() * 2), q: r() * TAU, n: 1, p: r() * TAU });
+    return list;
+  })();
+  function drawRays(ctx, t) {
+    ctx.clearRect(0, 0, W, H);
+    if (OFF.has('nang')) return;
+    const ph = t / T, [sx, sy] = SUN;
+    const breathe = 0.5 + 0.5 * Math.sin(TAU * ph - 1.2);
+    const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, 1150);
+    g.addColorStop(0.00, `rgba(255, 246, 214, ${(0.34 + 0.05 * breathe).toFixed(3)})`);
+    g.addColorStop(0.30, 'rgba(255, 238, 180, 0.14)');
+    g.addColorStop(0.62, 'rgba(255, 230, 160, 0.05)');
+    g.addColorStop(1.00, 'rgba(255, 230, 160, 0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.save(); ctx.filter = 'blur(11px)';
+    for (const r of RAYS) {
+      const a = r.a + 0.010 * Math.sin(TAU * r.n * ph + r.p);
+      const I = r.i * (0.55 + 0.45 * Math.sin(TAU * r.m * ph + r.q));
+      const ex = sx + r.len * Math.cos(a), ey = sy + r.len * Math.sin(a);
+      const gr = ctx.createLinearGradient(sx, sy, ex, ey);
+      gr.addColorStop(0.00, `rgba(255, 244, 200, ${I.toFixed(3)})`); gr.addColorStop(0.55, `rgba(255, 240, 190, ${(I * 0.45).toFixed(3)})`); gr.addColorStop(1, 'rgba(255, 238, 185, 0)');
+      ctx.fillStyle = gr;
+      ctx.beginPath(); ctx.moveTo(sx, sy);
+      ctx.lineTo(sx + r.len * Math.cos(a - r.w), sy + r.len * Math.sin(a - r.w)); ctx.lineTo(sx + r.len * Math.cos(a + r.w), sy + r.len * Math.sin(a + r.w));
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // ---------------------------------------------------------------- Toshi: tư thế theo thời gian
+  // Nửa đầu vòng lặp: vẫy tay chào chân trời mới, cười tít mắt. Nửa sau: đứng vững bên nhân vật, tim đập hai nhịp,
+  // giơ ngón cái, ba biểu tượng sản phẩm nảy lần lượt. Suốt vòng: thở, khăn bay trong gió, người đung đưa nhẹ theo nhịp thuyền.
+  const WAVE = { on: 0.30, full: 0.75, off: 2.25, end: 2.75, hz: 2 };
+  const BLINKS = [3.05, 5.35];
+  const blink = (t) => { let o = 0; for (const b of BLINKS) { const p = (t - b) / 0.17; if (p > 0 && p < 1) o = Math.max(o, 1 - Math.abs(1 - 2 * p)); } return smooth(0.15, 0.45, o); };
+  const span = (t, a, b, e = 0.09) => prog(t, a, a + e) * (1 - prog(t, b - e, b));
+  function poseAt(time) {
+    const t = ((time % T) + T) % T, ph = t / T;
+    const p = {};
+    const wv = smooth(WAVE.on, WAVE.full, t) * (1 - smooth(WAVE.off, WAVE.end, t));
+    const osc = Math.sin(TAU * WAVE.hz * (t - WAVE.on));
+    p.breath = Math.sin(TAU * 2 * ph + 0.5);
+    p.arm = (1 - wv) * 2.0 * Math.sin(TAU * ph + 2.2) + wv * (-3.5 + 5.5 * osc);
+    p.hand = (1 - wv) * 3.0 * Math.sin(TAU * ph + 1.3) + wv * 9.5 * Math.sin(TAU * WAVE.hz * (t - WAVE.on) - 1.05);
+    p.spark = [0.42, 0.50, 0.58].map((a, i) => {
+      const pin = prog(t, a, a + 0.16), out = 1 - easeIn(prog(t, 2.40 + i * 0.05, 2.62 + i * 0.05));
+      return (pin <= 0 ? 0 : backOut(pin, 2.4)) * out * (1 + 0.08 * Math.sin(TAU * 2 * t - i * 1.1));
+    });
+    const happy = span(t, 1.32, 2.14);
+    const bl = blink(t);
+    p.eyeL = happy > 0 ? happy : bl; p.eyeLStyle = happy > 0 ? 'happy' : 'closed';
+    p.eyeR = happy > 0 ? happy : bl; p.eyeRStyle = p.eyeLStyle;
+    p.mouth = mix(0.92 + 0.05 * Math.sin(TAU * 2 * ph + 1.0), 1.2, wv) - 0.08 * happy;
+    p.brow = 5.5 * wv + 3 * bump(t, 4.35, 0.9);
+    p.headTilt = -1.0 + 2.0 * Math.sin(TAU * ph - 0.6) + wv * 1.2 * Math.sin(TAU * WAVE.hz * (t - WAVE.on) + 0.5);
+    p.headDy = -3 * wv;
+    p.lean = 0.7 * Math.sin(TAU * ph + 1.9) + wv * 0.8 * Math.sin(TAU * (t - WAVE.on));
+    const up = wv * (0.5 + 0.5 * Math.sin(TAU * WAVE.hz * (t - WAVE.on) - 0.4));
+    p.sy = 1 + 0.012 * up; p.sx = 1 - 0.006 * up;
+    p.cape = TAU * 5 * ph; p.capeAmp = 0.62 + 0.22 * Math.sin(TAU * ph + 0.7) + 0.2 * wv;
+    p.heart = Math.max(bump(t, 3.55, 0.34), bump(t, 3.95, 0.34));
+    p.thumb = 8.5 * ((prog(t, 4.35, 4.62) > 0 ? backOut(prog(t, 4.35, 4.62), 2.2) : 0) - easeInOut(prog(t, 5.0, 5.32)));
+    p.icons = [4.55, 4.72, 4.89].map((a) => bump(t, a, 0.36));
+    return p;
+  }
+
+  // ---------------------------------------------------------------- Toshi: bóng trên thảm cỏ và hoà màu với ảnh
+  // Ánh sáng trong ảnh tản đều; dưới giày nhân vật chỉ có một đường tối sát đế và một vệt sẫm mờ lệch về bên phải.
+  // Bóng của Toshi làm đúng như thế: vệt sẫm mờ dưới thân và hai giày, cộng một đường tối sát đế lấy từ chính hình dáng đôi giày.
+  const SHOES = [{ c: [400, 1226], rx: 150 }, { c: [760, 1224], rx: 158 }];      // tâm đáy và nửa bề ngang mỗi giày (px ảnh gốc mascot)
+  const SHADOW_RGB = '24, 58, 12';                                               // xanh rêu sẫm: nhân màu lên cỏ vẫn giữ sắc xanh
+  const scratch = document.createElement('canvas');
+  scratch.width = BOX.w * RATIO; scratch.height = BOX.h * RATIO;
+  const sctx = scratch.getContext('2d');
+  function drawGround(ctx, rigCanvas) {
+    const R = RATIO, cw = BOX.w * R, ch = BOX.h * R;
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cw, ch);
+    if (OFF.has('bong') || OFF.has('toshi')) return;
+    const toX = (x) => (x * S + VIEW.x) * R, toY = (y) => (y * S + VIEW.y) * R, k = S * R;
+    const blob = (cx, cy, rx, ry, a) => {
+      ctx.save(); ctx.translate(cx, cy); ctx.scale(1, ry / rx);
+      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
+      g.addColorStop(0, `rgba(${SHADOW_RGB}, ${a})`); g.addColorStop(0.55, `rgba(${SHADOW_RGB}, ${a * 0.55})`); g.addColorStop(1, `rgba(${SHADOW_RGB}, 0)`);
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, rx, 0, TAU); ctx.fill(); ctx.restore();
+    };
+    blob(toX(600), toY(1236), 420 * k, 46 * k, 0.30);                           // vệt sẫm rộng dưới thân
+    for (const s of SHOES) blob(toX(s.c[0] + 22), toY(s.c[1] + 12), s.rx * 1.12 * k, 30 * k, 0.42);   // dưới mỗi giày, lệch phải
+    // đường tối sát đế: bóng của chính đôi giày, dịch xuống và sang phải một chút, làm nhoè
+    sctx.setTransform(1, 0, 0, 1, 0, 0); sctx.globalCompositeOperation = 'source-over'; sctx.clearRect(0, 0, cw, ch);
+    sctx.filter = `blur(${(2.4 * R).toFixed(1)}px)`;
+    sctx.drawImage(rigCanvas, 3.2 * R, 4.2 * R, cw, ch);
+    sctx.filter = 'none';
+    sctx.globalCompositeOperation = 'source-in'; sctx.fillStyle = `rgba(${SHADOW_RGB}, 0.78)`; sctx.fillRect(0, 0, cw, ch);
+    sctx.globalCompositeOperation = 'destination-in';                             // chỉ giữ phần quanh đôi giày
+    const cut = sctx.createLinearGradient(0, toY(1150), 0, toY(1196));
+    cut.addColorStop(0, 'rgba(0,0,0,0)'); cut.addColorStop(1, 'rgba(0,0,0,1)');
+    sctx.fillStyle = cut; sctx.fillRect(0, 0, cw, ch);
+    sctx.globalCompositeOperation = 'source-over';
+    ctx.drawImage(scratch, 0, 0);
+  }
+  function drawToshi(ctx, rigCanvas) {
+    const R = RATIO, cw = BOX.w * R, ch = BOX.h * R;
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.clearRect(0, 0, cw, ch);
+    if (OFF.has('toshi')) return;
+    ctx.drawImage(rigCanvas, 0, 0, cw, ch);
+  }
+
+  // ---------------------------------------------------------------- vẽ một khung hình
+  let bg = null, rig = null, farMask = null;
+  const ctxFar = $('far').getContext('2d'), ctxNear = $('near').getContext('2d'), ctxRays = $('rays').getContext('2d');
+  const ctxGround = $('ground').getContext('2d'), ctxToshi = $('toshi').getContext('2d');
+  function renderAt(time) {
+    const t = ((time % T) + T) % T;
+    bg.draw(t);
+    drawPetals(ctxFar, FAR_PETALS, t, farMask);
+    rig.draw(poseAt(t), VIEW);
+    drawGround(ctxGround, rig.canvas);
+    drawToshi(ctxToshi, rig.canvas);
+    drawPetals(ctxNear, NEAR_PETALS, t);
+    drawRays(ctxRays, t);
+  }
+
+  window.SCENE = { width: W, height: H, fps: FPS, duration: T, loop: true, still: STILL };
+  window.poseAt = poseAt;
+  window.renderAt = renderAt;
+  window.READY = (async () => {
+    const names = ['anh', 'nen', 'matna', 'nguoi'];
+    const list = await Promise.all(names.map((n) => loadImage(D.images[n])));
+    const imgs = {}; names.forEach((n, i) => { imgs[n] = list[i]; });
+    $('nguoi').src = imgs.nguoi.src;
+    await $('nguoi').decode();
+    bg = makeBackground($('bg'), imgs);
+    // mặt nạ cho cánh hoa ở xa: độ trong suốt = kênh R của mat-na.png (chỗ cảnh phía sau lộ ra)
+    farMask = document.createElement('canvas'); farMask.width = W; farMask.height = H;
+    const mc = farMask.getContext('2d', { willReadFrequently: true });
+    mc.drawImage(imgs.matna, 0, 0);
+    const md = mc.getImageData(0, 0, W, H), mp = md.data;
+    for (let i = 0; i < mp.length; i += 4) { mp[i + 3] = mp[i]; mp[i] = mp[i + 1] = mp[i + 2] = 0; }
+    mc.putImageData(md, 0, 0);
+    rig = await MascotRig.create($('rig'), { ratio: RATIO });
+    renderAt(window.SCENE.still);
+    if (!RENDER) { const t0 = performance.now(); const loop = () => { renderAt((performance.now() - t0) / 1000); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
+    return true;
+  })();
+})();
+</script>
+</body>
+</html>
